@@ -1,0 +1,1 @@
+[["  const shopSync = async (msg, raw) => {\n    let data;\n", "  const shopSync = async (msg, raw) => {\n    let data;\n    if (!String(raw || '').trim()) return toWho(msg, C.card('상점 반영', '저널의 소지금·거래 내용이 같이 와야 해요. GM 크롬에 저널 도우미 확장(0.8.7 이상)이 있으면 <b>!상점반영</b>만 쳐도 저절로 채워져요. 확장이 없으면 저널의 [R20] 버튼으로 복사해 붙여 넣어 주세요.'));   // v2.9.3\n"]]
