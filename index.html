@@ -3310,6 +3310,7 @@
     // 기본: 주소로 직접 요청(fetch). 실패하면 google.script.run 으로 한 번 더 시도.
     function srvCall(runName, args, viaFetchFn, waitMs, ok, fail) {
       const runPath = () => {
+        return fail(new Error('서버에 연결하지 못했어요'));   // 점검 A4: google.script.run 대체 경로는 쓰지 않아요
         if (!hasSheet()) return fail(new Error('서버에 연결하지 못했어요'));
         let settled = false;
         const to = setTimeout(() => { if (settled) return; settled = true; fail(new Error('서버 응답 없음')); }, 20000);
@@ -3477,6 +3478,7 @@
         const m = p.match(/^<div class="message ([^"]*)" data-messageid="([^"]*)"/); if (!m) continue;
         const cls = m[1], mid = m[2]; if (seen.has(mid)) continue; seen.add(mid);
         if (cls.includes('hidden-message')) continue;
+        if (cls.includes('private') || cls.includes('whisper')) continue;   // 점검 A7: GM 굴림·귓속말은 굴림이어도 저장 안 해요
         p = p.replace(/<div id="menu-[^"]*" class="flyout"><\/div>/g, '');
         const by = p.match(/<span class="by">([\s\S]*?)<\/span>/); if (by) last = lgClean(by[1]).replace(/:+$/, '').trim();
         const y = cls.includes(' you') ? 1 : 0;
@@ -4275,9 +4277,10 @@
       else { const a = new Date(d + 'T' + (s || '20:00')), b = new Date(d + 'T' + (en || '23:00')); if (b <= a) b.setDate(b.getDate() + 1); body.start = a.toISOString(); body.end = b.toISOString(); }
       fetchPost(body).then(r => { const j = typeof r === 'string' ? JSON.parse(r) : r; if (!j || j.status !== 'OK') throw new Error(j && j.message); document.getElementById('cal-t').value = ''; document.getElementById('cal-n').value = ''; showToast('캘린더에 등록했어요.'); calLoad(); }).catch(() => showToast('등록하지 못했어요. 앱스크립트 새 배포·권한을 확인해 주세요.'));
     }
-    function calDel(id) { fetchPost({ __cal: 'del', id }).then(() => { showToast('삭제했어요.'); calLoad(); }).catch(() => showToast('삭제하지 못했어요.')); }
+    function calDel(id) { fetchPost({ __cal: 'del', id }).then(r => { const j = typeof r === 'string' ? JSON.parse(r) : r; if (!j || j.status !== 'OK') throw new Error(j && j.message); showToast('삭제했어요.'); calLoad(); }).catch(() => showToast('삭제하지 못했어요.')); }
 
     const CACHE_KEY = 'adventure_cache_v1';
+    (function () { try { if (localStorage.getItem('adv_a7cache') === '1') return; if (!AUTH_S.gm) { ['adventure_cache_v1', 'adventure_cache_prebackup', 'adventure_map_cache_v1'].forEach(k => localStorage.removeItem(k)); } localStorage.setItem('adv_a7cache', '1'); } catch (e) {} })();   // 점검 A7 a7cache
     let loadTimer = null;
     let loadSettled = false;
 
