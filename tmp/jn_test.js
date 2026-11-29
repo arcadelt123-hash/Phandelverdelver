@@ -17,10 +17,10 @@
   function undo() { const u = LS('r20h_jnundo', []); if (!u.length) return note('되돌릴 게 없어요');
     let s = u.pop(); LSset('r20h_jnundo', u); try { s = JSON.parse(s); } catch (e) { return note('되돌리지 못했어요'); }
     const have = new Set(); const clean = a => a.filter(x => typeof x === 'string' ? (obj(x) ? (have.add(x), true) : false) : isF(x) ? (x.i = clean(x.i), true) : false); s = clean(s);
-    const cur = pathMap(jf()); Object.keys(cur).forEach(id => { if (!have.has(id) && obj(id)) s.push(id); });
+    const cur = pathMap(jf()); Object.keys(cur).forEach(id => { if (!have.has(id) && obj(id) && !obj(id).get('archived')) s.push(id); });
     C().save({ journalfolder: JSON.stringify(s) }); note('한 단계 되돌렸어요'); setTimeout(render, 400); }
   function pull(a, ids) { for (let i = a.length - 1; i >= 0; i--) { const x = a[i]; if (typeof x === 'string' && ids.has(x)) a.splice(i, 1); else if (isF(x)) pull(x.i, ids); } }
-  function moveTo(ids, fid) { const f = jf(), set = new Set(ids); pull(f, set); const t = fid ? findF(f, fid) : null; if (fid && !t) return note('폴더를 못 찾았어요');
+  function moveTo(ids, fid) { ids = ids.filter(id => obj(id) && !obj(id).get('archived')); if (!ids.length) return note('옮길 게 없어요'); const f = jf(), set = new Set(ids); pull(f, set); const t = fid ? findF(f, fid) : null; if (fid && !t) return note('폴더를 못 찾았어요');
     (t ? t.f.i : f).push(...ids); if (fid) { open[fid] = true; LSset('r20h_jnopen', open); } sel.clear(); save(f, ids.length + '개를 ' + (t ? '"' + t.f.n + '"' : '맨 위') + '(으)로 옮겼어요'); }
   function moveFolder(id, into) { const f = jf(), s = findF(f, id); if (!s) return; if (into && (into === id || findF(s.f.i, into))) return note('자기 안으로는 못 옮겨요');
     s.arr.splice(s.idx, 1); const t = into ? findF(f, into) : null; (t ? t.f.i : f).push(s.f); save(f, '폴더를 옮겼어요'); }
@@ -29,7 +29,8 @@
   const okKind = o => kind === 'all' || kindOf(o) === kind;
   function row(id, path) { const o = obj(id); if (!o || (o.get('archived') && !q) || !okKind(o)) return '';
     const k = kindOf(o), av = String(o.get('avatar') || '').replace(/\/(original|max|med)\.(png|jpe?g|webp|gif)/i, '/thumb.$2'), isFav = fav.includes(id);
-    return `<div class="jn-it${sel.has(id) ? ' on' : ''}" draggable="true" data-id="${esc(id)}"><input type="checkbox" data-ck="${esc(id)}"${sel.has(id) ? ' checked' : ''}>` +
+    const ar = !!o.get('archived');   // 보관한 건 저널 폴더에 넣지 않음 (찾기·열기만)
+    return `<div class="jn-it${sel.has(id) ? ' on' : ''}"${ar ? '' : ' draggable="true"'} data-id="${esc(id)}">${ar ? '<span style="width:13px"></span>' : `<input type="checkbox" data-ck="${esc(id)}"${sel.has(id) ? ' checked' : ''}>`}` +
       (av ? `<img src="${esc(av)}" alt="">` : `<span class="jn-k ${k}">${k === 'c' ? '캐릭' : '문서'}</span>`) +
       `<span class="jn-nm" data-open="${esc(id)}" title="눌러서 열기">${esc(nameOf(o))}${o.get('archived') ? ' <small>(보관)</small>' : ''}${path ? `<small class="jn-pt">${esc(path)}</small>` : ''}</span>` +
       `<button class="jn-st${isFav ? ' on' : ''}" data-fav="${esc(id)}" title="즐겨찾기">${isFav ? '★' : '☆'}</button></div>`; }
