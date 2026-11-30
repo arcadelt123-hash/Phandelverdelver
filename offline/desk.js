@@ -71,9 +71,10 @@
   function bar() {
     var b = root().querySelector('.gd-bar');
     b.innerHTML = '<b>노트북 화면</b>' + C.order.map(function (k) { return '<button class="t' + (C.on.indexOf(k) >= 0 ? ' on' : '') + '" data-gt="' + k + '" title="눌러서 켜기·끄기">' + pk(k)[1] + '</button>'; }).join('')
-      + '<span class="sp"></span><button class="x" data-gx="1" title="노트북 화면을 끄고 원래 화면으로">원래 화면으로</button>';
+      + '<span class="sp"></span><button class="x" data-gpl="1" title="PL 화면에 보일 메뉴 고르기">PL 메뉴</button><button class="x" data-gx="1" title="노트북 화면을 끄고 원래 화면으로">원래 화면으로</button>';
     b.querySelectorAll('[data-gt]').forEach(function (x) { x.onclick = function () { var k = x.dataset.gt; if (C.on.indexOf(k) >= 0) hide(k); else show(k); }; });
     b.querySelector('[data-gx]').onclick = function () { A.deskSet(false); };
+    b.querySelector('[data-gpl]').onclick = function () { A.hideOpen && A.hideOpen(); };
   }
 
   // 떠 있는 판 열기 (칸에 넣기 전에 만들어 둬요)
