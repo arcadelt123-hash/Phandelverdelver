@@ -58,7 +58,11 @@
     '#gm-desk .gm-nav,#gm-desk .gd-b [data-close],#gm-desk #enc-pane .eh [data-x],#gm-desk #ch-ov .ch-x,#gm-desk .desk-btn{display:none!important}',
     '#gm-desk #enc-pane .eh{display:none}',
     '#gm-desk .gd-own .dk{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}',
-    '#gm-desk .gd-empty{margin:auto;text-align:center;color:#6b5536;font:15px Georgia,"Noto Serif KR",serif;padding:30px}'
+    '#gm-desk .gd-empty{margin:auto;text-align:center;color:#6b5536;font:15px Georgia,"Noto Serif KR",serif;padding:30px}',
+    // 점검: 좁은 판(노트북 1200px대)에서 전투 순서 이름이 0px로 사라지고 버튼 글자가 세로로 쪼개지던 것 → 이름 한 줄, HP·버튼은 다음 줄
+    '#gm-desk .gd-col{container-type:inline-size}',
+    '#gm-desk .tv .r .x,#gm-desk #enc-pane button{white-space:nowrap}',
+    '@container (max-width:340px){#gm-desk .tv .r{flex-wrap:wrap;row-gap:0}#gm-desk .tv .r .n{flex:1 1 calc(100% - 46px)}}'
   ].join('\n');
   // 시트(#ch-ov) 모양을 '파티 현황' · '한눈에' 칸(.gd-ch)에도 똑같이
   var cloned = false;

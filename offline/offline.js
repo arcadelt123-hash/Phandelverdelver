@@ -12,7 +12,7 @@
   var gm = function () { try { return !!(AUTH_S.gm && !(typeof plView === 'function' && plView())); } catch (e) { return false; } };
   var toast = function (m) { try { showToast(m); } catch (e) { console.log(m); } };
   var pcs = function () { try { return ((state.boardTex || {}).pcs || []).filter(function (p) { return p && p.id != null && !p.off; }); } catch (e) { return []; } };
-  var mine = function () { try { return myPcs(); } catch (e) { return []; } };
+  var mine = function () { try { var pv = typeof plView === 'function' && plView(); if (pv) { var l = plPcIds([pv]); return l && l.length ? l : [pv]; } return myPcs(); } catch (e) { return []; } };   // 점검: GM이 'PL 화면'으로 볼 때 그 PL의 PC로 (전엔 GM 기기의 선택 'gm'이 그대로 쓰였어요)
   var canEdit = function (id) { try { return canEditPc(id); } catch (e) { return gm(); } };
   var save = function () { try { persistState(); } catch (e) { console.error(e); } };
   var fbOk = function () { return !!(window.__fbx && __fbx.ok()); };
