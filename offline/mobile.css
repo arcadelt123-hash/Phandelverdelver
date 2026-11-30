@@ -10,6 +10,8 @@
   /* 위쪽 메뉴는 아래쪽 탭바와 '더보기'로 옮겨요 */
   body.mob .top-bar { display: none !important; }
   body.mob.mob-top .top-bar { display: flex !important; }
+  /* 휴대폰: 위쪽 메뉴 손잡이(열쇠)도 숨겨요. 아래 메뉴바만 */
+  body.mob #nav-handle { display: none !important; }
 
   /* --- 아래쪽 탭바 --- */
   #mob-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9500; height: calc(var(--mob-bar-h) + env(safe-area-inset-bottom, 0px)); padding: 0 4px env(safe-area-inset-bottom, 0px); background: var(--mob-bg); border-top: 2px solid #7a5524; box-shadow: 0 -4px 14px rgba(0,0,0,.35); }
