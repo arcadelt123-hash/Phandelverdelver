@@ -14,6 +14,18 @@
     + '@media(max-width:760px){#enc-pane .enc-root{font-size:14px}#enc-pane .enc-root button{padding:4px 9px}#enc-pane .enc-root input,#enc-pane .enc-root select{font-size:16px}}';
   document.head.appendChild(css);
   var M = null;
+  // SRD 능력치 (offline/srd_mon.js, 400KB) — GM일 때만 받아요. 전투 순서에서 SRD 몬스터를 누르면 table.js가 offSrdById로 찾아요.
+  var me = document.currentScript, ver = me && /\?v=([^&]+)/.exec(me.src || ''), srdP = null, SI = null, SN = null;
+  function srdLoad() {
+    if (window.offSrdMon) return Promise.resolve(window.offSrdMon);
+    if (!srdP) srdP = new Promise(function (res) { var sc = document.createElement('script'); sc.src = 'offline/srd_mon.js' + (ver ? '?v=' + ver[1] : ''); sc.onload = function () { res(window.offSrdMon || []); }; sc.onerror = function () { srdP = null; res([]); }; document.head.appendChild(sc); });
+    return srdP;
+  }
+  function srdIdx() { if (SI || !window.offSrdMon) return; SI = {}; SN = {}; var nk = function (s) { return String(s || '').toLowerCase().replace(/[\s()]+/g, ''); };
+    window.offSrdMon.forEach(function (m) { SI[m.id] = m; SN[nk(m.n)] = m; SN[nk(m.en)] = m; }); SN.__nk = nk; }
+  window.offSrdById = function (id) { if (!/^srd:/.test(String(id || ''))) return null; srdIdx(); return SI ? SI[id] || null : null; };
+  window.offSrdByName = function (name) { srdIdx(); if (!SN) return null; var k = SN.__nk(name); if (SN[k]) return SN[k]; var s = window.R20Enc.srdOf(name); return s ? SN[SN.__nk(s.en)] || null : null; };
+  setTimeout(function () { if (O.gm()) srdLoad(); }, 5000);
   function lib() { return (typeof window.offLibMon === 'function' ? window.offLibMon() : []) || []; }
   function mons() {
     var load = typeof window.offLibLoad === 'function' ? window.offLibLoad(false) : Promise.resolve(null);
@@ -31,13 +43,15 @@
     var L = lib(), out = [];
     list.forEach(function (f) {
       var m = L.find(function (x) { return (f.id && x.id === f.id) || x.n === f.name; });
-      if (m) window.offAddMon(m, f.n); else window.offAddFree(f.name, f.n, 0, Number(f.hp) || 0, f.ac);
+      var sm = m ? null : window.offSrdByName(f.name);
+      if (m) window.offAddMon(m, f.n); else if (sm) window.offAddMon(Object.assign({}, sm, { n: f.name }), f.n); else window.offAddFree(f.name, f.n, 0, Number(f.hp) || 0, f.ac);
       out.push(f.name + (f.n > 1 ? ' ×' + f.n : ''));
     });
     if (open && typeof window.offCbOpen === 'function') setTimeout(function () { if (window.offGmGo) window.offGmGo('cb'); else window.offCbOpen(); }, 50);
     return '전투 순서에 넣었어요: ' + out.join(', ') + ' (우선권은 자동으로 굴렸어요)';
   }
   function open() {
+    srdLoad();
     if (!O.gm()) return O.toast ? O.toast('GM만 쓸 수 있어요') : null;
     var p = $('enc-pane');
     if (!p) {
@@ -46,7 +60,7 @@
       document.body.appendChild(p); p.querySelector('[data-x]').onclick = function () { p.classList.remove('open'); try { window.offDockSync && offDockSync(); } catch (e) {} };
       M = window.R20Enc.mount(p.querySelector('.eb>div'), {
         srcName: '자료실', loadMons: mons, loadParty: function () { return Promise.resolve(party()); }, partyHint: 'D&D Beyond에서 가져온 PC 레벨로 불러와요',
-        addFoes: function (list) { return addFoes(list, list.length > 1); },
+        addFoes: function (list) { return srdLoad().then(function () { return addFoes(list, list.length > 1); }); },
         get: function () { try { return JSON.parse(localStorage.getItem('off_enc') || 'null'); } catch (e) { return null; } },
         set: function (v) { try { localStorage.setItem('off_enc', JSON.stringify(v)); } catch (e) {} },
         note: function (t) { if (O.toast && /넣었어요/.test(t)) O.toast(t); }

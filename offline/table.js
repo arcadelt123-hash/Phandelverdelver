@@ -155,7 +155,7 @@
     return libLoading;
   }
   function libMon() { var L = libCached(); return (L && L.mon) || []; }
-  function monById(id) { return libMon().find(function (m) { return m.id === id; }) || null; }
+  function monById(id) { return libMon().find(function (m) { return m.id === id; }) || (window.offSrdById ? window.offSrdById(id) : null) || null; }   // srd:… 은 enc_off.js의 SRD 능력치
 
   /* ---------------- 능력치 한국어 ---------------- */
   var DMG = { acid: '산', bludgeoning: '타격', cold: '냉기', fire: '화염', force: '역장', lightning: '번개', necrotic: '사령', piercing: '관통', poison: '독', psychic: '정신', radiant: '광휘', slashing: '참격', thunder: '천둥' };
@@ -248,6 +248,7 @@
     $('mon-ov').style.zIndex = 9650;
   }
   function entOpen(ent) {   // 자료실에 없는 칸 (직접 넣은 것)
+    var sm = window.offSrdByName ? window.offSrdByName(ent.base) : null; if (sm) { ent.mid = sm.id; giSave(false); return monOpen(sm.id, ent.id); }   // 이름이 SRD 몬스터면 능력치로
     ovOpen('mon-ov', hdr(E(entName(ent))) + '<div class="sb"><div class="hpbox"><b>' + E(entName(ent)) + '</b><span style="flex:1"></span>HP <b style="font-size:22px">' + (ent.mhp ? ent.hp + '</b> / ' + ent.mhp : '?</b>') + '<div style="width:100%" class="tb-row"><button class="tb-b sm red" data-hp="-5">−5</button><button class="tb-b sm red" data-hp="-1">−1</button><input class="tb-in" id="hp-n" type="number" inputmode="numeric" placeholder="피해·회복" style="width:96px;min-height:36px;flex:1"><button class="tb-b sm red" data-hp="dmg">피해</button><button class="tb-b sm" data-hp="heal">회복</button><button class="tb-b sm" data-hp="1">+1</button></div></div><div class="tb-row"><span>최대 HP</span><input class="tb-in" id="hp-m" type="number" inputmode="numeric" value="' + (ent.mhp || '') + '" style="width:90px"><button class="tb-b sm" data-mx="1">정하기</button></div></div>', function (ov) {
       ov.querySelectorAll('[data-hp]').forEach(function (b) { b.onclick = function () { if (!ent.mhp) return toast('최대 HP를 먼저 정해 주세요'); var v = b.dataset.hp, n = Number($('hp-n').value) || 0; var d = v === 'dmg' ? -n : v === 'heal' ? n : Number(v); ent.hp = Math.max(0, Math.min(ent.mhp, ent.hp + d)); ent.dead = ent.hp <= 0; giSave(true); entOpen(ent); if (isOpen('cb-ov')) cbOpen(); }; });
       ov.querySelector('[data-mx]').onclick = function () { var v = Number($('hp-m').value) || 0; if (v > 0) { ent.mhp = v; ent.hp = ent.hp ? Math.min(ent.hp, v) : v; giSave(true); entOpen(ent); } };
