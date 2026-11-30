@@ -5,7 +5,10 @@
    곡을 바꿀 때 소리가 부드럽게 줄었다 커져요. 한 곡 반복 / 목록 차례로 / 섞어서. */
 (function () {
   'use strict';
-  var O = window.__off; if (!O) { console.error('offline.js 먼저'); return; }
+  var O = window.__off, SOLO = !O && document.documentElement.getAttribute('data-bgm') === 'solo';
+  if (SOLO) O = { E: function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }, gm: function () { return true; },
+    toast: function (t) { var d = document.getElementById('solo-toast'); if (!d) { d = document.createElement('div'); d.id = 'solo-toast'; d.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#3b2a14;color:#fff3d6;padding:6px 14px;border-radius:16px;font:13px sans-serif;z-index:999999'; document.body.appendChild(d); } d.textContent = t; d.style.display = ''; clearTimeout(d._t); d._t = setTimeout(function () { d.style.display = 'none'; }, 2600); } };
+  if (!O) { console.error('offline.js 먼저'); return; }
   var $ = function (id) { return document.getElementById(id); };
   var E = O.E;
   var S; try { S = JSON.parse(localStorage.getItem('off_bgm') || 'null'); } catch (e) {}
@@ -154,8 +157,8 @@
   function edDraw() {
     var ov = $('bgm-ed'); if (!ov) return;
     var M = [['one', '한 곡 반복'], ['all', '차례로'], ['shuf', '섞어서']];
-    ov.innerHTML = '<div class="w"><div class="r"><b style="font-size:16px;flex:1">배경음악</b><button data-a="x">닫기</button></div>'
-      + '<div class="m">이 노트북에서만 소리가 나요 (PL 휴대폰에서는 안 나요). 곡 목록도 이 기기에 저장돼요.</div>'
+    ov.innerHTML = '<div class="w"><div class="r"><b style="font-size:16px;flex:1">배경음악</b>' + (SOLO ? '' : '<button data-a="win" title="음악만 따로 작은 창으로 띄워요. 저널을 새로고침해도 음악이 끊기지 않아요">새 창으로</button><button data-a="x">닫기</button>') + '</div>'
+      + '<div class="m">이 노트북에서만 소리가 나요 (PL 휴대폰에서는 안 나요). 곡 목록도 이 기기에 저장돼요.' + (SOLO ? ' 이 창을 닫으면 음악도 꺼져요.' : '') + '</div>'
       + (S.list.length ? S.list.map(function (t, i) {
         return '<div class="t' + (i === cur ? ' cur' : '') + '"><button data-p="' + i + '" title="틀기">' + (i === cur && playing ? '⏸' : '▶') + '</button><span class="n">' + E(t.n) + ' <small>' + (t.file ? '내 파일' : ytId(t.url) ? '유튜브' : '주소') + '</small></span>'
           + (i > 0 ? '<button data-u="' + i + '" title="위로">↑</button>' : '') + '<button data-r="' + i + '" title="이름 바꾸기">✎</button><button data-d="' + i + '" title="목록에서 빼기">✕</button></div>';
@@ -174,9 +177,16 @@
     };
   }
   function onEd(e) {
-    var ov = $('bgm-ed'); if (e.target === ov) return ov.remove();
+    var ov = $('bgm-ed'), inDesk = !!ov.closest('#gm-desk');
+    if (e.target === ov && !inDesk && !SOLO) return ov.remove();
     var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
-    if (d.a === 'x') return ov.remove();
+    if (d.a === 'x') { if (inDesk && window.offGd) window.offGd.hide('bgm'); else ov.remove(); return; }
+    if (d.a === 'win') {
+      if (playing) stop();
+      var w = window.open(new URL('offline/bgm.html', location.href).href, 'offbgm', 'popup,width=480,height=720');
+      if (!w) O.toast('새 창이 막혔어요. 브라우저 주소창 옆에서 팝업을 허용해 주세요'); else if (!inDesk) ov.remove();
+      return;
+    }
     if (d.a === 'stop') return stop();
     if (d.a === 'file') return $('bgm-f').click();
     if (d.a === 'add') {
@@ -194,6 +204,11 @@
   }
   window.offBgmOpen = open;
 
+  if (SOLO) {
+    var go = function () { open(); var ov = $('bgm-ed'); if (ov) ov.style.background = 'none'; };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    return;
+  }
   // 위쪽 줄 버튼 (GM)
   setInterval(function () {
     var ag = document.querySelector('.top-bar .action-group'); if (!ag) return;

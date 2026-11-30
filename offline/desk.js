@@ -10,7 +10,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var E = O.E;
   // 칸: [키, 이름, 띄울 판 id (없으면 여기서 그림)]
-  var P = [['cb', '전투', 'cb-ov'], ['enc', '인카운터', 'enc-pane'], ['party', '파티 현황', ''], ['desk', '한눈에', ''], ['sheet', 'PC 시트', 'ch-ov'], ['lib', '자료실', 'lib-ov'], ['dice', '주사위', 'dice-ov']];
+  var P = [['cb', '전투', 'cb-ov'], ['enc', '인카운터', 'enc-pane'], ['party', '파티 현황', ''], ['desk', '한눈에', ''], ['sheet', 'PC 시트', 'ch-ov'], ['lib', '자료실', 'lib-ov'], ['dice', '주사위', 'dice-ov'], ['plm', 'PL 메뉴', 'hide-ov'], ['bgm', '음악', 'bgm-ed'], ['skin', '꾸미기', 'skin-ed']];
   function pk(k) { return P.find(function (x) { return x[0] === k; }); }
   var DEF = { on: ['cb', 'desk'], order: P.map(function (x) { return x[0]; }), w: { desk: 2, sheet: 1.5, dice: 1.3 } };
   function cfg() {
@@ -78,12 +78,10 @@
   function bar() {
     var b = root().querySelector('.gd-bar');
     b.innerHTML = '<b>노트북 화면</b>' + C.order.map(function (k) { return '<button class="t' + (C.on.indexOf(k) >= 0 ? ' on' : '') + '" data-gt="' + k + '" title="눌러서 켜기·끄기">' + pk(k)[1] + '</button>'; }).join('')
-      + '<span class="sp"></span><button class="x" data-gbk="1" title="쉬는 시간 시계 (모든 화면에 떠요)">쉬는 시간</button><button class="x" data-gbg="1" title="배경음악">♪ 음악</button><button class="x" data-gpl="1" title="PL 화면에 보일 메뉴 고르기">PL 메뉴</button><button class="x" data-gx="1" title="노트북 화면을 끄고 원래 화면으로">원래 화면으로</button>';
+      + '<span class="sp"></span><button class="x" data-gbk="1" title="쉬는 시간 시계 (모든 화면에 떠요)">쉬는 시간</button><button class="x" data-gx="1" title="노트북 화면을 끄고 원래 화면으로">원래 화면으로</button>';
     b.querySelectorAll('[data-gt]').forEach(function (x) { x.onclick = function () { var k = x.dataset.gt; if (C.on.indexOf(k) >= 0) hide(k); else show(k); }; });
     b.querySelector('[data-gx]').onclick = function () { A.deskSet(false); };
     b.querySelector('[data-gbk]').onclick = function () { window.offBrkOpen && window.offBrkOpen(); };
-    b.querySelector('[data-gbg]').onclick = function () { window.offBgmOpen && window.offBgmOpen(); };
-    b.querySelector('[data-gpl]').onclick = function () { A.hideOpen && A.hideOpen(); };
   }
 
   // 떠 있는 판 열기 (칸에 넣기 전에 만들어 둬요)
@@ -91,6 +89,9 @@
     if (k === 'cb' && !A.isOpen('cb-ov')) A.cbOpen();
     else if (k === 'lib' && !A.isOpen('lib-ov')) A.libOpen();
     else if (k === 'dice' && !A.isOpen('dice-ov')) A.diceOpen();
+    else if (k === 'plm' && !A.isOpen('hide-ov')) A.hideOpen();
+    else if (k === 'bgm' && !$('bgm-ed')) { if (window.offBgmOpen) window.offBgmOpen(); }
+    else if (k === 'skin' && !$('skin-ed')) { if (window.offSkinOpen) window.offSkinOpen(); }
     else if (k === 'enc') { var p = $('enc-pane'); if (!(p && p.classList.contains('open')) && window.offEncOpen) window.offEncOpen(); }
     else if (k === 'sheet') { var c = $('ch-ov'); if (!(c && c.classList.contains('open'))) { var L = O.pcs(); chOpen0(L.length ? (lastPc && O.pcById(lastPc) ? lastPc : L[0].id) : '__party'); } }
   }
@@ -264,7 +265,7 @@
     if (kids.length && !pos(k)) { setPos(kids[0], null); kids.slice(1).forEach(function (m) { setPos(m, { m: 'b', p: kids[0] }); }); }
     C.on.splice(i, 1); setPos(k, null); saveC();
     var x = pk(k), el = x[2] && $(x[2]);
-    if (el) { document.body.appendChild(el); if (k === 'sheet') chClose0(); else if (k === 'enc') el.classList.remove('open'); else A.ovClose(x[2]); }
+    if (el) { document.body.appendChild(el); if (k === 'sheet') chClose0(); else if (k === 'enc') el.classList.remove('open'); else if (k === 'bgm' || k === 'skin') el.remove(); else A.ovClose(x[2]); }
     layout();
   }
 
@@ -287,12 +288,14 @@
     if (on) {
       cloneCss(); C = cfg(); root();
       // 원래 떠 있던 판은 닫고 칸으로 옮겨요
-      ['cb-ov', 'lib-ov', 'dice-ov', 'mon-ov'].forEach(function (id) { if (A.isOpen(id) && !P.some(function (x) { return x[2] === id && C.on.indexOf(x[0]) >= 0; })) A.ovClose(id); });
+      ['bgm-ed', 'skin-ed'].forEach(function (id) { var e = $(id); if (e && !P.some(function (x) { return x[2] === id && C.on.indexOf(x[0]) >= 0; })) e.remove(); });
+      ['cb-ov', 'lib-ov', 'dice-ov', 'mon-ov', 'hide-ov'].forEach(function (id) { if (A.isOpen(id) && !P.some(function (x) { return x[2] === id && C.on.indexOf(x[0]) >= 0; })) A.ovClose(id); });
       var c = $('ch-ov'); if (c && c.classList.contains('open') && C.on.indexOf('sheet') < 0) chClose0();
       layout();
     } else {
       parkAll();
-      ['cb-ov', 'lib-ov', 'dice-ov'].forEach(function (id) { if (A.isOpen(id)) A.ovClose(id); });
+      ['cb-ov', 'lib-ov', 'dice-ov', 'hide-ov'].forEach(function (id) { if (A.isOpen(id)) A.ovClose(id); });
+      ['bgm-ed', 'skin-ed'].forEach(function (id) { var e = $(id); if (e) e.remove(); });
       var p = $('enc-pane'); if (p) p.classList.remove('open');
       var ch = $('ch-ov'); if (ch && ch.classList.contains('open')) chClose0();
       var r = $('gm-desk'); if (r) r.querySelector('.gd-cols').innerHTML = '';

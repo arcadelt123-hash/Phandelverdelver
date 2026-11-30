@@ -751,7 +751,7 @@
       var B = [mk('off-hide-btn', 'PL에게 보일 메뉴', 'PL 메뉴', hideOpen, 1), mk('off-dice-btn', 'GM 주사위', '주사위', function () { gmGo('dice'); }, 1), mk('off-lib-btn', '자료실 (GM)', '자료실', function () { gmGo('lib'); }, 1), mk('off-party-btn', '파티 현황', '파티', function () { gmGo('party'); }), mk('off-cb-btn', '전투 순서', '전투', function () { gmGo('cb'); })];
       // 넓은 화면의 GM: 버튼 하나(노트북 화면)로 합쳐요 · 전투·인카운터·파티·자료실·주사위·PL 메뉴는 노트북 화면 위쪽 줄에
       var dkb = mk('off-desk-btn', '전투 · 인카운터 · 파티 · 한눈에 · 시트 · 자료실 · 주사위를 한 화면에 나란히', 'GM 도구', function () { deskSet(true); }, 1);
-      css.textContent += '\nbody.gm-wide #off-cb-btn,body.gm-wide #off-enc-btn,body.gm-wide #off-lib-btn,body.gm-wide #off-dice-btn,body.gm-wide #off-party-btn,body.gm-wide #off-hide-btn{display:none!important}#off-desk-btn{display:none!important}body.gm-wide #off-desk-btn{display:inline-flex!important}';
+      css.textContent += '\nbody.gm-wide #off-cb-btn,body.gm-wide #off-enc-btn,body.gm-wide #off-lib-btn,body.gm-wide #off-dice-btn,body.gm-wide #off-party-btn{display:none!important}#off-desk-btn{display:none!important}body.gm-wide #off-desk-btn{display:inline-flex!important}';
       var wideT = function () { document.body.classList.toggle('gm-wide', gm() && innerWidth >= 900); }; wideT(); addEventListener('resize', wideT);
       setInterval(function () { wideT(); var g = gm(); B.forEach(function (b) { var show = b.dataset.offGm === '1' || b.id === 'off-party-btn' ? g : (g || shownFor('off-cb')); b.style.display = show ? 'inline-flex' : 'none'; }); }, 1500);
     }
