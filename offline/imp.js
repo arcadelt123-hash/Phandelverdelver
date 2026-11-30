@@ -30,14 +30,19 @@
   // Foundry 설명 HTML → 글 ([[/r 1d6]], @UUID[..]{이름}, &Reference[prone] 같은 표시 풀기)
   function txt(h, cx) {
     cx = cx || {};
-    var s = String(h || '').replace(/&amp;/g, '&')
+    var s = String(h || '').replace(/&amp;/g, '&').replace(/<span class="entry-title-inner[^"]*">[^<]*<\/span>/g, '')
+      .replace(/\[\[\/damage\s+([^\]]*?)\]\](\))?(\s*damage\b)?/g, function (a, x, par, dm) {   // Plutonium: 6 ([[/damage 1d4 + 4 type=piercing]]) damage
+        var t = (x.match(/\btype=(\w+)/) || [])[1] || '', f = x.replace(/\s*\b\w+=\S+/g, '').replace(/\b(extended|average)\b/g, '').trim();
+        if (!/\d/.test(f)) return a;
+        return f + (par || '') + (dm ? ' ' + (t ? t + ' ' : '') + 'damage' : '');
+      })
       .replace(/\[\[\/(attack|damage|check|save)\s+extended\]\]\.?/g, '').replace(/\[\[lookup[^\]]*\]\]/g, '')
       .replace(/\[\[\/save[^\]]*\]\]/g, cx.save || 'a').replace(/\[\[\/damage[^\]]*\]\]/g, cx.dmg || '').replace(/\[\[\/item [^\]]*\]\]\{([^}]*)\}/g, '$1')
-      .replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, '$1').replace(/@\w+\[([^\]]*)\]/g, function (a, x) { return x.split(/[.|]/).pop(); })
+      .replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, '$1').replace(/@\w+\[([^\]]*)\]/g, function (a, x) { var k = x.split(/[.|]/).pop(); return (cx.names && cx.names[k]) || k; })
       .replace(/&Reference\[([^\]\s]+)[^\]]*\](?:\{([^}]*)\})?/g, function (a, x, y) { return y || x; })
       .replace(/\[\[\/\w+\s+([^\]]*?)\]\](?:\{([^}]*)\})?/g, function (a, x, y) { return y || x.replace(/\s*(average=\w+|type=\w+|format=\w+)/g, '').replace(/^1d20\s*/, ''); })
       .replace(/\[\[([^\]]*)\]\]/g, '$1')
-      .replace(/<\/(p|div|h\d)>|<br\s*\/?>/gi, '\n').replace(/<li[^>]*>/gi, '\n- ').replace(/<[^>]+>/g, '');
+      .replace(/<\/(p|div|h\d)>|<br\s*\/?>/gi, '\n').replace(/<li[^>]*>/gi, '\n- ').replace(/<[^>]+>/g, '').replace(/[ \t]{2,}/g, ' ');
     var d = document.createElement('textarea'); d.innerHTML = s; s = d.value;
     s = s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     return /^[\s.,;:]*$/.test(s) ? '' : s;
@@ -46,7 +51,9 @@
   // 번역 전에 게임 용어를 한글로 먼저 바꿔 두면 기계 번역이 말을 바꾸지 않아요
   function pre(s) {
     s = String(s || '');
-    s = s.replace(/\b(Melee|Ranged|Melee or Ranged) (Weapon|Spell) Attack:\s*\+?(-?\d+) to hit,\s*/g, function (a, t, w, n) { return (t === 'Melee' ? '근접' : t === 'Ranged' ? '원거리' : '근접 또는 원거리') + ' ' + (w === 'Weapon' ? '무기' : '주문') + ' 공격: 명중 ' + sg(+n) + ', '; })
+    s = s.replace(/\b(Melee\s+or\s+Ranged|Melee|Ranged)\s+(Weapon|Spell)\s+Attack:\s*\+?(-?\d+)\s+to\s+hit,\s*/g, function (a, t, w, n) { return (/or/.test(t) ? '근접 또는 원거리' : t === 'Melee' ? '근접' : '원거리') + ' ' + (w === 'Weapon' ? '무기' : '주문') + ' 공격: 명중 ' + sg(+n) + ', '; })
+      .replace(/\b(Melee\s+or\s+Ranged|Melee|Ranged)\s+Attack\s+Roll:\s*\+?(-?\d+),\s*/g, function (a, t, n) { return (/or/.test(t) ? '근접 또는 원거리' : t === 'Melee' ? '근접' : '원거리') + ' 공격 굴림: ' + sg(+n) + ', '; })
+      .replace(/\bor range (\d+)\/(\d+) ft\.?/g, '또는 사거리 $1/$2피트')
       .replace(/\breach (\d+) ft\.?/g, '간격 $1피트').replace(/\brange (\d+)\/(\d+) ft\.?/g, '사거리 $1/$2피트').replace(/\brange (\d+) ft\.?/g, '사거리 $1피트')
       .replace(/\bone target\b/g, '대상 하나').replace(/\bone creature\b/g, '생물 하나').replace(/\bHit:\s*/g, '명중 시: ')
       .replace(/\b(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/g, function (a, x) { return ABN[x] + ' 내성 굴림'; })
@@ -105,15 +112,17 @@
     var srcO = s.source || {}, book = typeof srcO === 'string' ? srcO : srcO.book || srcO.custom || (typeof de.source === 'string' ? de.source : (de.source || {}).book || (de.source || {}).custom || '') || (((a.flags || {}).plutonium || {}).source || '');
     book = String(book || '').replace(/\s*(pg?\.?|p\.)\s*\d+.*$/i, '').trim();
     var m = { id: 'imp:' + (book ? slug(book) + ':' : '') + slug(a.name), srcBook: book, n: a.name, en: a.name, t: [SIZE[trt.size] || trt.size || '', tyS].filter(Boolean).join(' ') + (al ? ', ' + (AL[al] || al) : ''), ac: acv, actype: actype, hp: Number((at.hp || {}).max) || Number((at.hp || {}).value) || 0, hpf: String((at.hp || {}).formula || '').replace(/\s+/g, ''), spd: spd, ab: ab, saves: saves, skills: skills.join(', '), senses: senses.join(', '), lang: lang, cr: crStr(cr), xp: CR_XP[crStr(cr)] || '', vul: dlist(trt.dv), res: dlist(trt.dr), imm: dlist(trt.di), cimm: dlist(trt.ci), tr: [], act: [], bon: [], rea: [], leg: [], img: /^https:\/\//.test(a.img || '') ? a.img : '', src: 'foundry' };
+    var IN = {}; items.forEach(function (i) { if (i && i._id) IN[i._id] = i.name; });   // @UUID[.아이템id] → 이름 (Plutonium 주문 목록)
     items.forEach(function (it) {
       var y = it.system || {}; if (['feat', 'weapon', 'consumable', 'equipment'].indexOf(it.type) < 0) return;
       var acts = y.activities ? Object.keys(y.activities).map(function (k) { return y.activities[k]; }) : [];
       var at0 = acts.find(function (x) { return x.type === 'attack'; }) || null;
       var kind = ((y.activation || {}).type) || (acts[0] && (acts[0].activation || {}).type) || '';
-      var ABE = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }, cx = {};
+      var ABE = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }, cx = { names: IN };
       var sv = acts.find(function (x) { return x.type === 'save'; }) || (y.save && y.save.ability ? { save: { ability: y.save.ability, dc: { calculation: y.save.scaling === 'flat' ? '' : y.save.scaling, formula: y.save.dc } } } : null);
       if (sv && sv.save) { var sab = arr(sv.save.ability)[0] || '', dc = sv.save.dc || {}, calc = dc.calculation === 'spellcasting' ? (s.attributes.spellcasting || 'int') : dc.calculation; var dcv = calc && mod.hasOwnProperty(calc) ? 8 + pb + mod[calc] : Number(dc.formula || dc.value) || ''; cx.save = 'DC ' + dcv + ' ' + (ABE[sab] || sab); }
       var dmA = acts.find(function (x) { return x.damage && (x.damage.parts || []).length; });
+      if (!dmA && y.damage && y.damage.base && y.damage.base.number) dmA = { damage: { parts: [y.damage.base] } };
       if (dmA) { var dp = dmA.damage.parts[0], fm = dp.custom && dp.custom.enabled ? dp.custom.formula : dp.number + 'd' + dp.denomination + (dp.bonus ? '+' + dp.bonus : ''); fm = String(fm).replace(/@mod/g, mod.str).replace(/\s+/g, '').replace(/\+-/g, '-'); cx.dmg = avgOf(fm) + ' (' + fm.replace(/([+-])/g, ' $1 ') + ') ' + (arr(dp.types)[0] || ''); }
       var d = txt((y.description || {}).value, cx);
       if (!d && !(it.type === 'weapon' || acts.some(function (x) { return x.type === 'attack'; }))) return;
