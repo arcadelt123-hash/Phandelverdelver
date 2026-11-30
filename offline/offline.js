@@ -84,9 +84,35 @@
     var miss = c.items.concat(c.atk).filter(function (i) { return !ko.it[i.n]; }); if (!miss.length) return;
     shopKo().then(function (m) { var n = 0; miss.forEach(function (i) { var e = m[knorm(i.n)] || m[knorm(i.n.split(',').map(function (x) { return x.trim(); }).reverse().join(' '))]; if (e && (e.n || e.d) && !ko.it[i.n]) { ko.it[i.n] = { n: e.n, d: e.d, img: e.img }; n++; } }); if (n) { save(); chDraw(); } });
   }
-  function tk(p, cat, n) { var ko = (p && p.ddb && p.ddb.ko) || {}, a = (KO()[cat] || {})[n], b = (ko[cat] || {})[n]; if (typeof a === 'string') a = { n: a }; if (typeof b === 'string') b = { n: b }; var e = {}; [a, b].forEach(function (x) { if (x) Object.keys(x).forEach(function (k) { if (x[k]) e[k] = x[k]; }); }); return e; }
+  function koX() { try { return (state.boardTex && state.boardTex.koX) || {}; } catch (e) { return {}; } }   // 저널 저장소(구글 드라이브)에만 있는 번역 · 공개 저장소에 없음
+  function tk(p, cat, n) { var ko = (p && p.ddb && p.ddb.ko) || {}, a = (KO()[cat] || {})[n], x = (koX()[cat] || {})[n], b = (ko[cat] || {})[n]; if (typeof a === 'string') a = { n: a }; if (typeof x === 'string') x = { n: x }; if (typeof b === 'string') b = { n: b }; var e = {}; [a, x, b].forEach(function (x) { if (x) Object.keys(x).forEach(function (k) { if (x[k]) e[k] = x[k]; }); }); return e; }
   function nm(p, cat, n) { var e = tk(p, cat, n); return e.n && e.n !== n ? E(e.n) + ' <span class="en">' + E(n) + '</span>' : E(n); }
-  function icn(p, cat, n) { var e = tk(p, cat, n); return e.img ? '<img class="ico" src="' + E(e.img) + '" alt="" loading="lazy" onerror="this.remove()">' : ''; }
+  var SCH = { abjuration: 1, conjuration: 1, divination: 1, enchantment: 1, evocation: 1, illusion: 1, necromancy: 1, transmutation: 1 };
+  function schIcon(sc) { sc = String(sc || '').toLowerCase(); return SCH[sc] ? 'https://media.dndbeyond.com/media/spell-school-icons/' + sc + '.svg' : ''; }   // 그림 없는 주문은 D&D Beyond 학파 아이콘
+  function icn(p, cat, n, sc) { var e = tk(p, cat, n), src = e.img || (cat === 'sp' ? schIcon(sc) : ''); return src ? '<img class="ico' + (e.img ? '' : ' sch') + '" src="' + E(src) + '" alt="" loading="lazy" onerror="this.remove()">' : ''; }
+  // 주문 한 줄 (기본 주문 탭 · 추가 주문 탭 같이 씀)
+  var AT_KO = [[/^1 action$/i, '행동'], [/^1 bonus action$/i, '보너스 행동'], [/^1 reaction.*/i, '반응'], [/^(\d+) minutes?$/i, '$1분'], [/^(\d+) hours?$/i, '$1시간'], [/^1 action \+ 10 minutes$/i, '행동 (의식 10분)'], [/^1 hour \+ 10 minutes$/i, '1시간 (의식 10분)']];
+  function atKo(s) { s = String(s || ''); for (var i = 0; i < AT_KO.length; i++) if (AT_KO[i][0].test(s)) return s.replace(AT_KO[i][0], AT_KO[i][1]); return s; }
+  function rgKo2(s) { return String(s || '').split('/').map(function (x) { x = x.trim(); var m = x.match(/^(\d+)\s*ft\.?$/i); return m ? m[1] + '피트' : rgKo(x); }).join(' · '); }
+  function duKo2(s) { s = String(s || ''); var c = s.match(/^Concentration, up to (.+)$/i); if (c) return '집중, 최대 ' + duKo2(c[1]); return duKo(s.replace(/^(\d+) (minute|hour|round|day)s?$/i, function (_, n, u) { return n + ' ' + u[0].toUpperCase() + u.slice(1) + 's'; })).replace(/^24 Hours$/, '24시간'); }
+  var SV_KO = { STR: '근력', DEX: '민첩', CON: '건강', INT: '지능', WIS: '지혜', CHA: '매력' };
+  function svKo(s) { var m = String(s || '').match(/^(STR|DEX|CON|INT|WIS|CHA)(?:\s+(\d+))?$/); return m ? SV_KO[m[1]] + ' 내성' + (m[2] ? ' DC ' + m[2] : '') : ''; }
+  function cpKo(s) { return String(s || '').replace(/\(.*\)/, '').split(',').map(function (x) { return { V: '음성', S: '동작', M: '물질' }[x.trim()] || x.trim(); }).filter(Boolean).join(' · '); }
+  function itEq(u, it) { var o = (u.eq || {})[it.n]; return o == null ? !!it.e : !!o; }
+  function itQ(u, it) { var o = (u.qty || {})[it.n]; return o == null ? it.q : Number(o); }
+  function nmT(p, n) { return tk(p, 'it', n).n || n; }
+  function useDesc(p, x) {   // 횟수 능력 설명: 번역 → 같은 이름 특성 → 원문
+    var t = tk(p, 'use', x.n); if (t.d) return t.d;
+    var c = p.ddb.c, f = (c.feats || []).find(function (f) { return f.n === x.n || f.n.indexOf(x.n) >= 0 || x.n.indexOf(f.n) >= 0; });
+    if (f) return tk(p, 'ft', f.n).d || f.d;
+    return x.d || '';
+  }
+  function spRow(p, s) {
+    var t = tk(p, 'sp', s.n), mat = (String(s.cp || '').match(/M\((.+)\)/) || [])[1];
+    return '<details><summary>' + icn(p, 'sp', s.n, s.sc) + '<b>' + nm(p, 'sp', s.n) + '</b>' + (s.conc ? '<i>집중</i>' : '') + (s.rit ? '<i>의식</i>' : '') + (s.at ? '<i>' + E(atKo(s.at)) + '</i>' : '') + (s.rg ? '<i>' + E(rgKo2(s.rg)) + '</i>' : '') + '</summary>'
+      + '<div class="muted">' + E([mk('school', s.sc) || s.sc, duKo2(s.du), s.sv ? svKo(s.sv) : '', s.cp ? '구성요소 ' + cpKo(s.cp) : '', s.from].filter(Boolean).join(' · ')) + '</div>'
+      + (mat ? '<div class="muted">물질: ' + E(t.m || mat) + '</div>' : '') + '<p>' + E(t.d || s.d || '') + '</p></details>';
+  }
   function duKo(s) { return String(s || '').replace(/^Instantaneous$/i, '즉시').replace(/^(\d+) Minutes?$/i, '$1분').replace(/^(\d+) Hours?$/i, '$1시간').replace(/^(\d+) Rounds?$/i, '$1라운드').replace(/^(\d+) Days?$/i, '$1일').replace(/^Until Dispelled$/i, '해제할 때까지').replace(/^Special$/i, '특수'); }
   function rgKo(s) { return String(s || '').replace(/^Touch$/i, '접촉').replace(/^Self$/i, '자신').replace(/^Sight$/i, '시야').replace(/^Unlimited$/i, '무제한'); }
 
@@ -157,7 +183,7 @@
     var fseen = {}; feats = feats.filter(function (f) { var k = f.g + f.n; if (fseen[k]) return false; fseen[k] = 1; return true; });
     // 횟수 제한 능력
     var uses = [];
-    Object.keys(d.actions || {}).forEach(function (k) { (d.actions[k] || []).forEach(function (a) { var lu = a.limitedUse; if (!lu || !a.name) return; var n = Number(lu.maxUses) || 0; if (lu.useProficiencyBonus) n = prof; if (lu.statModifierUsesId) { var st = AB[lu.statModifierUsesId - 1]; n = Math.max(1, n + (st ? mo[st[0]] : 0)); } if (n > 0) uses.push({ n: a.name, max: n, r: { 1: '짧은 휴식', 2: '긴 휴식', 3: '하루' }[lu.resetType] || '' }); }); });
+    Object.keys(d.actions || {}).forEach(function (k) { (d.actions[k] || []).forEach(function (a) { var lu = a.limitedUse; if (!lu || !a.name) return; var n = Number(lu.maxUses) || 0; if (lu.useProficiencyBonus) n = prof; if (lu.statModifierUsesId) { var st = AB[lu.statModifierUsesId - 1]; n = Math.max(1, n + (st ? mo[st[0]] : 0)); } if (n > 0) uses.push({ n: a.name, max: n, r: { 1: '짧은 휴식', 2: '긴 휴식', 3: '하루' }[lu.resetType] || '', d: txt(a.description || a.snippet || '').slice(0, 1200) }); }); });
     // 공격 (장착한 무기)
     var atk = [];
     inv.forEach(function (it) { var df = it.definition || {}; if (!it.equipped || df.filterType !== 'Weapon' || !df.damage) return; var props = (df.properties || []).map(function (p) { return p.name; }); var fin = props.indexOf('Finesse') >= 0, rng = df.attackType === 2; var ab = rng ? mo.dex : fin ? Math.max(mo.str, mo.dex) : mo.str; var mb = 0; (df.grantedModifiers || []).forEach(function (m) { if (m.type === 'bonus' && m.subType === 'magic') mb += Number(m.value) || 0; }); atk.push({ n: df.name, hit: ab + prof + mb, dmg: (df.damage.diceString || '') + (ab + mb ? ' ' + sg(ab + mb) : ''), t: df.damageType || '', r: df.range ? df.range + (df.longRange ? '/' + df.longRange : '') + 'ft' : '' }); });
@@ -255,6 +281,11 @@
     '#ch-ov .ds .pip.f{border-color:#9b2b22;background:#9b2b22}',
     '#ch-ov .ds .pip.f.used{background:transparent}',
     '#ch-ov .en{font-weight:400;font-size:11.5px;color:#8a7a60;margin-left:4px}',
+    '#ch-ov img.ico.sch{background:#f6ecd6;border-radius:50%;padding:2px;box-sizing:border-box}',
+    '#ch-ov .uses details summary .pip{flex:none}',
+    '#ch-ov details.gone summary b{text-decoration:line-through;color:#9a8a70}',
+    '#ch-ov summary i.eq{background:#7a4a14;color:#fff;border-color:#7a4a14}',
+    '#ch-ov .b.on{background:#7a4a14;color:#fff;border-color:#7a4a14}',
     '#ch-ov img.ico{width:26px;height:26px;border-radius:5px;object-fit:cover;background:#2a2622;flex:none;vertical-align:middle}',
     '.cond-ic{vertical-align:middle;flex:none;object-fit:contain}',
     '#ch-ov .cond button{display:inline-flex;align-items:center;gap:4px}',
@@ -336,15 +367,16 @@
     if (ed) h += '<div class="row" style="margin-top:10px"><button class="b sm" data-act="short">짧은 휴식</button><button class="b sm" data-act="long">긴 휴식</button></div>';
     h += '</div>';
     // 탭
-    var T = [['main', '능력'], ['spell', '주문'], ['feat', '특성'], ['item', '장비'], ['memo', '메모']];
+    var T = [['main', '능력'], ['spell', '주문'], ['feat', '특성'], ['item', '장비'], ['memo', '메모']].concat((p0.xsp || []).length ? [['xsp', '추가 주문']] : []);
     if (!c.spells.length && !c.slots.length && !c.pact) T = T.filter(function (t) { return t[0] !== 'spell'; });
     h += '<div class="tabs">' + T.map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" class="' + (CH.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
     if (CH.tab === 'main') {
       h += '<div class="card"><h3>능력치 <small>아래 작은 글씨는 내성</small></h3><div class="abl">' + AB.map(function (a) { var sv = c.saves[a[0]]; return '<div class="ab"><div class="s">' + a[1] + '</div><div class="m">' + sg(c.mo[a[0]]) + '</div><div class="s">' + c.sc[a[0]] + '</div><div class="sv' + (sv.p ? ' p' : '') + '">내성 ' + sg(sv.v) + (sv.p ? ' ●' : '') + '</div></div>'; }).join('') + '</div>'
         + '<div class="row muted" style="margin-top:8px;gap:14px"><span>수동 감지 <b>' + c.pp + '</b></span><span>수동 통찰 <b>' + c.pin + '</b></span><span>수동 수사 <b>' + c.pi + '</b></span></div></div>';
       h += '<div class="card"><h3>기술 <small>● 숙련 · ◆ 전문</small></h3><div class="sk">' + c.skills.map(function (s) { return '<div class="' + (s.p === 2 ? 'e' : s.p ? 'p' : '') + '"><span>' + s.n + (s.p === 2 ? ' ◆' : s.p ? ' ●' : '') + '</span><b>' + sg(s.v) + '</b></div>'; }).join('') + '</div></div>';
-      if (c.atk.length) h += '<div class="card"><h3>공격</h3>' + c.atk.map(function (a) { return '<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e3d6b8"><span class="row" style="gap:6px">' + icn(p, 'it', a.n) + '<b>' + nm(p, 'it', a.n) + '</b></span><span>명중 <b>' + sg(a.hit) + '</b> · ' + E(a.dmg) + ' ' + E(mk('dmg', a.t) || a.t) + (a.r ? ' · ' + E(a.r) : '') + '</span></div>'; }).join('') + '</div>';
-      if (c.uses.length) h += '<div class="card"><h3>횟수 제한 능력</h3>' + c.uses.map(function (x, i) { var used = Number(u.uses[x.n]) || 0; return '<div class="slot"><b style="width:auto;flex:1">' + nm(p, 'use', x.n) + ' <span class="muted">' + E(x.r) + '</span></b>' + Array.from({ length: Math.min(x.max, 10) }, function (_, k) { return '<span class="pip' + (k < used ? ' used' : '') + '" ' + (ed ? 'data-act="use" data-v="' + i + ':' + k + '"' : '') + '></span>'; }).join('') + '</div>'; }).join('') + '</div>';
+      var atkL = c.atk.filter(function (a) { return !(u.eq && u.eq[a.n] === false); });
+      if (atkL.length) h += '<div class="card"><h3>공격</h3>' + atkL.map(function (a) { return '<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e3d6b8"><span class="row" style="gap:6px">' + icn(p, 'it', a.n) + '<b>' + nm(p, 'it', a.n) + '</b></span><span>명중 <b>' + sg(a.hit) + '</b> · ' + E(a.dmg) + ' ' + E(mk('dmg', a.t) || a.t) + (a.r ? ' · ' + E(a.r) : '') + '</span></div>'; }).join('') + '</div>';
+      if (c.uses.length) h += '<div class="card uses">' + c.uses.map(function (x, i) { var used = Number(u.uses[x.n]) || 0, d = useDesc(p, x); return '<details><summary><b style="flex:1">' + nm(p, 'use', x.n) + ' <span class="muted">' + E(x.r) + '</span></b>' + Array.from({ length: Math.min(x.max, 10) }, function (_, k) { return '<span class="pip' + (k < used ? ' used' : '') + '" ' + (ed ? 'data-act="use" data-v="' + i + ':' + k + '"' : '') + '></span>'; }).join('') + '</summary><p>' + (d ? E(d) : '<span class="muted">설명이 없어요</span>') + '</p></details>'; }).join('') + '</div>';
     }
     if (CH.tab === 'spell') {
       var sl = '';
@@ -353,13 +385,23 @@
       if (sl) h += '<div class="card"><h3>주문 슬롯 <small>눌러서 쓰기 · 다시 누르면 되돌리기</small></h3>' + sl + '</div>';
       var byLv = {}; c.spells.forEach(function (s) { (byLv[s.lv] = byLv[s.lv] || []).push(s); });
       Object.keys(byLv).sort(function (a, b) { return a - b; }).forEach(function (lv) {
-        h += '<div class="card"><h3>' + (lv === '0' ? '소마법' : lv + '레벨 주문') + '</h3>' + byLv[lv].map(function (s) { var t = tk(p, 'sp', s.n); return '<details><summary>' + icn(p, 'sp', s.n) + '<b>' + nm(p, 'sp', s.n) + '</b>' + (s.conc ? '<i>집중</i>' : '') + (s.rit ? '<i>의식</i>' : '') + (s.at ? '<i>' + E(s.at) + '</i>' : '') + (s.rg ? '<i>' + E(rgKo(s.rg)) + '</i>' : '') + '</summary><div class="muted">' + E([mk('school', s.sc) || s.sc, duKo(s.du), s.from].filter(Boolean).join(' · ')) + '</div><p>' + E(t.d || s.d) + '</p></details>'; }).join('') + '</div>';
+        h += '<div class="card"><h3>' + (lv === '0' ? '소마법' : lv + '레벨 주문') + '</h3>' + byLv[lv].map(function (s) { return spRow(p, s); }).join('') + '</div>';
       });
     }
     if (CH.tab === 'feat') h += '<div class="card"><h3>특성 · 재주</h3>' + (c.feats.length ? c.feats.map(function (f) { var t = tk(p, 'ft', f.n); return '<details><summary><b>' + nm(p, 'ft', f.n) + '</b><i>' + E(f.g) + '</i></summary><p>' + E(t.d || f.d) + '</p></details>'; }).join('') : '<div class="muted">없어요</div>') + '</div>' + (c.traits ? '<div class="card"><h3>성격 · 이상 · 유대 · 단점</h3><p style="white-space:pre-wrap;margin:0">' + E(c.traits) + '</p></div>' : '');
     if (CH.tab === 'item') {
-      h += '<div class="card"><h3>D&D Beyond 장비 <small>가져온 때 기준</small></h3>' + (c.items.length ? c.items.map(function (it) { var t = tk(p, 'it', it.n), d = t.d || it.d; return '<details><summary>' + icn(p, 'it', it.n) + (it.e ? '<i>장착</i>' : '') + '<b>' + nm(p, 'it', it.n) + '</b>' + (it.q > 1 ? ' ×' + it.q : '') + (it.m ? '<i>마법</i>' : '') + '</summary>' + (d ? '<p>' + E(d) + '</p>' : '') + '</details>'; }).join('') : '<div class="muted">없어요</div>') + '</div>';
+      h += '<div class="card"><h3>D&D Beyond 장비 <small>' + (ed ? '장착·사용은 여기서 바꿔요' : '가져온 때 기준') + '</small></h3>' + (c.items.length ? c.items.map(function (it, ii) { var t = tk(p, 'it', it.n), d = t.d || it.d, eq = itEq(u, it), q = itQ(u, it);
+        return '<details' + (q <= 0 ? ' class="gone"' : '') + '><summary>' + icn(p, 'it', it.n) + (eq ? '<i class="eq">장착</i>' : '') + '<b>' + nm(p, 'it', it.n) + '</b>' + (q !== 1 ? ' ×' + q : '') + (it.m ? '<i>마법</i>' : '') + '</summary>'
+          + (ed ? '<div class="row" style="margin:4px 0"><button class="b sm' + (eq ? ' on' : '') + '" data-act="eq" data-v="' + ii + '">' + (eq ? '장착 풀기' : '장착하기') + '</button><button class="b sm" data-act="iuse" data-v="' + ii + '"' + (q <= 0 ? ' disabled' : '') + '>사용 (−1)</button><button class="b sm" data-act="iadd" data-v="' + ii + '">+1</button></div>' : '')
+          + (d ? '<p>' + E(d) + '</p>' : '') + '</details>'; }).join('') : '<div class="muted">없어요</div>') + '</div>';
       if (!HI) h += '<div class="card"><h3>저널 가방 · 돈</h3><div class="muted" style="margin-bottom:8px">상점에서 사고판 물건과 돈은 저널 가방에 있어요.</div><div class="row"><button class="b sm" data-act="bag">저널 가방 열기</button>' + (ed ? '<button class="b sm" data-act="ddb2bag">D&D Beyond 장비·돈을 저널 가방에 넣기</button>' : '') + '</div></div>';
+    }
+    if (CH.tab === 'xsp') {
+      var xl = p0.xsp || [], byL = {}; xl.forEach(function (s) { (byL[s.lv] = byL[s.lv] || []).push(s); });
+      h += '<div class="card"><div class="muted">GM이 고를 수 있게 열어 준 주문이에요. 실제로 준비하거나 배운 주문은 [주문] 탭에 있어요.</div></div>';
+      Object.keys(byL).sort(function (a, b) { return a - b; }).forEach(function (lv) {
+        h += '<div class="card"><h3>' + (lv === '0' ? '소마법' : lv + '레벨 주문') + ' <small>' + byL[lv].length + '개</small></h3>' + byL[lv].map(function (s) { return spRow(p, s); }).join('') + '</div>';
+      });
     }
     if (CH.tab === 'memo') h += '<div class="card"><h3>메모 <small>세션 중 적어 둘 것</small></h3><textarea id="ch-memo" ' + (ed ? '' : 'readonly') + ' placeholder="예: 고블린 동굴 지도 조각, 군드렌에게 받을 돈 10gp">' + E(u.memo || '') + '</textarea>' + (ed ? '<div class="row" style="margin-top:6px"><button class="b sm" data-act="memo">저장</button></div>' : '') + '</div>';
     if (!HI) h += '<div class="card"><div class="row" style="justify-content:space-between"><span class="muted">' + (p.ddb.at ? 'D&D Beyond에서 ' + new Date(p.ddb.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '에 가져옴' : '') + '</span>' + (G ? '<span class="row"><button class="b sm" data-act="re">다시 가져오기</button><button class="b sm" data-act="unlink">연결 끊기</button></span>' : '') + '</div>'
@@ -403,6 +445,11 @@
     else if (a === 'short') { (c.uses || []).forEach(function (x) { if (x.r === '짧은 휴식') u.uses[x.n] = 0; }); if (c.pact) u.slots.p = 0; toast('짧은 휴식: 짧은 휴식 능력' + (c.pact ? '·계약 슬롯' : '') + '을 되돌렸어요. 생명 주사위는 굴린 만큼 [회복]으로 넣어 주세요.'); }
     else if (a === 'long') { if (!(await jConfirm('긴 휴식: HP 가득, 주문 슬롯·능력 횟수 되돌리기, 죽음 내성 지우기'))) return; u.hp = c.hp; u.temp = 0; u.slots = {}; u.uses = {}; u.ds = { s: 0, f: 0 }; u.cond = u.cond.filter(function (x) { return x !== '집중' && x !== '무의식'; }); }
     else if (a === 'memo') { u.memo = ($('ch-memo') || {}).value || ''; toast('저장했어요'); }
+    else if (a === 'eq' || a === 'iuse' || a === 'iadd') {
+      if (!canEdit(p.id)) return; var it = c.items[Number(v)]; if (!it) return;
+      if (a === 'eq') { u.eq = u.eq || {}; var now = !itEq(u, it); if (now === !!it.e) delete u.eq[it.n]; else u.eq[it.n] = now; toast(nmT(p, it.n) + (now ? ' 장착' : ' 장착 풀기')); }
+      else { u.qty = u.qty || {}; var q = Math.max(0, itQ(u, it) + (a === 'iuse' ? -1 : 1)); if (q === it.q) delete u.qty[it.n]; else u.qty[it.n] = q; if (a === 'iuse') toast(nmT(p, it.n) + ' 사용 · 남은 수 ' + q); }
+    }
     else return;
     touch(p);
   }
