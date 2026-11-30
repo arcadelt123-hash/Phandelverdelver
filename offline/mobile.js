@@ -34,7 +34,7 @@
 
   function mainItems() {
     var gm = isGM();
-    var L = MAIN.map(function (m) { var el = $(m.src); return el && el.style.display !== 'none' ? { key: m.src, label: m.label, icon: iconOf(el), on: el.classList.contains('active'), click: function () { el.click(); }, order: m.order } : null; }).filter(Boolean);
+    var L = MAIN.map(function (m) { var el = $(m.src); return el && el.style.display !== 'none' && el.getAttribute('data-off-hid') !== '1' ? { key: m.src, label: m.label, icon: iconOf(el), on: el.classList.contains('active'), click: function () { el.click(); }, order: m.order } : null; }).filter(Boolean);
     EXTRA.filter(function (x) { return x.main && (!x.gm || gm) && (!x.show || x.show()); }).forEach(function (x) { L.push({ key: x.id, label: x.label, icon: x.icon || "", on: !!(x.active && x.active()), click: x.onClick, order: x.order || 10, badge: x.badge ? x.badge() : '' }); });
     L.sort(function (a, b) { return a.order - b.order; });
     if (L.some(function (x) { return x.on && EXTRA.some(function (e) { return e.id === x.key; }); })) L.forEach(function (x) { if (!EXTRA.some(function (e) { return e.id === x.key; })) x.on = false; });
