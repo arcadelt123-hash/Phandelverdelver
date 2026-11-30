@@ -28,14 +28,68 @@
   var FULL = [[], [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1], [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1]];
   var PACT_N = [0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4];
   var CLASS_KO = { Barbarian: '바바리안', Bard: '바드', Cleric: '클레릭', Druid: '드루이드', Fighter: '파이터', Monk: '몽크', Paladin: '팔라딘', Ranger: '레인저', Rogue: '로그', Sorcerer: '소서러', Warlock: '워락', Wizard: '위저드', Artificer: '아티피서', 'Blood Hunter': '블러드 헌터' };
-  var COND = ['장님', '매혹', '귀먹음', '공포', '붙잡힘', '행동불능', '투명', '마비', '석화', '중독', '넘어짐', '포박', '기절', '무의식', '집중'];
-  var DDB_COND = { 1: '장님', 2: '매혹', 3: '귀먹음', 5: '공포', 6: '붙잡힘', 7: '행동불능', 8: '투명', 9: '마비', 10: '석화', 11: '중독', 12: '넘어짐', 13: '포박', 14: '기절', 15: '무의식' };
+  var CONDS = [
+    ['실명', 'blinded', '볼 수 없어서 시각이 필요한 능력 판정에 자동으로 실패해요. 이 생물을 노리는 명중 굴림은 이점, 이 생물의 명중 굴림은 불리점.'],
+    ['매혹', 'charmed', '매혹한 상대를 공격하거나 해로운 능력·마법의 대상으로 삼을 수 없어요. 매혹한 상대는 이 생물과의 사회적 능력 판정에 이점.'],
+    ['귀먹음', 'deafened', '들을 수 없어서 청각이 필요한 능력 판정에 자동으로 실패해요.'],
+    ['공포', 'frightened', '공포의 원천이 보이는 동안 능력 판정과 명중 굴림에 불리점. 원천 쪽으로 스스로 다가갈 수 없어요.'],
+    ['붙잡힘', 'grappled', '속도가 0이 돼요. 붙잡은 상대 말고 다른 대상에게 하는 명중 굴림에 불리점. 붙잡은 상대는 이동을 더 써서 이 생물을 끌고 갈 수 있어요.'],
+    ['행동불능', 'incapacitated', '행동·추가 행동·반응을 할 수 없고 말도 못 해요. 집중이 깨져요. 우선권 굴림에 불리점.'],
+    ['투명', 'invisible', '우선권 굴림에 이점. 이 생물을 노리는 명중 굴림은 불리점, 이 생물의 명중 굴림은 이점(상대가 이 생물을 볼 수 있으면 적용 안 됨).'],
+    ['마비', 'paralyzed', '행동불능이고 움직일 수 없어요. 근력·민첩 내성 굴림에 자동 실패. 이 생물을 노리는 명중 굴림은 이점이고, 5피트 안에서 맞히면 치명타.'],
+    ['석화', 'petrified', '돌 같은 물질로 변해요. 행동불능이고 움직이거나 말할 수 없으며 주변을 알아채지 못해요. 이 생물을 노리는 명중 굴림은 이점, 근력·민첩 내성 자동 실패. 모든 피해에 저항, 독 면역.'],
+    ['중독', 'poisoned', '명중 굴림과 능력 판정에 불리점.'],
+    ['넘어짐', 'prone', '기어서만 움직이거나(1피트에 1피트 더 씀) 이동의 절반을 써서 일어나요. 자기 명중 굴림은 불리점. 5피트 안의 공격자는 이점, 그보다 먼 공격자는 불리점.'],
+    ['포박', 'restrained', '속도가 0이 돼요. 이 생물을 노리는 명중 굴림은 이점, 이 생물의 명중 굴림은 불리점. 민첩 내성 굴림에 불리점.'],
+    ['기절', 'stunned', '행동불능이에요. 근력·민첩 내성 굴림에 자동 실패. 이 생물을 노리는 명중 굴림은 이점.'],
+    ['무의식', 'unconscious', '행동불능이고 넘어짐 상태가 되며 들고 있던 것을 떨어뜨려요. 속도 0, 주변을 알아채지 못해요. 이 생물을 노리는 명중 굴림은 이점, 근력·민첩 내성 자동 실패, 5피트 안에서 맞히면 치명타.'],
+    ['탈진', 'exhaustion', '단계마다 d20 굴림에 −2, 속도 −5피트. 6단계가 되면 죽어요. 긴 휴식을 마치면 1단계 줄어요.'],
+    ['집중', 'concentration', '주문에 집중하는 중이에요. 피해를 받으면 건강 내성 굴림(DC 10과 받은 피해의 절반 중 큰 값, 최대 30)을 하고, 실패하면 집중이 깨져요. 행동불능이 되거나 죽어도 깨져요.']
+  ];
+  var COND = CONDS.map(function (x) { return x[0]; });
+  var condInfo = function (n) { var x = CONDS.find(function (c) { return c[0] === n || c[1] === n; }); return x ? { n: x[0], k: x[1], d: x[2], img: 'img/cond/' + x[1] + '.png' } : { n: n, k: '', d: '', img: '' }; };
+  var condIc = function (n, px) { var c = condInfo(n); return c.img ? '<img class="cond-ic" src="' + c.img + '" alt="" style="width:' + (px || 18) + 'px;height:' + (px || 18) + 'px">' : ''; };
+  var DDB_COND = { 1: '실명', 2: '매혹', 3: '귀먹음', 5: '공포', 6: '붙잡힘', 7: '행동불능', 8: '투명', 9: '마비', 10: '석화', 11: '중독', 12: '넘어짐', 13: '포박', 14: '기절', 15: '무의식' };
 
   function txt(html) {   // D&D Beyond 설명(HTML) → 글자만, 문단은 줄바꿈
     if (!html) return '';
     var d = document.createElement('div'); d.innerHTML = String(html).replace(/<\/(p|li|tr|h\d)>/gi, '\n').replace(/<br\s*\/?>/gi, '\n');
     return (d.textContent || '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 2400);
   }
+  /* ---------- 번역 (offline/ko_ddb.js 의 window.OFF_KO, 캐릭터마다 p.ddb.ko 에 저장해 두고 다시 가져와도 그대로) ---------- */
+  var KO = function () { return window.OFF_KO || { sp: {}, ft: {}, it: {}, use: {}, misc: {} }; };
+  var mk = function (g, v) { return (((KO().misc || {})[g]) || {})[v] || ''; };
+  var knorm = function (s) { return String(s || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9가-힣]+/g, ' ').trim(); };
+  function koFill(c, old) {
+    var K = KO(), o = old ? JSON.parse(JSON.stringify(old)) : {};
+    ['sp', 'ft', 'it', 'use'].forEach(function (k) { o[k] = o[k] || {}; });
+    var put = function (cat, n) {
+      if (!n || o[cat][n]) return; var e = (K[cat] || {})[n];
+      if (cat === 'use') { if (typeof e === 'string') e = { n: e }; else { var f = (K.ft || {})[n] || (K.sp || {})[n]; e = f && f.n ? { n: f.n } : null; } }
+      if (e) o[cat][n] = JSON.parse(JSON.stringify(e));
+    };
+    (c.spells || []).forEach(function (x) { put('sp', x.n); }); (c.feats || []).forEach(function (x) { put('ft', x.n); });
+    (c.items || []).forEach(function (x) { put('it', x.n); }); (c.atk || []).forEach(function (x) { put('it', x.n); }); (c.uses || []).forEach(function (x) { put('use', x.n); });
+    return o;
+  }
+  var SHOPK = null;
+  function shopKo() {
+    if (!SHOPK) SHOPK = Promise.all([fetch('shop_data/items.json').then(function (r) { return r.json(); }), fetch('shop_data/ko/items.json').then(function (r) { return r.json(); })]).then(function (a) {
+      var m = {}; a[0].forEach(function (x) { var k = knorm(x.n); if (m[k]) return; var ko = a[1][x.id] || {}; m[k] = { n: ko.n || '', d: ko.d || '', img: x.img || '' }; }); return m;
+    }).catch(function () { return {}; });
+    return SHOPK;
+  }
+  function koFillShop(p) {   // 사전에 없는 물건은 상점 데이터(한국어)에서 찾아요
+    var c = p.ddb && p.ddb.c, ko = p.ddb && p.ddb.ko; if (!c || !ko) return;
+    var miss = c.items.concat(c.atk).filter(function (i) { return !ko.it[i.n]; }); if (!miss.length) return;
+    shopKo().then(function (m) { var n = 0; miss.forEach(function (i) { var e = m[knorm(i.n)] || m[knorm(i.n.split(',').map(function (x) { return x.trim(); }).reverse().join(' '))]; if (e && (e.n || e.d) && !ko.it[i.n]) { ko.it[i.n] = { n: e.n, d: e.d, img: e.img }; n++; } }); if (n) { save(); chDraw(); } });
+  }
+  function tk(p, cat, n) { var ko = (p && p.ddb && p.ddb.ko) || {}; var e = (ko[cat] || {})[n] || (KO()[cat] || {})[n]; if (typeof e === 'string') e = { n: e }; return e || {}; }
+  function nm(p, cat, n) { var e = tk(p, cat, n); return e.n && e.n !== n ? E(e.n) + ' <span class="en">' + E(n) + '</span>' : E(n); }
+  function icn(p, cat, n) { var e = tk(p, cat, n); return e.img ? '<img class="ico" src="' + E(e.img) + '" alt="" loading="lazy" onerror="this.remove()">' : ''; }
+  function duKo(s) { return String(s || '').replace(/^Instantaneous$/i, '즉시').replace(/^(\d+) Minutes?$/i, '$1분').replace(/^(\d+) Hours?$/i, '$1시간').replace(/^(\d+) Rounds?$/i, '$1라운드').replace(/^(\d+) Days?$/i, '$1일').replace(/^Until Dispelled$/i, '해제할 때까지').replace(/^Special$/i, '특수'); }
+  function rgKo(s) { return String(s || '').replace(/^Touch$/i, '접촉').replace(/^Self$/i, '자신').replace(/^Sight$/i, '시야').replace(/^Unlimited$/i, '무제한'); }
+
   function ddbId(s) { var m = String(s || '').match(/(?:characters\/|character\/|^)(\d{4,})/); return m ? m[1] : ''; }
 
   function parseDdb(raw) {
@@ -199,18 +253,28 @@
     '#ch-ov .ds{display:flex;gap:6px;align-items:center}',
     '#ch-ov .ds .pip{width:26px;height:26px}',
     '#ch-ov .ds .pip.f{border-color:#9b2b22;background:#9b2b22}',
-    '#ch-ov .ds .pip.f.used{background:transparent}'
+    '#ch-ov .ds .pip.f.used{background:transparent}',
+    '#ch-ov .en{font-weight:400;font-size:11.5px;color:#8a7a60;margin-left:4px}',
+    '#ch-ov img.ico{width:26px;height:26px;border-radius:5px;object-fit:cover;background:#2a2622;flex:none;vertical-align:middle}',
+    '.cond-ic{vertical-align:middle;flex:none;object-fit:contain}',
+    '#ch-ov .cond button{display:inline-flex;align-items:center;gap:4px}',
+    '#ch-ov .cond button:disabled{opacity:1;color:#3b2a14}',
+    '#ch-ov .cond button.off{opacity:.55}',
+    '#ch-ov .cdesc{margin-top:8px;font-size:13.5px;color:#3b2f22}',
+    '#ch-ov .cdesc div{display:flex;gap:6px;align-items:flex-start;padding:3px 0}',
+    '#ch-ov .hist{background:#f3e3b8;border-color:#b0892a}'
   ].join('\n');
 
   var CH = { pc: null, tab: 'main' };
   function pcById(id) { return pcs().find(function (p) { return String(p.id) === String(id); }); }
   function curOf(p) { var c = p.ddbCur = p.ddbCur || {}; var s = (p.ddb || {}).c || {}; if (c.hp == null) c.hp = s.hpNow != null ? s.hpNow : s.hp || 0; if (c.temp == null) c.temp = s.temp || 0; c.slots = c.slots || {}; c.cond = c.cond || (s.cond || []).slice(); c.uses = c.uses || {}; c.ds = c.ds || { s: 0, f: 0 }; c.hdUsed = c.hdUsed || 0; return c; }
-  function touch(p) { curOf(p).t = Date.now(); save(); chDraw(); try { partyPush(); } catch (e) {} }
+  function touch(p) { curOf(p).t = Date.now(); save(); chDraw(); try { partyPush(); } catch (e) {} try { window.offPcChanged && offPcChanged(p); } catch (e) {} }
 
   function chOpen(id) {
     var ov = $('ch-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'ch-ov'; document.body.appendChild(ov); }
     var L = gm() ? pcs() : pcs().filter(function (p) { return mine().indexOf(p.id) >= 0; });
-    if (id) CH.pc = id; else if (!CH.pc || (CH.pc !== '__party' && !pcById(CH.pc))) CH.pc = '__party';
+    if (id) { if (String(id) !== String(CH.pc)) CH.hist = null; CH.pc = id; } else if (!CH.pc || (CH.pc !== '__party' && !pcById(CH.pc))) CH.pc = '__party';
+    if (gm()) { var mig = 0; pcs().forEach(function (p) { if (p.ddb && p.ddb.c && !p.ddb.ko) { p.ddb.ko = koFill(p.ddb.c, null); mig = 1; koFillShop(p); } }); if (mig) save(); }
     ov.classList.add('open'); document.body.classList.add('ch-on'); chDraw();
     try { mobBar.refresh(); } catch (e) {}
   }
@@ -221,16 +285,19 @@
     var ov = $('ch-ov'); if (!ov || !ov.classList.contains('open')) return;
     var keepY = ov.scrollTop;
     var L = gm() ? pcs() : pcs().filter(function (p) { return mine().indexOf(p.id) >= 0; });
-    var tabs = [{ id: '__party', n: '파티 현황' }].concat(L.map(function (p) { return { id: p.id, n: p.name || 'PC' }; }));
+    var tabs = [{ id: '__party', n: '파티 현황' }].concat(gm() && window.offDeskHtml ? [{ id: '__desk', n: '한눈에' }] : []).concat(L.map(function (p) { return { id: p.id, n: p.name || 'PC' }; }));
     var h = '<div class="ch-w"><div class="ch-top"><div class="ch-pcs">' + tabs.map(function (t) { return '<button data-pc="' + E(t.id) + '" class="' + (String(t.id) === String(CH.pc) ? 'on' : '') + '">' + E(t.n) + '</button>'; }).join('') + '</div><button class="ch-x" data-x="1">닫기</button></div>';
     if (!tabs.length) h += '<div class="card">아직 내 캐릭터(PC)가 없어요. GM이 PC를 만들고 나를 연결해 주면 여기에 보여요.</div>';
     else if (CH.pc === '__party') h += partyHtml();
+    else if (CH.pc === '__desk' && window.offDeskHtml) h += window.offDeskHtml();
     else { var p = pcById(CH.pc); h += p ? (p.ddb && p.ddb.c ? sheetHtml(p) : importHtml(p)) : '<div class="card">캐릭터를 골라 주세요.</div>'; }
     h += '</div>';
     ov.innerHTML = h; ov.scrollTop = keepY;
-    ov.querySelectorAll('[data-pc]').forEach(function (b) { b.onclick = function () { CH.pc = b.dataset.pc; CH.tab = 'main'; ov.scrollTop = 0; chDraw(); }; });
+    ov.querySelectorAll('[data-pc]').forEach(function (b) { b.onclick = function () { CH.pc = b.dataset.pc; CH.tab = 'main'; CH.hist = null; ov.scrollTop = 0; chDraw(); }; });
     ov.querySelector('[data-x]').onclick = chClose;
     ov.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); chAct(b.dataset.act, b.dataset.v, b); }; });
+    ov.classList.toggle('desk-wide', CH.pc === '__desk');
+    try { window.offDeskWire && offDeskWire(ov); } catch (e) { console.error(e); }
   }
 
   function partyHtml() {
@@ -247,22 +314,25 @@
   }
 
   function importHtml(p) {
-    var ed = canEdit(p.id);
+    var ed = gm();
     return '<div class="card imp"><h3>D&D Beyond에서 가져오기</h3>'
       + (ed ? '<ol style="margin:0 0 6px 18px;padding:0;font-size:14px"><li>D&D Beyond 캐릭터 화면 → <b>Edit</b> → <b>Home</b> 아래 <b>Character Privacy</b>를 <b>Public</b>으로 바꿔요.</li><li>캐릭터 주소를 붙여넣어요. (예: dndbeyond.com/characters/12345678)</li></ol>'
         + '<input id="ch-url" placeholder="https://www.dndbeyond.com/characters/…" inputmode="url" value="' + E((p.ddb || {}).url || '') + '"><div class="row"><button class="b blu" data-act="imp">가져오기</button><button class="b sm" data-act="paste">JSON 붙여넣기</button></div><div id="ch-imp-st" class="muted" style="margin-top:6px"></div>'
-        : '<div class="muted">이 캐릭터의 PL이나 GM이 연결할 수 있어요.</div>') + '</div>';
+        : '<div class="muted">GM이 D&D Beyond 캐릭터를 연결하면 여기에 시트가 보여요.</div>') + '</div>';
   }
 
-  function sheetHtml(p) {
-    var c = p.ddb.c, u = curOf(p), ed = canEdit(p.id), pct = Math.max(0, Math.min(100, Math.round(100 * u.hp / (c.hp || 1))));
-    var h = '<div class="card"><div class="hd"><img src="' + E(c.img || p.img || '') + '" alt="" onerror="this.style.visibility=\'hidden\'"><div style="flex:1;min-width:0"><b>' + E(p.name || c.name) + '</b><div class="sub">' + E([c.race, c.classes.map(function (x) { return x.ko + (x.sub ? '(' + x.sub + ')' : '') + ' ' + x.lv; }).join(' / ')].filter(Boolean).join(' · ')) + '</div><div class="sub">' + E(c.bg || '') + '</div></div></div>'
+  function sheetHtml(p0) {
+    var HI = CH.hist != null && (p0.ddbHist || [])[CH.hist], p = HI ? { id: p0.id, name: p0.name, img: p0.img, ddb: { c: HI.c, ko: HI.ko, at: HI.at }, ddbCur: {} } : p0;
+    var c = p.ddb.c, u = curOf(p), ed = !HI && canEdit(p.id), G = !HI && gm(), pct = Math.max(0, Math.min(100, Math.round(100 * u.hp / (c.hp || 1))));
+    var h = (HI ? '<div class="card hist"><div class="row" style="justify-content:space-between"><b>' + HI.lvl + '레벨 때 시트 (기록, ' + (HI.at ? new Date(HI.at).toLocaleDateString('ko-KR') : '') + ')</b><button class="b sm" data-act="hist" data-v="">지금 시트로</button></div></div>' : '')
+      + '<div class="card"><div class="hd"><img src="' + E(c.img || p.img || '') + '" alt="" onerror="this.style.visibility=\'hidden\'"><div style="flex:1;min-width:0"><b>' + E(p.name || c.name) + '</b><div class="sub">' + E([mk('race', c.race) || c.race, c.classes.map(function (x) { return x.ko + (x.sub ? '(' + (mk('sub', x.sub) || x.sub) + ')' : '') + ' ' + x.lv; }).join(' / ')].filter(Boolean).join(' · ')) + '</div><div class="sub">' + E(mk('bg', c.bg) || c.bg || '') + '</div></div></div>'
       + '<div class="stats"><div class="st"><b>' + c.ac + '</b><span>방어도</span></div><div class="st"><b>' + sg(c.init) + '</b><span>우선권</span></div><div class="st"><b>' + c.speed + '</b><span>이동(ft)</span></div><div class="st"><b>' + sg(c.prof) + '</b><span>숙련</span></div></div></div>';
     // HP
     h += '<div class="card"><h3>체력' + (u.temp ? ' <small>임시 ' + u.temp + '</small>' : '') + '</h3><div class="hp"><div class="big">' + u.hp + '<small> / ' + c.hp + '</small></div></div><div class="bar"><i class="' + (pct > 50 ? 'ok' : '') + '" style="width:' + pct + '%"></i></div>';
-    if (ed) h += '<div class="row"><input class="num" id="ch-n" type="number" inputmode="numeric" placeholder="숫자"><button class="b red" data-act="dmg">피해</button><button class="b grn" data-act="heal">회복</button><button class="b" data-act="temp">임시</button></div>';
+    if (ed) h += '<div class="row"><input class="num" id="ch-n" type="number" inputmode="numeric" placeholder="1"><button class="b red" data-act="dmg">피해</button><button class="b grn" data-act="heal">회복</button><button class="b" data-act="temp">임시</button></div>';
     if (u.hp <= 0) h += '<div style="margin-top:10px"><b>죽음 내성</b><div class="ds" style="margin-top:4px">성공 ' + [0, 1, 2].map(function (i) { return '<span class="pip' + (u.ds.s > i ? '' : ' used') + '" ' + (ed ? 'data-act="ds" data-v="s' + i + '"' : '') + '></span>'; }).join('') + '&nbsp; 실패 ' + [0, 1, 2].map(function (i) { return '<span class="pip f' + (u.ds.f > i ? '' : ' used') + '" ' + (ed ? 'data-act="ds" data-v="f' + i + '"' : '') + '></span>'; }).join('') + '</div></div>';
-    h += '<div class="cond row" style="margin-top:10px">' + COND.map(function (n) { return '<button ' + (ed ? 'data-act="cond" data-v="' + n + '"' : 'disabled') + ' class="' + (u.cond.indexOf(n) >= 0 ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>';
+    h += '<div class="cond row" style="margin-top:10px">' + COND.map(function (n) { var on = u.cond.indexOf(n) >= 0, can = G || (ed && n === '집중'); if (!can && !on) return ''; return '<button ' + (can ? 'data-act="cond" data-v="' + n + '"' : 'disabled') + ' class="' + (on ? 'on' : 'off') + '">' + condIc(n, 18) + n + '</button>'; }).join('') + (!G ? '<span class="muted">' + (u.cond.filter(function (x) { return x !== '집중'; }).length ? '' : '상태이상은 GM이 걸어요') + '</span>' : '') + '</div>';
+    if (u.cond.length) h += '<div class="cdesc">' + u.cond.map(function (n) { var ci = condInfo(n); return '<div>' + condIc(n, 20) + '<span><b>' + E(n) + '</b> ' + E(ci.d) + '</span></div>'; }).join('') + '</div>';
     if (ed) h += '<div class="row" style="margin-top:10px"><button class="b sm" data-act="short">짧은 휴식</button><button class="b sm" data-act="long">긴 휴식</button></div>';
     h += '</div>';
     // 탭
@@ -273,8 +343,8 @@
       h += '<div class="card"><h3>능력치 <small>아래 작은 글씨는 내성</small></h3><div class="abl">' + AB.map(function (a) { var sv = c.saves[a[0]]; return '<div class="ab"><div class="s">' + a[1] + '</div><div class="m">' + sg(c.mo[a[0]]) + '</div><div class="s">' + c.sc[a[0]] + '</div><div class="sv' + (sv.p ? ' p' : '') + '">내성 ' + sg(sv.v) + (sv.p ? ' ●' : '') + '</div></div>'; }).join('') + '</div>'
         + '<div class="row muted" style="margin-top:8px;gap:14px"><span>수동 감지 <b>' + c.pp + '</b></span><span>수동 통찰 <b>' + c.pin + '</b></span><span>수동 수사 <b>' + c.pi + '</b></span></div></div>';
       h += '<div class="card"><h3>기술 <small>● 숙련 · ◆ 전문</small></h3><div class="sk">' + c.skills.map(function (s) { return '<div class="' + (s.p === 2 ? 'e' : s.p ? 'p' : '') + '"><span>' + s.n + (s.p === 2 ? ' ◆' : s.p ? ' ●' : '') + '</span><b>' + sg(s.v) + '</b></div>'; }).join('') + '</div></div>';
-      if (c.atk.length) h += '<div class="card"><h3>공격</h3>' + c.atk.map(function (a) { return '<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e3d6b8"><b>' + E(a.n) + '</b><span>명중 <b>' + sg(a.hit) + '</b> · ' + E(a.dmg) + ' ' + E(a.t) + (a.r ? ' · ' + E(a.r) : '') + '</span></div>'; }).join('') + '</div>';
-      if (c.uses.length) h += '<div class="card"><h3>횟수 제한 능력</h3>' + c.uses.map(function (x, i) { var used = Number(u.uses[x.n]) || 0; return '<div class="slot"><b style="width:auto;flex:1">' + E(x.n) + ' <span class="muted">' + E(x.r) + '</span></b>' + Array.from({ length: Math.min(x.max, 10) }, function (_, k) { return '<span class="pip' + (k < used ? ' used' : '') + '" ' + (ed ? 'data-act="use" data-v="' + i + ':' + k + '"' : '') + '></span>'; }).join('') + '</div>'; }).join('') + '</div>';
+      if (c.atk.length) h += '<div class="card"><h3>공격</h3>' + c.atk.map(function (a) { return '<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e3d6b8"><span class="row" style="gap:6px">' + icn(p, 'it', a.n) + '<b>' + nm(p, 'it', a.n) + '</b></span><span>명중 <b>' + sg(a.hit) + '</b> · ' + E(a.dmg) + ' ' + E(mk('dmg', a.t) || a.t) + (a.r ? ' · ' + E(a.r) : '') + '</span></div>'; }).join('') + '</div>';
+      if (c.uses.length) h += '<div class="card"><h3>횟수 제한 능력</h3>' + c.uses.map(function (x, i) { var used = Number(u.uses[x.n]) || 0; return '<div class="slot"><b style="width:auto;flex:1">' + nm(p, 'use', x.n) + ' <span class="muted">' + E(x.r) + '</span></b>' + Array.from({ length: Math.min(x.max, 10) }, function (_, k) { return '<span class="pip' + (k < used ? ' used' : '') + '" ' + (ed ? 'data-act="use" data-v="' + i + ':' + k + '"' : '') + '></span>'; }).join('') + '</div>'; }).join('') + '</div>';
     }
     if (CH.tab === 'spell') {
       var sl = '';
@@ -283,16 +353,18 @@
       if (sl) h += '<div class="card"><h3>주문 슬롯 <small>눌러서 쓰기 · 다시 누르면 되돌리기</small></h3>' + sl + '</div>';
       var byLv = {}; c.spells.forEach(function (s) { (byLv[s.lv] = byLv[s.lv] || []).push(s); });
       Object.keys(byLv).sort(function (a, b) { return a - b; }).forEach(function (lv) {
-        h += '<div class="card"><h3>' + (lv === '0' ? '소마법' : lv + '레벨 주문') + '</h3>' + byLv[lv].map(function (s) { return '<details><summary><b>' + E(s.n) + '</b>' + (s.conc ? '<i>집중</i>' : '') + (s.rit ? '<i>의식</i>' : '') + (s.at ? '<i>' + E(s.at) + '</i>' : '') + (s.rg ? '<i>' + E(s.rg) + '</i>' : '') + '</summary><div class="muted">' + E([s.sc, s.du, s.from].filter(Boolean).join(' · ')) + '</div><p>' + E(s.d) + '</p></details>'; }).join('') + '</div>';
+        h += '<div class="card"><h3>' + (lv === '0' ? '소마법' : lv + '레벨 주문') + '</h3>' + byLv[lv].map(function (s) { var t = tk(p, 'sp', s.n); return '<details><summary>' + icn(p, 'sp', s.n) + '<b>' + nm(p, 'sp', s.n) + '</b>' + (s.conc ? '<i>집중</i>' : '') + (s.rit ? '<i>의식</i>' : '') + (s.at ? '<i>' + E(s.at) + '</i>' : '') + (s.rg ? '<i>' + E(rgKo(s.rg)) + '</i>' : '') + '</summary><div class="muted">' + E([mk('school', s.sc) || s.sc, duKo(s.du), s.from].filter(Boolean).join(' · ')) + '</div><p>' + E(t.d || s.d) + '</p></details>'; }).join('') + '</div>';
       });
     }
-    if (CH.tab === 'feat') h += '<div class="card"><h3>특성 · 재주</h3>' + (c.feats.length ? c.feats.map(function (f) { return '<details><summary><b>' + E(f.n) + '</b><i>' + E(f.g) + '</i></summary><p>' + E(f.d) + '</p></details>'; }).join('') : '<div class="muted">없어요</div>') + '</div>' + (c.traits ? '<div class="card"><h3>성격 · 이상 · 유대 · 단점</h3><p style="white-space:pre-wrap;margin:0">' + E(c.traits) + '</p></div>' : '');
+    if (CH.tab === 'feat') h += '<div class="card"><h3>특성 · 재주</h3>' + (c.feats.length ? c.feats.map(function (f) { var t = tk(p, 'ft', f.n); return '<details><summary><b>' + nm(p, 'ft', f.n) + '</b><i>' + E(f.g) + '</i></summary><p>' + E(t.d || f.d) + '</p></details>'; }).join('') : '<div class="muted">없어요</div>') + '</div>' + (c.traits ? '<div class="card"><h3>성격 · 이상 · 유대 · 단점</h3><p style="white-space:pre-wrap;margin:0">' + E(c.traits) + '</p></div>' : '');
     if (CH.tab === 'item') {
-      h += '<div class="card"><h3>D&D Beyond 장비 <small>가져온 때 기준</small></h3>' + (c.items.length ? c.items.map(function (it) { return '<details><summary>' + (it.e ? '<i>장착</i>' : '') + '<b>' + E(it.n) + '</b>' + (it.q > 1 ? ' ×' + it.q : '') + (it.m ? '<i>마법</i>' : '') + '</summary>' + (it.d ? '<p>' + E(it.d) + '</p>' : '') + '</details>'; }).join('') : '<div class="muted">없어요</div>') + '</div>';
-      h += '<div class="card"><h3>저널 가방 · 돈</h3><div class="muted" style="margin-bottom:8px">상점에서 사고판 물건과 돈은 저널 가방에 있어요.</div><div class="row"><button class="b sm" data-act="bag">저널 가방 열기</button>' + (ed ? '<button class="b sm" data-act="ddb2bag">D&D Beyond 장비·돈을 저널 가방에 넣기</button>' : '') + '</div></div>';
+      h += '<div class="card"><h3>D&D Beyond 장비 <small>가져온 때 기준</small></h3>' + (c.items.length ? c.items.map(function (it) { var t = tk(p, 'it', it.n), d = t.d || it.d; return '<details><summary>' + icn(p, 'it', it.n) + (it.e ? '<i>장착</i>' : '') + '<b>' + nm(p, 'it', it.n) + '</b>' + (it.q > 1 ? ' ×' + it.q : '') + (it.m ? '<i>마법</i>' : '') + '</summary>' + (d ? '<p>' + E(d) + '</p>' : '') + '</details>'; }).join('') : '<div class="muted">없어요</div>') + '</div>';
+      if (!HI) h += '<div class="card"><h3>저널 가방 · 돈</h3><div class="muted" style="margin-bottom:8px">상점에서 사고판 물건과 돈은 저널 가방에 있어요.</div><div class="row"><button class="b sm" data-act="bag">저널 가방 열기</button>' + (ed ? '<button class="b sm" data-act="ddb2bag">D&D Beyond 장비·돈을 저널 가방에 넣기</button>' : '') + '</div></div>';
     }
     if (CH.tab === 'memo') h += '<div class="card"><h3>메모 <small>세션 중 적어 둘 것</small></h3><textarea id="ch-memo" ' + (ed ? '' : 'readonly') + ' placeholder="예: 고블린 동굴 지도 조각, 군드렌에게 받을 돈 10gp">' + E(u.memo || '') + '</textarea>' + (ed ? '<div class="row" style="margin-top:6px"><button class="b sm" data-act="memo">저장</button></div>' : '') + '</div>';
-    h += '<div class="card"><div class="row" style="justify-content:space-between"><span class="muted">' + (p.ddb.at ? 'D&D Beyond에서 ' + new Date(p.ddb.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '에 가져옴' : '') + '</span>' + (ed ? '<span class="row"><button class="b sm" data-act="re">다시 가져오기</button><button class="b sm" data-act="unlink">연결 끊기</button></span>' : '') + '</div></div>';
+    if (!HI) h += '<div class="card"><div class="row" style="justify-content:space-between"><span class="muted">' + (p.ddb.at ? 'D&D Beyond에서 ' + new Date(p.ddb.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '에 가져옴' : '') + '</span>' + (G ? '<span class="row"><button class="b sm" data-act="re">다시 가져오기</button><button class="b sm" data-act="unlink">연결 끊기</button></span>' : '') + '</div>'
+      + (G ? '<div class="muted" style="margin-top:6px">다시 가져오기: 번역은 그대로 두고 바뀐 수치·새 주문·새 물건만 반영해요. 레벨이 바뀌면 이전 시트는 아래 기록에 남아요.</div>' : '')
+      + ((p0.ddbHist || []).length ? '<div class="row" style="margin-top:8px"><span class="muted">지난 레벨 기록</span>' + p0.ddbHist.map(function (x, i) { return '<button class="b sm" data-act="hist" data-v="' + i + '">' + x.lvl + '레벨 (' + (x.at ? new Date(x.at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' }) : '') + ')</button>'; }).join('') + '</div>' : '') + '</div>';
     return h;
   }
 
@@ -300,7 +372,10 @@
     var p = pcById(CH.pc);
     if (a === 'pick') { CH.pc = v; CH.tab = 'main'; chDraw(); return; }
     if (a === 'tab') { CH.tab = v; chDraw(); return; }
+    if (a === 'hist') { CH.hist = v === '' || v == null ? null : Number(v); var o2 = $('ch-ov'); if (o2) o2.scrollTop = 0; chDraw(); return; }
     if (!p) return;
+    if (CH.hist != null) return;
+    if (/^(imp|re|paste|unlink)$/.test(a) && !gm()) { toast('캐릭터 연결은 GM이 해요'); return; }
     if (a === 'imp' || a === 're') {
       var id = ddbId(a === 're' ? (p.ddb || {}).url : ($('ch-url') || {}).value); if (!id) { toast('캐릭터 주소(숫자가 든 주소)를 넣어 주세요'); return; }
       var st = $('ch-imp-st'); if (st) st.textContent = '가져오는 중…'; else toast('가져오는 중…');
@@ -318,11 +393,11 @@
     if (a === 'bag') { chClose(); try { openSheet(p.id); } catch (e) { console.error(e); } return; }
     if (a === 'ddb2bag') { ddbToBag(p); return; }
     var u = curOf(p), c = p.ddb.c;
-    var n = Math.abs(parseInt(($('ch-n') || {}).value, 10) || 0);
+    var nraw = ($('ch-n') || {}).value, n = nraw === '' || nraw == null ? 1 : Math.abs(parseInt(nraw, 10) || 0);
     if (a === 'dmg') { if (!n) return toast('숫자를 먼저 넣어 주세요'); var t0 = Math.min(u.temp, n); u.temp -= t0; u.hp = Math.max(0, u.hp - (n - t0)); if (u.hp > 0) u.ds = { s: 0, f: 0 }; }
     else if (a === 'heal') { if (!n) return toast('숫자를 먼저 넣어 주세요'); u.hp = Math.min(c.hp, u.hp + n); u.ds = { s: 0, f: 0 }; }
     else if (a === 'temp') { u.temp = n; }
-    else if (a === 'cond') { var i = u.cond.indexOf(v); if (i >= 0) u.cond.splice(i, 1); else u.cond.push(v); }
+    else if (a === 'cond') { if (!gm() && v !== '집중') { toast('상태이상은 GM이 걸어요'); return; } var i = u.cond.indexOf(v); if (i >= 0) u.cond.splice(i, 1); else u.cond.push(v); }
     else if (a === 'slot' || a === 'use') { var pr = v.split(':'), k = Number(pr[1]); var box = a === 'slot' ? u.slots : u.uses, key = a === 'slot' ? pr[0] : c.uses[Number(pr[0])].n; var used = Number(box[key]) || 0; box[key] = k < used ? k : k + 1; }
     else if (a === 'ds') { var w = v[0], k2 = Number(v.slice(1)); u.ds[w] = u.ds[w] > k2 ? k2 : k2 + 1; if (u.ds.s >= 3) { toast('안정됐어요'); } if (u.ds.f >= 3) toast('세 번 실패… 사망'); }
     else if (a === 'short') { (c.uses || []).forEach(function (x) { if (x.r === '짧은 휴식') u.uses[x.n] = 0; }); if (c.pact) u.slots.p = 0; toast('짧은 휴식: 짧은 휴식 능력' + (c.pact ? '·계약 슬롯' : '') + '을 되돌렸어요. 생명 주사위는 굴린 만큼 [회복]으로 넣어 주세요.'); }
@@ -334,13 +409,14 @@
 
   function applyDdb(p, j, url, keepCur) {
     var c = parseDdb(j);
-    var first = !p.ddb;
-    p.ddb = { url: url || (p.ddb || {}).url || '', at: Date.now(), c: c };
+    var first = !p.ddb, old = p.ddb;
+    if (old && old.c && old.c.lvl && old.c.lvl !== c.lvl) { p.ddbHist = (p.ddbHist || []).concat([{ lvl: old.c.lvl, at: old.at, c: old.c, ko: old.ko }]).slice(-20); toast(old.c.lvl + '레벨 시트를 기록에 남겼어요'); }
+    p.ddb = { url: url || (old || {}).url || '', at: Date.now(), c: c, ko: koFill(c, old && old.ko) };
     if (!keepCur) delete p.ddbCur;
     else { var u = curOf(p); u.hp = Math.min(u.hp, c.hp); }
     if (!p.img && c.img) p.img = c.img;
     curOf(p); save(); chDraw();
-    toast(c.name + ' 캐릭터를 가져왔어요');
+    toast(c.name + ' 캐릭터를 가져왔어요'); koFillShop(p);
     if (first && canEdit(p.id)) setTimeout(function () { jConfirm('D&D Beyond의 장비와 돈을 저널 가방에도 넣을까요?\n(상점에서 사고팔 때는 저널 가방을 써요. 나중에 [장비] 탭에서도 할 수 있어요)', '넣기').then(function (ok) { if (ok) ddbToBag(p); }); }, 400);
   }
   function ddbToBag(p) {
@@ -502,7 +578,7 @@
     }
     liveWatch();
   }
-  window.__off = { E: E, gm: gm, pcs: pcs, mine: mine, curOf: curOf, pcById: pcById, liveSet: liveSet, LIVE: LIVE, toast: toast, save: save, sg: sg, mod: mod, chOpen: chOpen, chClose: chClose, chDraw: chDraw, revSend: revSend, canEdit: canEdit, SK: SK, AB: AB, IC_CH: IC_CH, fetchDdb: fetchDdb, applyDdb: applyDdb, ddbId: ddbId };
+  window.__off = { E: E, gm: gm, pcs: pcs, mine: mine, curOf: curOf, pcById: pcById, liveSet: liveSet, LIVE: LIVE, toast: toast, save: save, sg: sg, mod: mod, chOpen: chOpen, chClose: chClose, chDraw: chDraw, revSend: revSend, canEdit: canEdit, SK: SK, AB: AB, IC_CH: IC_CH, CONDS: CONDS, COND: COND, condInfo: condInfo, condIc: condIc, tk: tk, nm: nm, mk: mk, touch: touch, fetchDdb: fetchDdb, applyDdb: applyDdb, ddbId: ddbId };
   // 상세 시트 · 지도 iframe 안에서 Roll20 전용 칸 가리기
   window.offSubdoc = function (key, html) {
     var hide = key === 'map' ? '#pinSceneRow,#popupSceneBtn{display:none!important}' : '.r20-only,.r2link,[data-g="1"],[data-a="r20"]{display:none!important}';

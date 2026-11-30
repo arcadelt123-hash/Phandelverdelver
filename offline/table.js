@@ -43,9 +43,10 @@
     if (was) ov.firstChild.scrollTop = y;
     ov.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { ovClose(id); }; });
     if (onWire) onWire(ov);
+    if (id === 'cb-ov') document.body.classList.add('cb-open');
     return ov;
   }
-  function ovClose(id) { var ov = $(id); if (ov) ov.classList.remove('open'); try { mobBar.refresh(); } catch (e) {} }
+  function ovClose(id) { var ov = $(id); if (ov) ov.classList.remove('open'); if (id === 'cb-ov') document.body.classList.remove('cb-open'); try { mobBar.refresh(); } catch (e) {} }
   function isOpen(id) { var ov = $(id); return !!(ov && ov.classList.contains('open')); }
   function hdr(title, sub, extra) { return '<div class="hdr"><h3>' + title + (sub ? '<small>' + sub + '</small>' : '') + '</h3>' + (extra || '') + '<button class="tb-b sm" data-close="1">닫기</button></div>'; }
 
@@ -115,7 +116,7 @@
 
   /* ---------------- 능력치 한국어 ---------------- */
   var DMG = { acid: '산', bludgeoning: '타격', cold: '냉기', fire: '화염', force: '역장', lightning: '번개', necrotic: '사령', piercing: '관통', poison: '독', psychic: '정신', radiant: '광휘', slashing: '참격', thunder: '천둥' };
-  var CND = { blinded: '장님', charmed: '매혹', deafened: '귀먹음', frightened: '공포', grappled: '붙잡힘', paralyzed: '마비', petrified: '석화', poisoned: '중독', prone: '넘어짐', restrained: '포박', stunned: '기절', unconscious: '무의식', exhaustion: '탈진', incapacitated: '행동불능' };
+  var CND = { blinded: '실명', charmed: '매혹', deafened: '귀먹음', frightened: '공포', grappled: '붙잡힘', paralyzed: '마비', petrified: '석화', poisoned: '중독', prone: '넘어짐', restrained: '포박', stunned: '기절', unconscious: '무의식', exhaustion: '탈진', incapacitated: '행동불능' };
   var SKL = { acrobatics: '곡예', 'animal handling': '동물 조련', arcana: '비전학', athletics: '운동', deception: '기만', history: '역사', insight: '통찰', intimidation: '위협', investigation: '수사', medicine: '의학', nature: '자연학', perception: '감지', performance: '공연', persuasion: '설득', religion: '종교학', 'sleight of hand': '손재주', stealth: '은신', survival: '생존' };
   var LANG = [[/understands all languages it (?:spoke|knew) in life but can'?t speak/i, '살아 있을 때 쓰던 언어를 알아듣지만 말하지 못함'], [/understands Common but can'?t speak/i, '공용어를 알아듣지만 말하지 못함'], [/any one language \(usually Common\)/i, '아무 언어 하나 (보통 공용어)'], [/plus any two languages/i, '외 아무 언어 둘'], [/Deep Speech/g, '심층어'], [/Undercommon/g, '지하 공용어'], [/Common/g, '공용어'], [/Goblin/g, '고블린어'], [/Dwarvish/g, '드워프어'], [/Elvish/g, '엘프어'], [/Draconic/g, '용언어'], [/Infernal/g, '지옥어'], [/Giant/g, '거인어'], [/Orc\b/g, '오크어'], [/Druidic/g, '드루이드어'], [/telepathy/g, '텔레파시'], [/(\d+) ft\.?/g, '$1피트']];
   function ko(s, kind) {
@@ -298,12 +299,31 @@
     if (!gm()) return;
     if (!GI.on) { O.liveSet('init', { on: 0 }); LIVE_PL = { on: 0 }; return; }
     var vis = GI.L.filter(function (x) { return !x.h; }), cur = GI.L[GI.cur];
-    var o = { on: 1, r: GI.r, c: cur && !cur.h ? vis.indexOf(cur) : -1, L: vis.map(function (x) { var w = x.pc ? ['', ''] : hpWord(x.hp, x.mhp); return [entName(x).slice(0, 30), x.pc || '', x.pc && x.v != null ? x.v : '', w[0], x.img || '', x.dead ? 1 : 0]; }) };
+    var o = { on: 1, r: GI.r, c: cur && !cur.h ? vis.indexOf(cur) : -1, L: vis.map(function (x) { var w = x.pc ? ['', ''] : hpWord(x.hp, x.mhp); return [entName(x).slice(0, 30), x.pc || '', x.pc && x.v != null ? x.v : '', w[0], x.img || '', x.dead ? 1 : 0, entCond(x)]; }) };
     LIVE_PL = o; O.liveSet('init', o);
   }
   var LIVE_PL = null;
   // PL 폰 (그리고 GM의 미리보기)에서 쓰는 모양
-  function rowsFromLive(o) { return (o.L || []).map(function (x, i) { var p = x[1] ? O.pcById(x[1]) : null; return { i: i, name: x[0], pc: x[1], v: x[2], word: x[3], img: x[4] || (p && (p.img || ((p.ddb || {}).c || {}).img)) || '', dead: x[5], p: p }; }); }
+  function rowsFromLive(o) { return (o.L || []).map(function (x, i) { var p = x[1] ? O.pcById(x[1]) : null; return { i: i, name: x[0], pc: x[1], v: x[2], word: x[3], img: x[4] || (p && (p.img || ((p.ddb || {}).c || {}).img)) || '', dead: x[5], p: p, cond: x[6] || (p && p.ddb ? O.curOf(p).cond : []) }; }); }
+  function entCond(x) { if (x.pc) { var p = O.pcById(x.pc); return p && p.ddb ? O.curOf(p).cond.slice() : (x.cond || []); } return x.cond || []; }
+  function condIcons(L, px, click) { return (L || []).map(function (n) { var c = O.condInfo(n); return '<span class="cic"' + (click ? ' data-cinfo="' + E(n) + '"' : '') + ' title="' + E(n) + '">' + (c.img ? '<img src="' + c.img + '" alt="' + E(n) + '" style="width:' + px + 'px;height:' + px + 'px">' : E(n)) + '</span>'; }).join(''); }
+  function condShow(n) {
+    var L = n ? [n] : O.COND;
+    ovOpen('cinfo-ov', hdr(n ? E(n) : '상태이상 설명') + L.map(function (k) { var c = O.condInfo(k); return '<div class="tb-row" style="align-items:flex-start;flex-wrap:nowrap;border-bottom:1px dashed ' + TV.line + ';padding-bottom:6px">' + (c.img ? '<img src="' + c.img + '" alt="" style="width:34px;height:34px;flex:none">' : '') + '<div><b>' + E(c.n) + '</b><div style="font-size:14px">' + E(c.d) + '</div></div></div>'; }).join('') + (n ? '<div class="tb-row"><button class="tb-b sm" data-allc="1">모든 상태 설명</button></div>' : ''), function (ov) { var b = ov.querySelector('[data-allc]'); if (b) b.onclick = function () { condShow(''); }; });
+  }
+  function wireCinfo(root) { root.querySelectorAll('[data-cinfo]').forEach(function (e) { e.onclick = function (ev) { ev.stopPropagation(); condShow(e.dataset.cinfo); }; }); }
+  // GM: 상태이상 걸기 (PC는 시트에 그대로 저장, 몬스터는 전투 칸에)
+  function condPick(kind, id) {
+    var p = kind === 'pc' ? O.pcById(id) : null, x = kind === 'pc' ? null : GI.L.find(function (y) { return y.id === id; });
+    if (!p && !x) return;
+    if (p && !p.ddb) { toast('D&D Beyond 캐릭터를 먼저 연결해 주세요'); return; }
+    var L = p ? O.curOf(p).cond : (x.cond = x.cond || []);
+    var name = p ? (p.name || 'PC') : entName(x);
+    ovOpen('cnd-ov', hdr(E(name), '상태이상 걸기') + '<div class="cpk">' + O.CONDS.map(function (c) { var on = L.indexOf(c[0]) >= 0; return '<button class="tb-b' + (on ? ' on' : '') + '" data-ct="' + E(c[0]) + '"><img src="img/cond/' + c[1] + '.png" alt="" style="width:24px;height:24px">' + E(c[0]) + '</button>'; }).join('') + '</div>'
+      + (L.length ? '<div style="margin-top:10px">' + L.map(function (n) { var c = O.condInfo(n); return '<div class="tb-row" style="flex-wrap:nowrap;align-items:flex-start"><img src="' + c.img + '" alt="" style="width:22px;height:22px;flex:none"><div style="font-size:14px"><b>' + E(n) + '</b> ' + E(c.d) + '</div></div>'; }).join('') + '</div>' : '<p class="tb-mut">누르면 걸리고, 다시 누르면 풀려요. 전투 순서표와 PL 화면에 아이콘으로 떠요.</p>'), function (ov) {
+      ov.querySelectorAll('[data-ct]').forEach(function (b) { b.onclick = function () { var n = b.dataset.ct, i = L.indexOf(n); if (i >= 0) L.splice(i, 1); else L.push(n); if (p) O.touch(p); else { giSave(GI.on); if (isOpen('cb-ov')) cbOpen(); } condPick(kind, id); }; });
+    });
+  }
   function pcHp(p) { if (!p || !(p.ddb && p.ddb.c)) return null; var u = O.curOf(p); return { v: u.hp, m: p.ddb.c.hp, t: u.temp }; }
   function tvImg(src, px, nm) { return src ? '<img class="tb-img" src="' + E(src) + '" alt="" style="width:' + px + 'px;height:' + px + 'px">' : '<span class="tb-img" style="display:inline-flex;align-items:center;justify-content:center;width:' + px + 'px;height:' + px + 'px;font-weight:bold;font-size:' + Math.round(px * 0.45) + 'px;color:#6d1f2a">' + E(String(nm || '').slice(0, 1)) + '</span>'; }
   function tvHp(r, big) {
@@ -331,6 +351,10 @@
     '.tv .r .iv{width:34px;text-align:right;font-size:13px;color:' + TV.mut + '}',
     '.tv .r input.iv{width:52px;padding:0 2px;box-sizing:border-box;-moz-appearance:textfield;font:bold 16px ' + SERIF + ';text-align:center;border:1px solid ' + TV.line + ';border-radius:4px;background:#fffdf6;min-height:34px;color:' + TV.ink + '}',
     '.tv .r input.iv::-webkit-inner-spin-button,.tv .r input.iv::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}',
+    '.tv .cic{display:inline-flex;vertical-align:middle;margin-left:3px;cursor:pointer}',
+    '.tv .cic img{object-fit:contain;filter:drop-shadow(0 0 1px rgba(0,0,0,.5))}',
+    '.cpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}',
+    '.cpk .tb-b{justify-content:flex-start}',
     '.tv .r .x{border:0;background:transparent;color:' + TV.mut + ';font-size:13px;min-height:34px;padding:0 4px;cursor:pointer}',
     '.cb-srch{position:relative}',
     '.cb-res{border:1px solid ' + TV.line + ';border-radius:6px;background:#fffdf6;margin-top:4px;max-height:240px;overflow-y:auto}',
@@ -343,27 +367,27 @@
     var nxt = null; if (rows.length) { for (var k = 1; k <= rows.length; k++) { var y = rows[((o.c < 0 ? 0 : o.c) + k) % rows.length]; if (y && !y.dead && !y.hid) { nxt = y; break; } } }
     var h = '<div class="tv"><div class="tt">전투 순서' + (o.on ? '<span>' + o.r + '라운드</span>' : '') + '</div>';
     if (!o.on) h += '<div style="padding:8px 0 2px;color:' + TV.mut + '">' + (gmMode ? '아직 시작 전이에요. 우선권을 넣고 [전투 시작]을 누르세요.' : '지금은 전투 중이 아니에요.') + '</div>';
-    else if (cur) { var me = !!(cur.pc && my.indexOf(cur.pc) >= 0); h += '<div class="now' + (me ? ' me' : '') + '">' + tvImg(cur.img, 56, cur.name) + '<div style="flex:1;min-width:0"><div class="k">' + (me ? '<b style="color:#c8452f">내 차례!</b>' : '지금 차례') + '</div><div class="nm">' + E(cur.name) + (cur.hid ? ' <span class="tb-mut">(숨김)</span>' : '') + '</div><div>' + tvHp(cur, true) + '</div></div>' + (gmMode ? '<button class="tb-b red" data-a="next" style="min-height:52px;font-size:16px">턴 종료 ▶</button>' : '') + '</div>'; }
+    else if (cur) { var me = !!(cur.pc && my.indexOf(cur.pc) >= 0); h += '<div class="now' + (me ? ' me' : '') + '">' + tvImg(cur.img, 56, cur.name) + '<div style="flex:1;min-width:0"><div class="k">' + (me ? '<b style="color:#c8452f">내 차례!</b>' : '지금 차례') + '</div><div class="nm">' + E(cur.name) + (cur.hid ? ' <span class="tb-mut">(숨김)</span>' : '') + '</div><div>' + tvHp(cur, true) + ' ' + condIcons(cur.cond, 24, true) + '</div></div>' + (gmMode ? '<button class="tb-b red" data-a="next" style="min-height:52px;font-size:16px">턴 종료 ▶</button>' : '') + '</div>'; }
     else h += '<div class="now" style="border-style:dashed;background:transparent;color:' + TV.mut + '">보이지 않는 누군가의 차례예요.</div>';
     if (o.on && nxt) h += '<div class="nx">다음 차례 <b>' + E(nxt.name) + '</b>' + (nxt.pc && my.indexOf(nxt.pc) >= 0 ? ' (나)' : '') + '</div>';
     h += rows.map(function (r) {
       var on = o.on && r.i === o.c;
-      return '<div class="r' + (on ? ' cur' : '') + (r.dead ? ' dead' : '') + (r.hid ? ' hid' : '') + '"' + (gmMode ? ' data-row="' + r.i + '"' : '') + '>' + tvImg(r.img, 30, r.name) + '<span class="n">' + E(r.name) + (r.hid ? ' <span class="tb-mut">(숨김)</span>' : '') + '</span>' + tvHp(r) +
-        (gmMode ? '<input class="iv" type="number" inputmode="numeric" data-v="' + r.i + '" value="' + (r.v == null ? '' : r.v) + '" aria-label="우선권"><button class="x" data-hide="' + r.i + '">' + (r.hid ? '보이기' : '숨김') + '</button><button class="x" data-del="' + r.i + '">빼기</button>' : '<span class="iv">' + (r.v === '' || r.v == null ? '' : E(r.v)) + '</span>') + '</div>';
+      return '<div class="r' + (on ? ' cur' : '') + (r.dead ? ' dead' : '') + (r.hid ? ' hid' : '') + '"' + (gmMode ? ' data-row="' + r.i + '"' : '') + '>' + tvImg(r.img, 30, r.name) + '<span class="n">' + E(r.name) + (r.hid ? ' <span class="tb-mut">(숨김)</span>' : '') + condIcons(r.cond, 20, true) + '</span>' + tvHp(r) +
+        (gmMode ? '<input class="iv" type="number" inputmode="numeric" data-v="' + r.i + '" value="' + (r.v == null ? '' : r.v) + '" aria-label="우선권"><button class="x" data-cnd="' + r.i + '">상태</button><button class="x" data-hide="' + r.i + '">' + (r.hid ? '보이기' : '숨김') + '</button><button class="x" data-del="' + r.i + '">빼기</button>' : '<span class="iv">' + (r.v === '' || r.v == null ? '' : E(r.v)) + '</span>') + '</div>';
     }).join('');
     return h + '</div>';
   }
   function cbOpen() {
     if (!gm()) {
       var o = window.__offInitLast || { on: 0, L: [] };
-      ovOpen('cb-ov', hdr('전투') + tvHtml(rowsFromLive(o), o, false));
+      ovOpen('cb-ov', hdr('전투') + tvHtml(rowsFromLive(o), o, false) + '<div class="tb-row"><button class="tb-b sm" data-allc="1">상태이상 설명</button></div>', function (ov) { wireCinfo(ov); var b = ov.querySelector('[data-allc]'); if (b) b.onclick = function () { condShow(''); }; });
       return;
     }
     ensurePcs(); if (!GI.on) sortL(); giSave(false);
-    var rows = GI.L.map(function (x, i) { return { i: i, name: entName(x), pc: x.pc, p: x.pc ? O.pcById(x.pc) : null, v: x.v, img: x.img || (x.pc ? (function (p) { return p && (p.img || ((p.ddb || {}).c || {}).img); })(O.pcById(x.pc)) : ''), dead: x.dead, hid: x.h, gmHp: x.mhp ? [x.hp, x.mhp] : null }; });
+    var rows = GI.L.map(function (x, i) { return { i: i, name: entName(x), pc: x.pc, p: x.pc ? O.pcById(x.pc) : null, v: x.v, img: x.img || (x.pc ? (function (p) { return p && (p.img || ((p.ddb || {}).c || {}).img); })(O.pcById(x.pc)) : ''), dead: x.dead, hid: x.h, gmHp: x.mhp ? [x.hp, x.mhp] : null, cond: entCond(x) }; });
     var lib = libMon(), q = CB.q.trim().toLowerCase();
     var res = q ? lib.filter(function (m) { return (m.n + ' ' + m.en).toLowerCase().indexOf(q) >= 0; }).slice(0, 8) : [];
-    var h = hdr('전투', 'GM', GI.on ? '<button class="tb-b sm" data-a="end">전투 끝</button>' : '')
+    var h = hdr('전투', 'GM', '<button class="tb-b sm desk-btn' + (deskOn() ? ' on' : '') + '" data-desk="1" title="왼쪽에 전투 순서, 오른쪽에 PC 시트">' + (deskOn() ? '노트북 화면 끄기' : '노트북 화면') + '</button>' + (GI.on ? '<button class="tb-b sm" data-a="end">전투 끝</button>' : ''))
       + '<div class="cb-srch"><input class="tb-in" id="cb-q" placeholder="몬스터·NPC 검색해서 넣기 (예: 고블린)" value="' + E(CB.q) + '" autocomplete="off">'
       + (q ? '<div class="cb-res">' + res.map(function (m) { var c = CB.cnt[m.id] || 1; return '<div class="li">' + tvImg(m.img, 32, m.n) + '<b>' + E(m.n) + ' <span class="tb-mut" style="font-weight:normal">HP ' + E(m.hp) + ' · AC ' + E(m.ac) + '</span></b><button class="tb-b sm" data-c="' + E(m.id) + '" data-d="-1">−</button><b style="flex:none;width:22px;text-align:center">' + c + '</b><button class="tb-b sm" data-c="' + E(m.id) + '" data-d="1">+</button><button class="tb-b sm gold" data-put="' + E(m.id) + '">넣기</button></div>'; }).join('')
         + '<div class="li"><b>' + (res.length ? '목록에 없으면: ' : '') + '“' + E(CB.q.trim()) + '” 그대로</b><button class="tb-b sm" data-free="1">넣기</button></div></div>' : '')
@@ -378,6 +402,9 @@
       ov.querySelectorAll('[data-put]').forEach(function (b) { b.onclick = function () { var m = monById(b.dataset.put); if (!m) return; addMon(m, CB.cnt[m.id] || 1); CB.q = ''; CB.cnt = {}; cbOpen(); }; });
       var fb = ov.querySelector('[data-free]'); if (fb) fb.onclick = function () { addFree(CB.q.trim(), 1, 0); CB.q = ''; cbOpen(); };
       ov.querySelectorAll('input[data-v]').forEach(function (inp) { inp.onclick = function (e) { e.stopPropagation(); }; inp.onchange = function () { var x = GI.L[+inp.dataset.v]; if (!x) return; x.v = inp.value === '' ? null : Number(inp.value); if (!GI.on) sortL(); giSave(GI.on); cbOpen(); }; });
+      wireCinfo(ov);
+      ov.querySelectorAll('[data-cnd]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var x = GI.L[+b.dataset.cnd]; if (!x) return; if (x.pc) condPick('pc', x.pc); else condPick('m', x.id); }; });
+      var dk = ov.querySelector('[data-desk]'); if (dk) dk.onclick = function () { deskSet(!deskOn()); };
       ov.querySelectorAll('[data-hide]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var x = GI.L[+b.dataset.hide]; x.h = !x.h; giSave(GI.on); cbOpen(); }; });
       ov.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var c = GI.L[GI.cur], x = GI.L[+b.dataset.del]; if (x.pc && !confirm(entName(x) + ' 을(를) 이번 전투에서 뺄까요?')) return; GI.L.splice(+b.dataset.del, 1); if (x.pc) x.out = 1; GI.cur = Math.max(0, Math.min(GI.L.length - 1, GI.L.indexOf(c) < 0 ? GI.cur : GI.L.indexOf(c))); GI.skip = (GI.skip || []).concat(x.pc ? [x.pc] : []); giSave(GI.on); cbOpen(); }; });
       ov.querySelectorAll('[data-row]').forEach(function (r) { r.onclick = function () { var x = GI.L[+r.dataset.row]; if (!x) return; if (x.pc) { O.chOpen(x.pc); return; } if (x.mid) monOpen(x.mid, x.id); else entOpen(x); }; });
@@ -421,6 +448,100 @@
     ban.innerHTML = '<span class="rd">' + o.r + '라운드</span> · ' + (me ? '내 차례!' : '지금 ' + E(cur ? cur.name : '(숨김)')) + (nxt ? ' <span style="font-weight:normal">· 다음 ' + E(nxt.name) + (meNext ? ' (나)' : '') + '</span>' : '') + '<span style="margin-left:auto;font-weight:normal;font-size:12px">눌러서 보기</span>';
     if (isOpen('cb-ov')) cbOpen();
   };
+
+  /* ---------------- 노트북 화면: 왼쪽 전투 순서, 오른쪽 PC 시트 (한눈에) ---------------- */
+  function deskOn() { try { return localStorage.getItem('off_desk') === '1'; } catch (e) { return false; } }
+  function deskApply() { var on = gm() && deskOn() && innerWidth >= 900; document.body.classList.toggle('off-desk', on); return on; }
+  function deskSet(on) {
+    try { localStorage.setItem('off_desk', on ? '1' : '0'); } catch (e) {}
+    var wide = deskApply(); cbOpen();
+    if (wide) O.chOpen('__desk'); else if (on) toast('화면이 넓을 때(노트북, 태블릿 가로) 나란히 보여요');
+  }
+  addEventListener('resize', deskApply);
+  css.textContent += [
+    'body.off-desk #cb-ov.open{right:auto;width:440px;background:transparent;align-items:stretch;justify-content:flex-start}',
+    'body.off-desk #cb-ov>.w{width:440px;max-height:none;height:100vh;border-radius:0;box-shadow:2px 0 14px rgba(0,0,0,.25)}',
+    'body.off-desk.cb-open #ch-ov{left:440px}',
+    '#ch-ov.desk-wide .ch-w{max-width:none}',
+    '@media(max-width:899px){.desk-btn{display:none!important}}',
+    '#ch-ov .dk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}',
+    '#ch-ov .dk .dkc{margin:0;padding:10px}',
+    '#ch-ov .dkh{display:flex;gap:8px;align-items:center}',
+    '#ch-ov .dkh img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#ddd}',
+    '#ch-ov .dkh b{font-size:16px;display:block;line-height:1.2}',
+    '#ch-ov .dks{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 4px;text-align:center;font-size:11px;color:#6b5a40}',
+    '#ch-ov .dks span{background:#f6ecd6;border-radius:8px;padding:3px 0}',
+    '#ch-ov .dks b{display:block;font-size:18px;color:#2b2016}',
+    '#ch-ov .dkhp{font:700 26px/1.1 sans-serif;margin-top:4px}',
+    '#ch-ov .dkhp small{font-size:15px;color:#6b5a40}',
+    '#ch-ov .dk input.num{width:62px;font-size:17px!important;min-height:36px;padding:2px}',
+    '#ch-ov .dk .b.sm{min-height:34px;padding:3px 9px}',
+    '#ch-ov .dksv{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;font-size:12.5px}',
+    '#ch-ov .dksv span{display:flex;justify-content:space-between}',
+    '#ch-ov .dksv span.p b{color:#7a4a14}',
+    '#ch-ov .dk .pip{width:22px;height:22px}',
+    '#ch-ov .dk .slot b{width:auto;font-size:12.5px;min-width:40px}',
+    '#ch-ov .dk h4{margin:8px 0 3px;font:700 12.5px sans-serif;color:#7a4a14;border-top:1px dashed #e3d6b8;padding-top:6px}',
+    '#ch-ov .dk details{padding:2px 0}',
+    '#ch-ov .dk details summary{min-height:26px;font-size:13.5px}',
+    '#ch-ov .dk details p{font-size:13px}',
+    '#ch-ov .dk img.ico{width:20px;height:20px}',
+    '#ch-ov .dkcond{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px;min-height:28px}',
+    '#ch-ov .dkcond .cic{cursor:pointer;display:inline-flex;align-items:center;gap:2px;font-size:12px;background:#f3e6f6;border-radius:12px;padding:1px 6px 1px 2px}',
+    '#ch-ov .dkcond .cic img{width:22px;height:22px}',
+    '#ch-ov .dkat{display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:2px 0}'
+  ].join('\n');
+  window.offDeskHtml = function () {
+    var L = O.pcs(); if (!L.length) return '<div class="card">PC가 없어요.</div>';
+    return '<div class="dk">' + L.map(deskCol).join('') + '</div>';
+  };
+  function deskCol(p) {
+    var c = (p.ddb || {}).c, id = E(p.id);
+    if (!c) return '<div class="card dkc"><b>' + E(p.name || 'PC') + '</b><div class="muted">D&D Beyond 연결 전</div><button class="b sm" data-pc="' + id + '">연결하기</button></div>';
+    var u = O.curOf(p), pct = Math.max(0, Math.min(100, Math.round(100 * u.hp / (c.hp || 1))));
+    var h = '<div class="card dkc"><div class="dkh">' + (c.img || p.img ? '<img src="' + E(c.img || p.img) + '" alt="">' : '') + '<div style="min-width:0;flex:1"><b>' + E(p.name || c.name) + '</b><div class="muted">' + E(c.classes.map(function (x) { return x.ko + ' ' + x.lv; }).join(' / ')) + '</div></div><button class="b sm" data-pc="' + id + '">전체 시트</button></div>'
+      + '<div class="dks"><span><b>' + c.ac + '</b>AC</span><span><b>' + sg(c.init) + '</b>우선권</span><span><b>' + c.speed + '</b>이동</span><span><b>' + c.pp + '</b>수동 감지</span></div>'
+      + '<div class="dkhp" style="color:' + hpCol(u.hp, c.hp) + '">' + u.hp + '<small> / ' + c.hp + (u.temp ? ' <span style="color:#2d4a6b">임시 ' + u.temp + '</span>' : '') + '</small></div>'
+      + '<div class="bar"><i class="' + (pct > 50 ? 'ok' : '') + '" style="width:' + pct + '%"></i></div>'
+      + '<div class="row"><input class="num" data-dkn="' + id + '" type="number" inputmode="numeric" placeholder="1"><button class="b sm red" data-dk="dmg" data-id="' + id + '">피해</button><button class="b sm grn" data-dk="heal" data-id="' + id + '">회복</button><button class="b sm" data-dk="temp" data-id="' + id + '">임시</button></div>'
+      + (u.hp <= 0 ? '<div class="muted" style="margin-top:4px;color:#9b2b22">쓰러짐 · 죽음 내성 성공 ' + u.ds.s + ' / 실패 ' + u.ds.f + '</div>' : '')
+      + '<div class="dkcond">' + u.cond.map(function (n) { var ci = O.condInfo(n); return '<span class="cic" data-cinfo="' + E(n) + '">' + (ci.img ? '<img src="' + ci.img + '" alt="">' : '') + E(n) + '</span>'; }).join('') + '<button class="b sm" data-dk="cond" data-id="' + id + '">상태</button></div>'
+      + '<h4>내성</h4><div class="dksv">' + O.AB.map(function (a) { var sv = c.saves[a[0]]; return '<span class="' + (sv.p ? 'p' : '') + '">' + a[1] + '<b>' + sg(sv.v) + (sv.p ? '●' : '') + '</b></span>'; }).join('') + '</div>';
+    var sl = '';
+    c.slots.forEach(function (n, i) { if (!n) return; var lv = i + 1, used = Number(u.slots[lv]) || 0; sl += '<div class="slot"><b>' + lv + '레벨</b>' + Array.from({ length: n }, function (_, k) { return '<span class="pip' + (k < used ? ' used' : '') + '" data-dk="slot" data-id="' + id + '" data-v="' + lv + ':' + k + '"></span>'; }).join('') + '</div>'; });
+    if (c.pact && c.pact.n) { var pu = Number(u.slots.p) || 0; sl += '<div class="slot"><b>계약 ' + c.pact.lv + '</b>' + Array.from({ length: c.pact.n }, function (_, k) { return '<span class="pip' + (k < pu ? ' used' : '') + '" data-dk="slot" data-id="' + id + '" data-v="p:' + k + '"></span>'; }).join('') + '</div>'; }
+    c.uses.forEach(function (x, i) { var used = Number(u.uses[x.n]) || 0; sl += '<div class="slot"><b style="flex:1">' + E(O.tk(p, 'use', x.n).n || x.n) + '</b>' + Array.from({ length: Math.min(x.max, 8) }, function (_, k) { return '<span class="pip' + (k < used ? ' used' : '') + '" data-dk="use" data-id="' + id + '" data-v="' + i + ':' + k + '"></span>'; }).join('') + '</div>'; });
+    if (sl) h += '<h4>슬롯 · 횟수 <span class="muted" style="font-weight:400">눌러서 쓰기</span></h4>' + sl;
+    if (c.atk.length) h += '<h4>공격</h4>' + c.atk.map(function (a) { return '<div class="dkat"><b>' + E(O.tk(p, 'it', a.n).n || a.n) + '</b><span>' + sg(a.hit) + ' · ' + E(a.dmg) + ' ' + E(O.mk('dmg', a.t) || a.t) + '</span></div>'; }).join('');
+    if (c.spells.length) {
+      var byLv = {}; c.spells.forEach(function (s) { (byLv[s.lv] = byLv[s.lv] || []).push(s); });
+      h += '<h4>주문</h4>' + Object.keys(byLv).sort(function (a, b) { return a - b; }).map(function (lv) { return '<div class="muted" style="font-size:11.5px">' + (lv === '0' ? '소마법' : lv + '레벨') + '</div>' + byLv[lv].map(function (s) { var t = O.tk(p, 'sp', s.n); return '<details><summary>' + (t.img ? '<img class="ico" src="' + E(t.img) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<b>' + E(t.n || s.n) + '</b>' + (s.conc ? '<i>집중</i>' : '') + (s.at && s.at !== '행동' ? '<i>' + E(s.at) + '</i>' : '') + '</summary><p>' + E(t.d || s.d) + '</p></details>'; }).join(''); }).join('');
+    }
+    return h + '</div>';
+  }
+  function deskAct(id, a, v) {
+    var p = O.pcById(id); if (!p || !p.ddb) return; var u = O.curOf(p), c = p.ddb.c;
+    if (a === 'cond') { condPick('pc', p.id); return; }
+    var inp = document.querySelector('[data-dkn="' + String(p.id).replace(/"/g, '') + '"]'), raw = inp ? inp.value : '', n = raw === '' ? 1 : Math.abs(parseInt(raw, 10) || 0);
+    if (a === 'dmg') { var t0 = Math.min(u.temp, n); u.temp -= t0; u.hp = Math.max(0, u.hp - (n - t0)); if (u.hp > 0) u.ds = { s: 0, f: 0 }; }
+    else if (a === 'heal') { u.hp = Math.min(c.hp, u.hp + n); u.ds = { s: 0, f: 0 }; }
+    else if (a === 'temp') u.temp = n;
+    else if (a === 'slot' || a === 'use') { var pr = String(v).split(':'), k = Number(pr[1]), box = a === 'slot' ? u.slots : u.uses, key = a === 'slot' ? pr[0] : c.uses[Number(pr[0])].n, used = Number(box[key]) || 0; box[key] = k < used ? k : k + 1; }
+    else return;
+    O.touch(p);
+  }
+  window.offDeskWire = function (ov) {
+    ov.querySelectorAll('[data-dk]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); deskAct(b.dataset.id, b.dataset.dk, b.dataset.v); }; });
+    ov.querySelectorAll('[data-dkn]').forEach(function (i) { i.onkeydown = function (e) { if (e.key === 'Enter') deskAct(i.dataset.dkn, 'dmg'); }; });
+    wireCinfo(ov);
+  };
+  var pcT = 0;
+  window.offPcChanged = function () {
+    clearTimeout(pcT); pcT = setTimeout(function () {
+      if (isOpen('cb-ov')) { var ae = document.activeElement; if (!(ae && /INPUT/.test(ae.tagName) && $('cb-ov').contains(ae))) cbOpen(); }
+      if (gm() && GI.on) giPush();
+    }, 250);
+  };
   window.__offTest = { init: function (o) { window.offInitLive(o); }, gi: function () { return GI; }, addMon: function (id, n) { var m = monById(id); if (m) addMon(m, n); return GI; }, setLib: function (L) { LIB = L; LIB.__fresh = 1; }, stat: statHtml, act: cbAct };
 
   /* ---------------- 파티 현황 (Roll20 '현재 상태' 모양) ---------------- */
@@ -455,7 +576,7 @@
         + '<div class="bar"><i style="width:' + pct + '%;background:' + hsl(u.hp, c.hp) + '"></i></div>'
         + (u.hp <= 0 && u.ds ? '<div class="s" style="color:' + T.red + '">죽음 내성 &nbsp;' + dots(u.ds.s, '#2f5f9e') + ' &nbsp;' + dots(u.ds.f, '#a3262a') + '</div>' : '')
         + (slots.length ? '<div class="s">주문 슬롯 ' + slots.map(function (x) { return (x.pact ? '계약 ' : '') + x.l + '레벨 <b style="color:' + (x.left ? T.ink : T.red) + '">' + x.left + '/' + x.t + '</b>'; }).join(' &nbsp; ') + '</div>' : '')
-        + ((u.cond || []).length ? '<div class="s" style="color:' + T.red + '">상태: <b>' + E(u.cond.join(', ')) + '</b></div>' : '') + '</div>';
+        + ((u.cond || []).length ? '<div class="s" style="color:' + T.red + ';display:flex;flex-wrap:wrap;gap:4px;align-items:center">상태 ' + u.cond.map(function (n) { var ci = O.condInfo(n); return '<b style="display:inline-flex;align-items:center;gap:2px">' + (ci.img ? '<img src="' + ci.img + '" alt="" style="width:20px;height:20px">' : '') + E(n) + '</b>'; }).join(' ') + '</div>' : '') + '</div>';
     }).join('');
     h += '<div class="foot">HP·상태는 각자 캐릭터 화면에서 바꾸면 여기에도 바로 보여요. 카드를 누르면 시트가 열려요.</div>';
     if (gm()) h += '<div class="add"><b style="font-size:14px">D&D Beyond 캐릭터를 PC로 추가</b><div class="tb-row"><input class="tb-in" id="pb-url" placeholder="dndbeyond.com/characters/… 주소" style="flex:1"><button class="tb-b gold" data-act="pbadd">추가</button></div><div class="foot" id="pb-st">캐릭터가 Public이어야 해요. 같은 캐릭터가 이미 있으면 새로 고쳐요.</div></div>';
@@ -543,6 +664,7 @@
     // 파티 판의 '추가' 버튼
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="pbadd"]'); if (b) { e.preventDefault(); e.stopPropagation(); window.offPbAdd(); } }, true);
     // 전투 중 PL이 다시 열었을 때 받은 값
+    deskApply();
     applyHide(); setInterval(function () { hookSheet(); applyHide(); try { mobBar.refresh(); } catch (e) {} }, 1500);
     setTimeout(function () { if (gm()) libLoad(false); }, 4000);
   }

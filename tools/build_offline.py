@@ -106,6 +106,7 @@ HEAD_ADD = '''<meta name="theme-color" content="#2e1f0e">
 <link rel="stylesheet" href="offline/mobile.css?v=%(v)s">
 '''
 TAIL_ADD = '''<script src="offline/mobile.js?v=%(v)s"></script>
+<script src="offline/ko_ddb.js?v=%(v)s"></script>
 <script src="offline/offline.js?v=%(v)s"></script>
 <script src="offline/table.js?v=%(v)s"></script>
 '''
@@ -113,7 +114,7 @@ import hashlib
 def h(p):
     try: return hashlib.sha1(open(os.path.join(ROOT, p), 'rb').read()).hexdigest()[:8]
     except Exception: return '0'
-v = h('offline/mobile.css')[:4] + h('offline/mobile.js')[:4] + h('offline/offline.js')[:4] + h('offline/table.js')[:4]
+v = h('offline/mobile.css')[:4] + h('offline/mobile.js')[:4] + h('offline/offline.js')[:4] + h('offline/table.js')[:4] + h('offline/ko_ddb.js')[:4]
 # 온라인 index.html에 이미 들어간 폰 화면 태그는 빼고 새로 붙여요 (두 번 실행 방지)
 import re as _re
 s = _re.sub(r'<link rel="stylesheet" href="offline/mobile\.css\?v=[^"]*">\n?', '', s)
