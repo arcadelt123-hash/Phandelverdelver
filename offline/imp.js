@@ -102,7 +102,9 @@
     var saves = AB.map(function (k) { return Number((abl[k] || {}).proficient) ? sg(mod[k] + pb) : ''; }).join(',');
     var dlist = function (t) { return vals(t).map(function (x) { return DMG[x] || CND[x] || x; }).join(', '); };
     var lang = vals(trt.languages).map(function (x) { return LANG[x] || x; }).join(', ');
-    var m = { id: 'imp:' + slug(a.name), n: a.name, en: a.name, t: [SIZE[trt.size] || trt.size || '', tyS].filter(Boolean).join(' ') + (al ? ', ' + (AL[al] || al) : ''), ac: acv, actype: actype, hp: Number((at.hp || {}).max) || Number((at.hp || {}).value) || 0, hpf: String((at.hp || {}).formula || '').replace(/\s+/g, ''), spd: spd, ab: ab, saves: saves, skills: skills.join(', '), senses: senses.join(', '), lang: lang, cr: crStr(cr), xp: CR_XP[crStr(cr)] || '', vul: dlist(trt.dv), res: dlist(trt.dr), imm: dlist(trt.di), cimm: dlist(trt.ci), tr: [], act: [], bon: [], rea: [], leg: [], img: /^https:\/\//.test(a.img || '') ? a.img : '', src: 'foundry' };
+    var srcO = s.source || {}, book = typeof srcO === 'string' ? srcO : srcO.book || srcO.custom || (typeof de.source === 'string' ? de.source : (de.source || {}).book || (de.source || {}).custom || '') || (((a.flags || {}).plutonium || {}).source || '');
+    book = String(book || '').replace(/\s*(pg?\.?|p\.)\s*\d+.*$/i, '').trim();
+    var m = { id: 'imp:' + (book ? slug(book) + ':' : '') + slug(a.name), srcBook: book, n: a.name, en: a.name, t: [SIZE[trt.size] || trt.size || '', tyS].filter(Boolean).join(' ') + (al ? ', ' + (AL[al] || al) : ''), ac: acv, actype: actype, hp: Number((at.hp || {}).max) || Number((at.hp || {}).value) || 0, hpf: String((at.hp || {}).formula || '').replace(/\s+/g, ''), spd: spd, ab: ab, saves: saves, skills: skills.join(', '), senses: senses.join(', '), lang: lang, cr: crStr(cr), xp: CR_XP[crStr(cr)] || '', vul: dlist(trt.dv), res: dlist(trt.dr), imm: dlist(trt.di), cimm: dlist(trt.ci), tr: [], act: [], bon: [], rea: [], leg: [], img: /^https:\/\//.test(a.img || '') ? a.img : '', src: 'foundry' };
     items.forEach(function (it) {
       var y = it.system || {}; if (['feat', 'weapon', 'consumable', 'equipment'].indexOf(it.type) < 0) return;
       var acts = y.activities ? Object.keys(y.activities).map(function (k) { return y.activities[k]; }) : [];
@@ -173,6 +175,26 @@
   });
   var MACRO = "// Foundry 매크로: NPC 액터를 한 파일로 내려받아요. FOLDER에 폴더 이름을 넣으면 그 폴더만, PACK에 개요서 이름(예: 'plutonium.monsters')을 넣으면 그 개요서에서 받아요.\nconst FOLDER = '', PACK = '';\nlet A = PACK ? await game.packs.get(PACK).getDocuments() : game.actors.contents;\nA = A.filter(a => a.type === 'npc' && (!FOLDER || (a.folder && a.folder.name === FOLDER)));\nsaveDataToFile(JSON.stringify(A.map(a => a.toObject())), 'application/json', 'monsters.json');\nui.notifications.info(A.length + '마리 내려받았어요');";
 
+  /* ---------------- 큰 도감 (드라이브 big 폴더, 서버 큰도감.gs) ---------------- */
+  var BIG = { idx: null, ok: null, cache: {}, p: null };
+  function bigIdx(force) {
+    if (BIG.p && !force) return BIG.p;
+    BIG.p = fetchT(execUrl() + '?action=bigidx', { redirect: 'follow' }, 60000).then(function (r) {
+      if (!r || r.status !== 'OK') { BIG.ok = false; return BIG.idx; }
+      BIG.ok = true; BIG.idx = r.idx || {}; return BIG.idx;
+    }).catch(function (e) { BIG.ok = false; return null; });   // 서버를 아직 안 바꿨으면 여기로 와요
+    return BIG.p;
+  }
+  function bigStub(id, e) { return { id: id, n: e.n, en: e.en, cr: e.cr, hp: e.hp, ac: e.ac, ab: [10, Number(e.dx) || 10, 10, 10, 10, 10], t: e.t, big: 1 }; }
+  window.offBigIdx = function (force) { return bigIdx(force); };
+  window.offBigList = function () { var I = BIG.idx || {}; return Object.keys(I).map(function (id) { return bigStub(id, I[id]); }); };
+  window.offBigById = function (id) { return BIG.cache[id] || null; };
+  window.offBigFetch = function (ids) {
+    ids = (ids || []).filter(function (id) { return !BIG.cache[id] && BIG.idx && BIG.idx[id]; }); if (!ids.length) return Promise.resolve([]);
+    return fetchT(execUrl() + '?action=bigmon&ids=' + encodeURIComponent(ids.join('|')), { redirect: 'follow' }, 60000).then(function (r) { ((r && r.mons) || []).forEach(function (m) { BIG.cache[m.id] = m; }); return r && r.mons || []; }).catch(function () { return []; });
+  };
+  function bigPut(L) { return fetchT(execUrl(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ __bigput: 1, mons: L }) }, 120000).then(function (r) { if (!r || r.status !== 'OK') throw new Error((r && r.status) || '저장 실패'); L.forEach(function (m) { BIG.cache[m.id] = m; BIG.idx = BIG.idx || {}; BIG.idx[m.id] = { n: m.n, en: m.en, cr: m.cr, hp: m.hp, ac: m.ac, dx: m.ab[1], t: m.t }; }); return r; }); }
+
   /* ---------------- 화면 ---------------- */
   var ST = { list: [], pick: {}, busy: false, msg: '', q: '' }, box = null;
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -184,7 +206,7 @@
     if (!q) return ST.list.filter(function (m) { return ST.pick[m.id]; });
     var cm = q.match(/cr\s*([\d\/.]+)(?:\s*-\s*([\d\/.]+))?/), rest = q.replace(/cr\s*[\d\/.]+(?:\s*-\s*[\d\/.]+)?/, '').trim();
     var lo = cm ? crN(cm[1]) : null, hi = cm ? crN(cm[2] || cm[1]) : null;
-    return ST.list.filter(function (m) { var c = crN(m.cr); return (!cm || (c >= lo && c <= hi)) && (!rest || (m.en + ' ' + m.t).toLowerCase().indexOf(rest) >= 0); }).slice(0, 200);
+    return ST.list.filter(function (m) { var c = crN(m.cr); return (!cm || (c >= lo && c <= hi)) && (!rest || (m.en + ' ' + m.t + ' ' + (m.srcBook || '')).toLowerCase().indexOf(rest) >= 0); }).slice(0, 200);
   }
   function close() { if (box) box.remove(); box = null; }
   function draw() {
@@ -198,11 +220,11 @@
       + '<p style="margin:4px 0;font-size:13px">Foundry 창에서 GM으로 들어간 뒤 「저널로 보내기」 매크로를 실행하고 월드나 개요서(컴펜디움)를 고르면 NPC가 여기로 넘어와요.</p>'
       + '<details style="margin:6px 0"><summary>「저널로 보내기」 매크로</summary><p style="margin:4px 0;font-size:13px">Foundry 아래 매크로 칸의 빈 칸을 눌러 새 매크로를 만들고, 종류를 Script로 바꾼 뒤 붙여 넣고 저장해요. 한 번만 만들면 돼요.</p><textarea readonly style="width:100%;height:90px;font:12px monospace">' + E(SEND) + '</textarea><button class="tb-b sm" data-a="cps">매크로 복사</button></details>'
       + '<details style="margin:6px 0"><summary>파일로 내보내는 매크로</summary><p style="margin:4px 0;font-size:13px">Foundry에서 새 매크로(스크립트)를 만들어 붙여 넣고 실행하면 monsters.json이 내려받아져요. 액터 하나만이면 액터를 오른쪽 클릭 → Export Data도 돼요.</p><textarea readonly style="width:100%;height:110px;font:12px monospace">' + E(MACRO) + '</textarea><button class="tb-b sm" data-a="cp">매크로 복사</button></details>'
-      + '<div class="tb-row" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="file" id="imp-f" accept=".json,.db,application/json" multiple><span style="flex:1"></span>' + (ST.list.length ? '<button class="tb-b sm" data-a="all">보이는 것 모두 고르기</button><button class="tb-b sm" data-a="none">모두 풀기</button>' : '') + '</div>'
+      + '<div class="tb-row" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="file" id="imp-f" accept=".json,.db,application/json" multiple><span style="flex:1"></span>' + (ST.list.length ? '<button class="tb-b sm" data-a="todo">번역 안 된 것 전부</button><button class="tb-b sm" data-a="all">보이는 것 모두 고르기</button><button class="tb-b sm" data-a="none">모두 풀기</button>' : '') + '</div>'
       + '<div id="imp-msg" style="margin:6px 0;color:#7a1f12;min-height:20px">' + E(ST.msg) + '</div>'
       + (ST.list.length > 30 ? '<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><input class="tb-in" id="imp-q" placeholder="이름·CR 찾기 (예: goblin, cr 3, cr 1-4)" value="' + E(ST.q) + '" style="flex:1" autocomplete="off"><button class="tb-b sm" data-a="sel">고른 것만 보기</button></div>' : '')
-      + shown().map(function (m) { return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px;border-bottom:1px solid #e3d3b3"><input type="checkbox" data-p="' + E(m.id) + '"' + (ST.pick[m.id] ? ' checked' : '') + '><span style="flex:1"><b>' + E(m.en) + '</b> <span style="color:#7d6a55;font-size:13px">도전 ' + E(m.cr || '?') + ' · AC ' + E(m.ac) + ' · HP ' + E(m.hp) + ' · 특성·행동 ' + (m.tr.length + m.act.length + m.bon.length + m.rea.length + m.leg.length) + '개' + (have[m.id] ? ' · 자료실에 있음(바꿔 넣어요)' : '') + '</span></span></label>'; }).join('')
-      + (ST.list.length ? '<div style="display:flex;gap:6px;margin-top:10px"><span style="flex:1"></span><button class="tb-b gold" data-a="go"' + (ST.busy || !n ? ' disabled' : '') + '>' + n + '마리 번역해서 자료실에 넣기</button></div>' : '')
+      + shown().map(function (m) { return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px;border-bottom:1px solid #e3d3b3"><input type="checkbox" data-p="' + E(m.id) + '"' + (ST.pick[m.id] ? ' checked' : '') + '><span style="flex:1"><b>' + E(m.en) + '</b> <span style="color:#7d6a55;font-size:13px">' + (m.srcBook ? E(m.srcBook) + ' · ' : '') + '도전 ' + E(m.cr || '?') + ' · AC ' + E(m.ac) + ' · HP ' + E(m.hp) + ' · 특성·행동 ' + (m.tr.length + m.act.length + m.bon.length + m.rea.length + m.leg.length) + '개' + (have[m.id] ? ' · 자료실에 있음(바꿔 넣어요)' : BIG.idx && BIG.idx[m.id] ? ' · 번역해 둠' : '') + '</span></span></label>'; }).join('')
+      + (ST.list.length ? '<div style="display:flex;gap:6px;margin-top:10px"><span style="flex:1"></span>' + (ST.busy ? '<button class="tb-b sm red" data-a="stop">멈추기</button>' : '') + '<button class="tb-b gold" data-a="go"' + (ST.busy || !n ? ' disabled' : '') + '>' + n + '마리 번역해서 넣기</button></div>' : '')
       + '</div>';
     box.querySelector('[data-a="x"]').onclick = close;
     box.onclick = function (ev) { if (ev.target === box && !ST.busy) close(); };
@@ -219,6 +241,8 @@
     var sl = box.querySelector('[data-a="sel"]'); if (sl) sl.onclick = function () { ST.q = ''; draw(); };
     box.querySelectorAll('[data-p]').forEach(function (c) { c.onchange = function () { ST.pick[c.dataset.p] = c.checked; draw(); }; });
     var al = box.querySelector('[data-a="all"]'); if (al) al.onclick = function () { shown().forEach(function (m) { ST.pick[m.id] = true; }); draw(); };
+    var td = box.querySelector('[data-a="todo"]'); if (td) td.onclick = function () { ST.list.forEach(function (m) { if (!(BIG.idx && BIG.idx[m.id]) && !have[m.id]) ST.pick[m.id] = true; }); ST.q = ''; draw(); };
+    var stp = box.querySelector('[data-a="stop"]'); if (stp) stp.onclick = function () { ST.stop = true; say('지금 몬스터까지 저장하고 멈춰요…'); };
     var no = box.querySelector('[data-a="none"]'); if (no) no.onclick = function () { ST.pick = {}; draw(); };
     var go = box.querySelector('[data-a="go"]'); if (go) go.onclick = run;
   }
@@ -226,47 +250,63 @@
   function loadActors(A, from) {
     var seen = {}, have = {}; ((window.offLibMon && window.offLibMon()) || []).forEach(function (m) { have[m.id] = 1; }); ST.list = [];
     A.forEach(function (a) { try { var m = conv(a); if (!seen[m.id]) { seen[m.id] = 1; ST.list.push(m); } } catch (e) { console.warn('가져오기', a && a.name, e); } });
-    ST.pick = {}; if (ST.list.length <= 30) ST.list.forEach(function (m) { ST.pick[m.id] = !have[m.id] && !(window.offSrdByName && (window.offSrdByName(m.en) || {}).en === m.en); });   // 많으면 하나도 안 골라 두고 검색해서 고르게 해요
+    ST.pick = {}; if (ST.list.length <= 30) ST.list.forEach(function (m) { ST.pick[m.id] = !have[m.id] && !(BIG.idx && BIG.idx[m.id]) && !(window.offSrdByName && (window.offSrdByName(m.en) || {}).en === m.en); });   // 많으면 하나도 안 골라 두고 검색해서 고르게 해요
     ST.list.sort(function (x, y) { return x.en.localeCompare(y.en); });
     ST.msg = ST.list.length ? from + ST.list.length + '마리를 찾았어요. ' + (ST.list.length > 30 ? '이름이나 CR로 찾아서 캠페인에 쓸 것만 골라 주세요.' : '넣을 몬스터를 골라 주세요 (SRD·자료실에 이미 있는 건 빼 뒀어요).') : 'NPC 액터를 찾지 못했어요. Foundry dnd5e 액터인지 확인해 주세요.';
     if (!box) draw(); else draw();
   }
+  async function trMon(m, tr) {
+    var sm = window.offSrdByName ? window.offSrdByName(m.en) : null;
+    m.n = sm && sm.en === m.en ? sm.n : (tr ? (await tr.translate(m.en)).replace(/\.$/, '') : m.en);
+    for (var k of ['tr', 'act', 'bon', 'rea', 'leg']) for (var e of m[k]) {
+      var sfx = e.en.match(/ \((Costs \d Actions|Recharge [\d–-]+|\d+\/Day)\)$/), base = sfx ? e.en.slice(0, sfx.index) : e.en, cost = e.en.match(/ \(Costs (\d) Actions\)$/), rch = e.en.match(/ \(Recharge ([\d–-]+)\)$/), day = e.en.match(/ \((\d+)\/Day\)$/);
+      var kn = NK[base] || (tr ? await tr.translate(base) : base);
+      e.n = kn + (cost ? ' (행동 ' + cost[1] + '개 소모)' : rch ? ' (재충전 ' + rch[1] + ')' : day ? ' (하루 ' + day[1] + '번)' : '');
+      e.d = await ko(e.de, tr);
+      if (e.d === e.de) delete e.de;
+    }
+    return m;
+  }
   async function run() {
     if (ST.busy) return;
-    var nn = ST.list.filter(function (m) { return ST.pick[m.id]; }).length; if (nn > 150 && !window.confirm(nn + '마리는 번역에 오래 걸리고 자료실이 무거워져요. 그래도 넣을까요?')) return; ST.busy = true; draw();
-    var L = ST.list.filter(function (m) { return ST.pick[m.id]; });
+    var L = ST.list.filter(function (m) { return ST.pick[m.id]; }); if (!L.length) return;
+    ST.busy = true; ST.stop = false; draw();
+    var lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}   // 번역하는 동안 화면이 꺼지지 않게
     try {
+      say('서버 확인 중…'); await bigIdx(true);
+      if (!BIG.ok && L.length > 30) throw new Error('서버(Apps Script)에 큰도감.gs를 아직 안 넣었어요. 넣기 전에는 한 번에 30마리까지만 자료실에 넣을 수 있어요');
       say('번역 기능 준비 중…');
       var tr = await trReady();
       if (!tr) say('이 크롬에서는 내장 번역을 쓸 수 없어요. 능력치 칸만 한글로 바꾸고 설명은 원문으로 넣을게요.');
-      for (var i = 0; i < L.length; i++) {
-        var m = L[i]; say((i + 1) + '/' + L.length + ' ' + m.en + ' 옮기는 중…');
-        var sm = window.offSrdByName ? window.offSrdByName(m.en) : null;
-        m.n = sm && sm.en === m.en ? sm.n : (tr ? (await tr.translate(m.en)).replace(/\.$/, '') : m.en);
-        for (var k of ['tr', 'act', 'bon', 'rea', 'leg']) for (var e of m[k]) {
-          var sfx = e.en.match(/ \((Costs \d Actions|Recharge [\d–-]+|\d+\/Day)\)$/), base = sfx ? e.en.slice(0, sfx.index) : e.en, cost = e.en.match(/ \(Costs (\d) Actions\)$/), rch = e.en.match(/ \(Recharge ([\d–-]+)\)$/), day = e.en.match(/ \((\d+)\/Day\)$/);
-          var kn = NK[base] || (tr ? await tr.translate(base) : base);
-          e.n = kn + (cost ? ' (행동 ' + cost[1] + '개 소모)' : rch ? ' (재충전 ' + rch[1] + ')' : day ? ' (하루 ' + day[1] + '번)' : '');
-          e.d = await ko(e.de, tr);
-          if (e.d === e.de) delete e.de;
+      if (BIG.ok) {
+        var t0 = Date.now(), done = 0, buf = [];
+        var flush = async function () { if (!buf.length) return; var b = buf; buf = []; for (var tryN = 0; ; tryN++) { try { await bigPut(b); break; } catch (e) { if (tryN >= 3) throw e; await new Promise(function (r) { setTimeout(r, 4000 * (tryN + 1)); }); } } b.forEach(function (m) { ST.pick[m.id] = false; }); };
+        for (var i = 0; i < L.length && !ST.stop; i++) {
+          await trMon(L[i], tr); buf.push(L[i]); done++;
+          var sec = (Date.now() - t0) / 1000 / done * (L.length - done);
+          say(done + '/' + L.length + ' ' + L[i].en + ' · 남은 시간 약 ' + (sec > 3600 ? Math.floor(sec / 3600) + '시간 ' : '') + Math.round(sec % 3600 / 60) + '분 (끊겨도 다시 누르면 이어서 해요)');
+          if (buf.length >= 10) await flush();
         }
+        await flush();
+        say((ST.stop ? '멈췄어요. ' : '') + done + '마리를 번역해서 드라이브 도감에 넣었어요. 인카운터 빌더에서 이름이나 CR로 찾을 수 있어요.');
+      } else {
+        for (var j2 = 0; j2 < L.length; j2++) { say((j2 + 1) + '/' + L.length + ' ' + L[j2].en + ' 옮기는 중…'); await trMon(L[j2], tr); }
+        say('자료실에 저장하는 중…');
+        var lib = await window.offLibLoad(true); if (!lib) throw new Error('자료실을 불러오지 못했어요');
+        var out = {}; Object.keys(lib).forEach(function (k) { if (!/^__/.test(k)) out[k] = lib[k]; });
+        var ids = {}; L.forEach(function (m) { ids[m.id] = 1; });
+        out.mon = (out.mon || []).filter(function (m) { return !ids[m.id]; }).concat(L);
+        var r = await fetchT(execUrl(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ __gmlib: 1, lib: out }) }, 90000);
+        if (!r || r.status !== 'OK') throw new Error((r && r.status) || '저장 실패');
+        await window.offLibLoad(true); L.forEach(function (m) { ST.pick[m.id] = false; });
+        say(L.length + '마리를 자료실에 넣었어요. 인카운터 빌더에서 이름으로 찾을 수 있어요.');
       }
-      say('자료실에 저장하는 중…');
-      var lib = await window.offLibLoad(true); if (!lib) throw new Error('자료실을 불러오지 못했어요');
-      var out = {}; Object.keys(lib).forEach(function (k) { if (!/^__/.test(k)) out[k] = lib[k]; });
-      var ids = {}; L.forEach(function (m) { ids[m.id] = 1; });
-      out.mon = (out.mon || []).filter(function (m) { return !ids[m.id]; }).concat(L);
-      var r = await fetchT(execUrl(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ __gmlib: 1, lib: out }) }, 90000);
-      if (!r || r.status !== 'OK') throw new Error((r && r.status) || '저장 실패');
-      await window.offLibLoad(true);
-      ST.list = ST.list.filter(function (m) { return !ids[m.id]; });
-      say(L.length + '마리를 자료실에 넣었어요. 인카운터 빌더에서 이름으로 찾을 수 있어요.');
-      try { if (window.offLibOpen && document.getElementById('lib-ov')) window.offLibOpen(); } catch (e) {}
-    } catch (e) { say('실패: ' + (e && e.message || e)); }
+    } catch (e) { say('실패: ' + (e && e.message || e) + ' — 다시 누르면 남은 것부터 이어서 해요'); }
+    try { lock && lock.release(); } catch (e) {}
     ST.busy = false; draw();
   }
 
-  window.offImpOpen = function () { ST.msg = ST.msg || ''; draw(); };
+  window.offImpOpen = function () { ST.msg = ST.msg || ''; draw(); bigIdx(false).then(function () { if (box && !ST.busy) draw(); }); };
   window.offImpLoad = function (A) { loadActors(actorsOf(A), ''); };
   window.offImpConv = conv; window.offImpParse = parseFile; window.offImpPre = pre;   // 시험용
 })();

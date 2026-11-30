@@ -176,7 +176,7 @@
     }).catch(function () { try { localStorage.setItem('off_lib2gm', JSON.stringify(done)); } catch (e) {} });   // 실패하면 이번에는 그만 (새로고침하면 다시)
   }
   function libMon() { var L = libCached(); return (L && L.mon) || []; }
-  function monById(id) { return libMon().find(function (m) { return m.id === id; }) || (window.offSrdById ? window.offSrdById(id) : null) || null; }   // srd:… 은 enc_off.js의 SRD 능력치
+  function monById(id) { return libMon().find(function (m) { return m.id === id; }) || (window.offSrdById ? window.offSrdById(id) : null) || (window.offBigById ? window.offBigById(id) : null) || null; }   // imp:… 은 imp.js 큰 도감 (드라이브)   // srd:… 은 enc_off.js의 SRD 능력치
 
   /* ---------------- 능력치 한국어 ---------------- */
   var DMG = { acid: '산', bludgeoning: '타격', cold: '냉기', fire: '화염', force: '역장', lightning: '번개', necrotic: '사령', piercing: '관통', poison: '독', psychic: '정신', radiant: '광휘', slashing: '참격', thunder: '천둥' };
@@ -260,6 +260,7 @@
   }
   function monOpen(mid, entId) {
     var m = monById(mid), ent = entId ? GI.L.find(function (x) { return x.id === entId; }) : null;
+    if (!m && window.offBigFetch && /^imp:/.test(String(mid || '')) && !monOpen.__w) { monOpen.__w = 1; toast('능력치 받는 중…'); return window.offBigIdx(false).then(function () { return window.offBigFetch([mid]); }).then(function () { monOpen.__w = 0; monOpen(mid, entId); }, function () { monOpen.__w = 0; }); }
     if (!m) { if (ent) return entOpen(ent); toast('자료를 찾지 못했어요'); return; }
     var extra = gm() ? '<button class="tb-b sm gold" data-add="1">전투에 넣기</button>' : '';
     ovOpen('mon-ov', hdr(ent ? '전투 중' : '능력치', '', extra) + statHtml(m, ent), function (ov) {

@@ -26,9 +26,9 @@
   window.offSrdById = function (id) { if (!/^srd:/.test(String(id || ''))) return null; srdIdx(); return SI ? SI[id] || null : null; };
   window.offSrdByName = function (name) { srdIdx(); if (!SN) return null; var k = SN.__nk(name); if (SN[k]) return SN[k]; var s = window.R20Enc.srdOf(name); return s ? SN[SN.__nk(s.en)] || null : null; };
   setTimeout(function () { if (O.gm()) srdLoad(); }, 5000);
-  function lib() { return (typeof window.offLibMon === 'function' ? window.offLibMon() : []) || []; }
+  function lib() { var L = (typeof window.offLibMon === 'function' ? window.offLibMon() : []) || [], B = window.offBigList ? window.offBigList() : [], h = {}; L.forEach(function (m) { h[m.id] = 1; }); return B.length ? L.concat(B.filter(function (m) { return !h[m.id]; })) : L; }   // 자료실 + 큰 도감(imp.js)
   function mons() {
-    var load = typeof window.offLibLoad === 'function' ? window.offLibLoad(false) : Promise.resolve(null);
+    var load = Promise.all([typeof window.offLibLoad === 'function' ? window.offLibLoad(false) : null, window.offBigIdx ? window.offBigIdx(false) : null]);
     return Promise.resolve(load).then(function () {
       var L = lib();
       if (!L.length) return { err: '자료실이 비었거나 아직 못 불러왔어요 (GM으로 로그인해야 해요). 지금은 SRD 몬스터만' };
@@ -44,6 +44,7 @@
     list.forEach(function (f) {
       var m = L.find(function (x) { return (f.id && x.id === f.id) || x.n === f.name; });
       var sm = m ? null : window.offSrdByName(f.name);
+      if (m && m.big && window.offBigFetch) window.offBigFetch([m.id]);   // 큰 도감은 능력치 전체를 미리 받아 둬요
       if (m) window.offAddMon(m, f.n); else if (sm) window.offAddMon(Object.assign({}, sm, { n: f.name }), f.n); else window.offAddFree(f.name, f.n, 0, Number(f.hp) || 0, f.ac);
       out.push(f.name + (f.n > 1 ? ' ×' + f.n : ''));
     });
