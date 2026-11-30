@@ -136,6 +136,7 @@ TAIL_ADD = '''<script src="offline/mobile.js?v=%(v)s"></script>
 <script src="offline/table.js?v=%(v)s"></script>
 <script src="offline/enc.js?v=%(v)s"></script>
 <script src="offline/enc_off.js?v=%(v)s"></script>
+<script src="offline/imp.js?v=%(v)s"></script>
 <script src="offline/desk.js?v=%(v)s"></script>
 <script src="offline/brk.js?v=%(v)s"></script>
 <script src="offline/bgm.js?v=%(v)s"></script>
@@ -146,7 +147,7 @@ import hashlib
 def h(p):
     try: return hashlib.sha1(open(os.path.join(ROOT, p), 'rb').read()).hexdigest()[:8]
     except Exception: return '0'
-v = h('offline/mobile.css')[:4] + h('offline/mobile.js')[:4] + h('offline/offline.js')[:4] + h('offline/table.js')[:4] + h('offline/ko_ddb.js')[:4] + h('offline/enc.js')[:4] + h('offline/enc_off.js')[:4] + h('offline/srd_mon.js')[:4] + h('offline/desk.js')[:4] + h('offline/brk.js')[:4] + h('offline/bgm.js')[:4] + h('offline/gmui.js')[:4] + h('offline/tutm.js')[:4]
+v = h('offline/mobile.css')[:4] + h('offline/mobile.js')[:4] + h('offline/offline.js')[:4] + h('offline/table.js')[:4] + h('offline/ko_ddb.js')[:4] + h('offline/enc.js')[:4] + h('offline/enc_off.js')[:4] + h('offline/srd_mon.js')[:4] + h('offline/imp.js')[:4] + h('offline/desk.js')[:4] + h('offline/brk.js')[:4] + h('offline/bgm.js')[:4] + h('offline/gmui.js')[:4] + h('offline/tutm.js')[:4]
 # 온라인 index.html에 이미 들어간 폰 화면 태그는 빼고 새로 붙여요 (두 번 실행 방지)
 import re as _re
 s = _re.sub(r'<link rel="stylesheet" href="offline/mobile\.css\?v=[^"]*">\n?', '', s)
