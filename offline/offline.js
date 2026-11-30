@@ -210,7 +210,7 @@
   function chOpen(id) {
     var ov = $('ch-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'ch-ov'; document.body.appendChild(ov); }
     var L = gm() ? pcs() : pcs().filter(function (p) { return mine().indexOf(p.id) >= 0; });
-    if (id) CH.pc = id; else if (!CH.pc || !pcById(CH.pc)) CH.pc = gm() ? '__party' : (L[0] && L[0].id) || null;
+    if (id) CH.pc = id; else if (!CH.pc || (CH.pc !== '__party' && !pcById(CH.pc))) CH.pc = '__party';
     ov.classList.add('open'); document.body.classList.add('ch-on'); chDraw();
     try { mobBar.refresh(); } catch (e) {}
   }
@@ -221,7 +221,7 @@
     var ov = $('ch-ov'); if (!ov || !ov.classList.contains('open')) return;
     var keepY = ov.scrollTop;
     var L = gm() ? pcs() : pcs().filter(function (p) { return mine().indexOf(p.id) >= 0; });
-    var tabs = (gm() ? [{ id: '__party', n: '파티' }] : []).concat(L.map(function (p) { return { id: p.id, n: p.name || 'PC' }; }));
+    var tabs = [{ id: '__party', n: '파티 현황' }].concat(L.map(function (p) { return { id: p.id, n: p.name || 'PC' }; }));
     var h = '<div class="ch-w"><div class="ch-top"><div class="ch-pcs">' + tabs.map(function (t) { return '<button data-pc="' + E(t.id) + '" class="' + (String(t.id) === String(CH.pc) ? 'on' : '') + '">' + E(t.n) + '</button>'; }).join('') + '</div><button class="ch-x" data-x="1">닫기</button></div>';
     if (!tabs.length) h += '<div class="card">아직 내 캐릭터(PC)가 없어요. GM이 PC를 만들고 나를 연결해 주면 여기에 보여요.</div>';
     else if (CH.pc === '__party') h += partyHtml();
@@ -234,6 +234,7 @@
   }
 
   function partyHtml() {
+    if (window.offBoardHtml) return window.offBoardHtml();
     var L = pcs(); if (!L.length) return '<div class="card">PC가 없어요.</div>';
     return '<div class="card"><h3>파티 한눈에 <small>눌러서 자세히</small></h3><div class="party">' + L.map(function (p) {
       var c = (p.ddb || {}).c; if (!c) return '<div class="card" data-act="pick" data-v="' + E(p.id) + '"><b>' + E(p.name || 'PC') + '</b><div class="muted">D&D Beyond 연결 전</div></div>';
@@ -360,108 +361,17 @@
   var LIVE = { init: null, rev: null };
   function liveSet(key, obj) {
     if (!fbOk()) { toast('실시간 연결이 아직 안 됐어요. 잠시 뒤 다시 눌러 주세요.'); return Promise.resolve(false); }
-    var t = JSON.stringify(obj); if (t.length > 1000) { toast('내용이 너무 길어요 (1000자까지)'); return Promise.resolve(false); }
+    var t = JSON.stringify(obj); if (t.length > 8000) { toast('내용이 너무 길어요'); return Promise.resolve(false); }
     return __fbx.set('chat/~off' + key, { n: 'GM', t: t, ts: Date.now(), gm: 1, ev: 'off_' + key });
   }
   function liveWatch() {
     var n = 0, iv = setInterval(function () {
       if (!(window.__fbx && __fbx.ok())) { if (++n > 600) clearInterval(iv); return; }
       clearInterval(iv);
-      __fbx.watch('chat/~offinit', function (v) { try { LIVE.init = v && v.t ? JSON.parse(v.t) : null; } catch (e) { LIVE.init = null; } initDraw(); });
+      __fbx.watch('chat/~offinit', function (v) { try { LIVE.init = v && v.t ? JSON.parse(v.t) : null; } catch (e) { LIVE.init = null; } try { window.offInitLive && offInitLive(LIVE.init); } catch (e) { console.error(e); } });
       __fbx.watch('chat/~offrev', function (v) { var o = null; try { o = v && v.t ? JSON.parse(v.t) : null; } catch (e) {} var old = LIVE.rev; LIVE.rev = o; if (o && (!old || old.id !== o.id) && Date.now() - (o.at || 0) < 10 * 60 * 1000) revShow(o, false); });
     }, 1000);
   }
-
-  /* ---------- 전투 순서 ---------- */
-  css.textContent += [
-    'body.ini-on #ch-ov{top:34px}',
-    '#ini-ban{position:fixed;left:0;right:0;top:0;z-index:9100;display:none;align-items:center;gap:8px;padding:6px 12px calc(6px);background:#3b1d12;color:#f6e3c0;font:600 14px sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer}',
-    '#ini-ban.on{display:flex}',
-    '#ini-ban.me{background:#9b2b22;animation:iniP 1.2s ease-in-out infinite alternate}',
-    '@keyframes iniP{from{background:#9b2b22}to{background:#c8452f}}',
-    '#ini-ban b{color:#ffd27a}',
-    'body.ini-on .container{padding-top:38px}',
-    '#ini-ov{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}',
-    '#ini-ov.open{display:flex}',
-    '@media(min-width:761px){#ini-ov{align-items:center}}',
-    '#ini-ov .w{background:#fbf3df;color:#2b2016;width:min(560px,100%);max-height:86vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));font:15px/1.4 sans-serif}',
-    '@media(min-width:761px){#ini-ov .w{border-radius:16px}}',
-    '#ini-ov h3{margin:0 0 8px;display:flex;align-items:center;gap:8px;font:700 17px sans-serif}',
-    '#ini-ov .it{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;border:1px solid #e3d6b8;background:#fff;margin:0 0 6px}',
-    '#ini-ov .it.cur{border:2px solid #9b2b22;background:#fff1ea}',
-    '#ini-ov .it.hid{opacity:.55;border-style:dashed}',
-    '#ini-ov .it .v{width:44px;text-align:center;font:700 20px sans-serif}',
-    '#ini-ov .it .n{flex:1;min-width:0;font-weight:600}',
-    '#ini-ov .it input{width:60px;font-size:16px;text-align:center;border:1px solid #c9b48a;border-radius:8px;min-height:38px}',
-    '#ini-ov button{border:1px solid #c9b48a;background:#fff;border-radius:10px;padding:6px 12px;font:600 14px sans-serif;min-height:40px;color:#3b2a14}',
-    '#ini-ov button.p{background:#7a4a14;color:#fff;border-color:#7a4a14}',
-    '#ini-ov button.r{background:#9b2b22;color:#fff;border-color:#9b2b22}',
-    '#ini-ov .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}',
-    '#ini-ov .add input{flex:1;min-width:0;font-size:16px;border:1px solid #c9b48a;border-radius:10px;padding:6px 10px;min-height:42px}'
-  ].join('\n');
-  var GI = (function () { try { return JSON.parse(localStorage.getItem('off_init_gm') || 'null'); } catch (e) { return null; } })() || { on: false, round: 1, cur: 0, L: [] };
-  function giSave(push) { try { localStorage.setItem('off_init_gm', JSON.stringify(GI)); } catch (e) {} if (push) giPush(); }
-  function giPush() {
-    if (!gm()) return;
-    if (!GI.on) { liveSet('init', { on: 0 }); return; }
-    var vis = GI.L.filter(function (x) { return !x.h; });
-    var cur = GI.L[GI.cur], curVis = cur && !cur.h ? vis.indexOf(cur) : -1, nx = -1;
-    for (var k = 1; k <= GI.L.length; k++) { var y = GI.L[(GI.cur + k) % GI.L.length]; if (y && !y.h) { nx = vis.indexOf(y); break; } }
-    liveSet('init', { on: 1, r: GI.round, c: curVis, nx: nx, L: vis.map(function (x) { return [String(x.n).slice(0, 24), x.pc || '', x.v == null ? '' : x.v]; }) });
-  }
-  function initDraw() {
-    var o = LIVE.init, ban = $('ini-ban');
-    if (!ban) { ban = document.createElement('div'); ban.id = 'ini-ban'; document.body.appendChild(ban); ban.onclick = function () { iniOpen(); }; }
-    var on = !!(o && o.on && o.L && o.L.length);
-    ban.classList.toggle('on', on); document.body.classList.toggle('ini-on', on);
-    if (!on) { ban.classList.remove('me'); var ov0 = $('ini-ov'); if (ov0 && ov0.classList.contains('open') && !gm()) iniOpen(); return; }
-    var cur = o.L[o.c] || null, nxt = o.nx != null ? (o.L[o.nx] || null) : (o.L.length ? o.L[(o.c + 1) % o.L.length] : null), my = mine();
-    var me = !!(cur && cur[1] && my.indexOf(cur[1]) >= 0), meNext = !!(nxt && nxt[1] && my.indexOf(nxt[1]) >= 0);
-    if (me && !ban.classList.contains('me')) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
-    ban.classList.toggle('me', me);
-    ban.innerHTML = ''+ o.r + '라운드 · ' + (me ? '<b>내 차례!</b>' : '지금 <b>' + E(cur ? cur[0] : '(숨김)') + '</b>') + (nxt ? ' · 다음 ' + E(nxt[0]) + (meNext ? ' (나)' : '') : '') + '<span style="margin-left:auto;opacity:.7">▾</span>';
-    var ov = $('ini-ov'); if (ov && ov.classList.contains('open') && !gm()) iniOpen();
-  }
-  function iniOpen() {
-    var ov = $('ini-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'ini-ov'; document.body.appendChild(ov); ov.addEventListener('click', function (e) { if (e.target === ov) ov.classList.remove('open'); }); }
-    ov.classList.add('open');
-    if (!gm()) {
-      var o = LIVE.init || {}, L = o.L || [];
-      ov.innerHTML = '<div class="w"><h3>전투 순서' + (o.on ? ' <span style="font-weight:400;font-size:14px">' + o.r + '라운드</span>' : '') + '<span style="flex:1"></span><button data-c="1">닫기</button></h3>' + (o.on && L.length ? L.map(function (x, i) { return '<div class="it' + (i === o.c ? ' cur' : '') + '"><span class="v">' + E(x[2]) + '</span><span class="n">' + E(x[0]) + (x[1] && mine().indexOf(x[1]) >= 0 ? ' (나)' : '') + '</span>' + (i === o.c ? '<b style="color:#9b2b22">지금</b>' : '') + '</div>'; }).join('') : '<p>지금은 전투 중이 아니에요.</p>') + '</div>';
-      ov.querySelector('[data-c]').onclick = function () { ov.classList.remove('open'); };
-      return;
-    }
-    var h = '<div class="w"><h3>전투 순서 (GM)<span style="flex:1"></span><button data-a="close">닫기</button></h3>';
-    h += '<div class="row"><b>' + GI.round + '라운드</b><span style="flex:1"></span>' + (GI.on ? '<button class="r" data-a="end">전투 끝</button>' : '<button class="p" data-a="start">전투 시작 (PL 화면에 보이기)</button>') + '</div>';
-    h += GI.L.map(function (x, i) { return '<div class="it' + (GI.on && i === GI.cur ? ' cur' : '') + (x.h ? ' hid' : '') + '"><input type="number" inputmode="numeric" value="' + (x.v == null ? '' : x.v) + '" data-v="' + i + '" aria-label="우선권"><span class="n">' + E(x.n) + (x.pc ? '' : ' <span style="font-size:12px;color:#8a7a60">' + (x.b ? sg(x.b) : '') + '</span>') + '</span><button data-a="hide" data-i="' + i + '" title="PL에게 숨기기">' + (x.h ? '숨김' : '보임') + '</button><button data-a="del" data-i="' + i + '">✕</button></div>'; }).join('');
-    h += '<div class="row add"><input id="ini-n" placeholder="몬스터 이름 (예: 고블린 2)"><input id="ini-b" type="number" inputmode="numeric" placeholder="보정" style="flex:0 0 70px"><button data-a="add">더하기</button></div>';
-    h += '<div class="row"><button data-a="pcs">PC 모두 넣기</button><button data-a="roll">빈 칸 굴리기 (d20+보정)</button><button data-a="sort">순서대로</button></div>';
-    h += '<div class="row"><button data-a="prev">◀ 이전</button><button class="p" data-a="next" style="flex:1">다음 차례 ▶</button></div>';
-    h += '<div style="font-size:12.5px;color:#8a7a60">PL 폰 위쪽에 지금 차례와 다음 차례가 떠요. 숨긴 칸은 PL에게 안 보여요. 우선권 칸에 숫자를 바로 써도 돼요.</div></div>';
-    ov.innerHTML = h;
-    ov.querySelectorAll('input[data-v]').forEach(function (inp) { inp.onchange = function () { var x = GI.L[+inp.dataset.v]; if (x) { x.v = inp.value === '' ? null : Number(inp.value); giSave(GI.on); } }; });
-    ov.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { giAct(b.dataset.a, b.dataset.i); }; });
-  }
-  function giAct(a, i) {
-    var ov = $('ini-ov');
-    if (a === 'close') { ov.classList.remove('open'); return; }
-    if (a === 'add') { var n = ($('ini-n').value || '').trim(); if (!n) return; GI.L.push({ n: n, b: Number($('ini-b').value) || 0, v: null, h: false }); }
-    if (a === 'pcs') { pcs().forEach(function (p) { if (GI.L.some(function (x) { return x.pc === p.id; })) return; var c = (p.ddb || {}).c; GI.L.push({ n: p.name || (c && c.name) || 'PC', pc: p.id, b: c ? c.init : 0, v: null, h: false }); }); }
-    if (a === 'del') { var cur = GI.L[GI.cur]; GI.L.splice(+i, 1); GI.cur = Math.max(0, GI.L.indexOf(cur)); }
-    if (a === 'hide') GI.L[+i].h = !GI.L[+i].h;
-    if (a === 'roll') GI.L.forEach(function (x) { if (x.v == null && !x.pc) x.v = 1 + Math.floor(Math.random() * 20) + (Number(x.b) || 0); });
-    if (a === 'sort') { var c0 = GI.L[GI.cur]; GI.L.sort(function (p, q) { return (q.v == null ? -99 : q.v) - (p.v == null ? -99 : p.v) || (q.b || 0) - (p.b || 0); }); GI.cur = Math.max(0, GI.L.indexOf(c0)); }
-    if (a === 'start') { var c1 = GI.L[GI.cur]; GI.L.sort(function (p, q) { return (q.v == null ? -99 : q.v) - (p.v == null ? -99 : p.v) || (q.b || 0) - (p.b || 0); }); GI.on = true; GI.round = 1; GI.cur = 0; void c1; }
-    if (a === 'end') { GI.on = false; GI.round = 1; GI.cur = 0; GI.L = GI.L.filter(function (x) { return x.pc; }).map(function (x) { x.v = null; return x; }); }
-    if (a === 'next' || a === 'prev') {
-      if (!GI.L.length) return; var step = a === 'next' ? 1 : -1, k = GI.cur;
-      for (var t = 0; t < GI.L.length; t++) { k += step; if (k >= GI.L.length) { k = 0; GI.round++; } if (k < 0) { k = GI.L.length - 1; GI.round = Math.max(1, GI.round - 1); } break; }
-      GI.cur = k; if (!GI.on) { GI.on = true; }
-    }
-    giSave(GI.on || a === 'end'); iniOpen();
-  }
-  window.iniOpen = iniOpen;
-  window.__offTest = { init: function (o) { LIVE.init = o; initDraw(); }, gi: function () { return GI; } };
 
   /* ---------- GM 공개 ---------- */
   css.textContent += [
@@ -532,73 +442,6 @@
   }
   window.revOpen = revOpen;
 
-  /* ---------- GM 주사위 ---------- */
-  css.textContent += [
-    '#dice-ov{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}',
-    '#dice-ov.open{display:flex}',
-    '@media(min-width:761px){#dice-ov{align-items:flex-start;justify-content:flex-end;padding:70px 20px;background:transparent;pointer-events:none}#dice-ov .w{pointer-events:auto;box-shadow:0 10px 40px rgba(0,0,0,.35)}}',
-    '#dice-ov .w{background:#fbf3df;color:#2b2016;width:min(420px,100%);max-height:86vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));font:15px/1.4 sans-serif}',
-    '@media(min-width:761px){#dice-ov .w{border-radius:16px}}',
-    '#dice-ov h3{margin:0 0 8px;display:flex;align-items:center;gap:8px;font:700 17px sans-serif}',
-    '#dice-ov .dg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}',
-    '#dice-ov button{border:1px solid #c9b48a;background:#fff;border-radius:10px;padding:6px 8px;font:700 15px sans-serif;min-height:46px;color:#3b2a14}',
-    '#dice-ov button.on{background:#7a4a14;color:#fff;border-color:#7a4a14}',
-    '#dice-ov .row{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}',
-    '#dice-ov input[type=text]{flex:1;min-width:0;font:16px monospace;border:1px solid #c9b48a;border-radius:10px;padding:8px;min-height:44px}',
-    '#dice-ov .res{font:800 42px/1 sans-serif;text-align:center;margin:10px 0 2px}',
-    '#dice-ov .det{text-align:center;font-size:13px;color:#6b5a40;min-height:18px}',
-    '#dice-ov .hist{margin-top:8px;font-size:13px;max-height:150px;overflow-y:auto;border-top:1px dashed #d9c79b;padding-top:6px}',
-    '#dice-ov .hist div{display:flex;justify-content:space-between;padding:2px 0}',
-    '#dice-ov label{font-size:14px;display:inline-flex;align-items:center;gap:6px}'
-  ].join('\n');
-  var DI = { adv: 0, pub: false, hist: [] };
-  function rollExpr(ex) {
-    ex = String(ex || '').replace(/\s+/g, '').toLowerCase().replace(/^\+/, ''); if (!ex) throw new Error('식이 비었어요');
-    if (!/^[\dd+\-khl]+$/.test(ex)) throw new Error('예: 2d6+3, d20, 4d6kh3');
-    var parts = ex.match(/[+\-]?[^+\-]+/g) || [], total = 0, det = [];
-    parts.forEach(function (pt) {
-      var sgn = pt[0] === '-' ? -1 : 1; pt = pt.replace(/^[+\-]/, '');
-      var m = pt.match(/^(\d*)d(\d+)(?:(kh|kl)(\d+))?$/);
-      if (m) {
-        var n = Math.min(100, Number(m[1] || 1)), s = Number(m[2]); if (!s) throw new Error('주사위 면 수가 없어요');
-        var rs = []; for (var i = 0; i < n; i++) rs.push(1 + Math.floor(rnd() * s));
-        var keep = rs.slice(); if (m[3]) { var k = Math.min(n, Number(m[4]) || 1); keep = rs.slice().sort(function (a, b) { return m[3] === 'kh' ? b - a : a - b; }).slice(0, k); }
-        var v = keep.reduce(function (a, b) { return a + b; }, 0); total += sgn * v; det.push((sgn < 0 ? '−' : '') + (n > 1 || m[3] ? '[' + rs.join(',') + ']' : rs[0]) + (m[3] ? '→' + v : ''));
-      } else if (/^\d+$/.test(pt)) { total += sgn * Number(pt); det.push((sgn < 0 ? '−' : '+') + pt); }
-      else throw new Error('읽지 못한 부분: ' + pt);
-    });
-    return { t: total, d: det.join(' ') };
-  }
-  function rnd() { try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); } }
-  function diceOpen() {
-    var ov = $('dice-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'dice-ov'; document.body.appendChild(ov); ov.addEventListener('click', function (e) { if (e.target === ov) ov.classList.remove('open'); }); }
-    var h = '<div class="w"><h3>주사위' + (gm() ? ' (GM)' : '') + '<span style="flex:1"></span><button data-a="close" style="min-height:36px;font-size:13px">닫기</button></h3>'
-      + '<div class="dg">' + [4, 6, 8, 10, 12, 20, 100].map(function (s) { return '<button data-d="' + s + '">d' + s + '</button>'; }).join('') + '<button data-a="clr">지우기</button></div>'
-      + '<div class="row"><input type="text" id="dc-x" placeholder="예: 2d6+3" value="' + E(DI.x || '') + '" inputmode="text" autocomplete="off"><button data-a="roll" class="on" style="min-width:76px">굴리기</button></div>'
-      + '<div class="row"><button data-a="adv" class="' + (DI.adv === 1 ? 'on' : '') + '">이점</button><button data-a="dis" class="' + (DI.adv === -1 ? 'on' : '') + '">불리점</button>' + (gm() ? '<label><input type="checkbox" id="dc-pub" ' + (DI.pub ? 'checked' : '') + '> PL 채팅에 공개</label>' : '') + '</div>'
-      + '<div class="res" id="dc-r">' + (DI.last ? DI.last.t : '–') + '</div><div class="det" id="dc-d">' + E(DI.last ? DI.last.x + ' : ' + DI.last.d : '') + '</div>'
-      + '<div class="hist">' + DI.hist.map(function (x) { return '<div><span>' + E(x.x) + '</span><span style="color:#8a7a60">' + E(x.d) + '</span><b>' + x.t + '</b></div>'; }).join('') + '</div></div>';
-    ov.innerHTML = h; ov.classList.add('open');
-    var X = $('dc-x');
-    ov.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { var s = b.dataset.d, v = X.value.replace(/\s+/g, ''); var m = v.match(new RegExp('(^|[+\\-])(\\d*)d' + s + '(?![\\d])')); if (m) { var n = Number(m[2] || 1) + 1; X.value = v.replace(m[0], m[1] + n + 'd' + s); } else X.value = (v ? v + '+' : '') + '1d' + s; DI.x = X.value; }; });
-    ov.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = b.dataset.a; if (a === 'close') { ov.classList.remove('open'); return; } if (a === 'clr') { X.value = ''; DI.x = ''; return; } if (a === 'adv') { DI.adv = DI.adv === 1 ? 0 : 1; diceOpen(); return; } if (a === 'dis') { DI.adv = DI.adv === -1 ? 0 : -1; diceOpen(); return; } if (a === 'roll') diceRoll(); }; });
-    X.onkeydown = function (e) { if (e.key === 'Enter') diceRoll(); };
-    X.oninput = function () { DI.x = X.value; };
-    var pb = $('dc-pub'); if (pb) pb.onchange = function () { DI.pub = pb.checked; };
-  }
-  function diceRoll() {
-    var x = ($('dc-x').value || 'd20').trim(); DI.x = x;
-    var ex = x.replace(/\s+/g, ''), d20 = /(^|[+\-])1?d20(?![\d])/.test(ex);
-    if (DI.adv && d20) ex = ex.replace(/(^|[+\-])1?d20(?![\d])/, '$12d20' + (DI.adv > 0 ? 'kh1' : 'kl1'));
-    var r; try { r = rollExpr(ex); } catch (e) { toast(e.message); return; }
-    var lab = x + (d20 && DI.adv > 0 ? ' (이점)' : d20 && DI.adv < 0 ? ' (불리점)' : '');
-    DI.last = { x: lab, d: r.d, t: r.t }; DI.hist.unshift(DI.last); DI.hist = DI.hist.slice(0, 30);
-    diceOpen();
-    try { var el = $('dc-r'); el.animate([{ transform: 'scale(1.4)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 260 }); } catch (e) {}
-    if (gm() && DI.pub) { try { window.__fbcSend && window.__fbcSend({ t: '[주사위] ' + lab + ' = ' + r.t + '  (' + r.d + ')' }); } catch (e) {} }
-  }
-  window.diceOpen = diceOpen; window.offRoll = rollExpr;
-
   /* ================================================================
      4. 세션 기록: 녹음 받아쓰기 텍스트 → 세션 로그
      지원: 클로바노트("참석자 1 00:12" 다음 줄에 말), "이름: 말", SRT/VTT 자막, 그냥 문단
@@ -645,31 +488,21 @@
   var IC_CH = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M14 6h28l10 10v42H14z" fill="#efe3c4" stroke="#5a3a1e" stroke-width="3"/><path d="M42 6v10h10" fill="#d9c79b" stroke="#5a3a1e" stroke-width="3"/><circle cx="33" cy="26" r="7" fill="#8a2a1a"/><path d="M21 46c2-8 7-11 12-11s10 3 12 11z" fill="#8a2a1a"/></svg>');
   function boot() {
     if (window.mobBar) {
-      mobBar.add({ id: 'off-ch', label: '캐릭터', icon: IC_CH, main: true, order: 10, onClick: function () { chOpen(); }, active: function () { var o = $('ch-ov'); return !!(o && o.classList.contains('open')); } });
-      mobBar.add({ id: 'off-ini', label: '전투 순서', onClick: iniOpen });
-      mobBar.add({ id: 'off-dice', label: 'GM 주사위', gm: true, onClick: diceOpen });
       mobBar.add({ id: 'off-rev', label: 'PL에게 보여 주기', gm: true, onClick: revOpen });
       mobBar.add({ id: 'off-got', label: 'GM이 보여 준 것', show: function () { return !gm(); }, onClick: revGot });
     }
     // 아래쪽 탭바의 다른 칸을 누르면 캐릭터 화면은 닫아요
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#mob-bar button'); if (b && !/캐릭터/.test(b.textContent)) chClose(); }, true);
-    // 컴퓨터 화면: 위쪽 메뉴에 버튼
-    var g = document.querySelector('.top-bar .tab-group');
-    if (g && !$('tab-off-ch')) {
-      var mk = function (id, title, inner, fn) { var b = document.createElement('button'); b.className = 'btn btn-tab'; b.id = id; b.title = title; b.setAttribute('aria-label', title); b.innerHTML = inner; b.onclick = fn; return b; };
-      g.insertBefore(mk('tab-off-ch', '캐릭터 (D&D Beyond)', '<img class="ico-img tab-ico" src="' + IC_CH + '" alt="">', function () { chOpen(); }), g.firstChild);
-      var ag = document.querySelector('.top-bar .action-group');
-      if (ag) {
-        var st = 'padding:2px 8px;font-weight:700;align-items:center;white-space:nowrap';
-        var b1 = mk('off-ini-btn', '전투 순서', '전투', iniOpen); b1.className = 'btn btn-secondary'; b1.style.cssText = st + ';display:inline-flex';
-        var b2 = mk('off-dice-btn', 'GM 주사위', '주사위', diceOpen); b2.className = 'btn btn-secondary'; b2.style.cssText = st + ';display:none';
-        var b3 = mk('off-rev-btn', 'PL에게 보여 주기', '공개', revOpen); b3.className = 'btn btn-secondary'; b3.style.cssText = st + ';display:none';
-        ag.insertBefore(b3, ag.firstChild); ag.insertBefore(b2, ag.firstChild); ag.insertBefore(b1, ag.firstChild);
-        setInterval(function () { var g2 = gm(); b2.style.display = g2 ? 'inline-flex' : 'none'; b3.style.display = g2 ? 'inline-flex' : 'none'; }, 1500);
-      }
+    // 컴퓨터 화면: 위쪽 메뉴에 'PL에게 보여 주기' (전투·파티·자료실·주사위는 table.js)
+    var ag = document.querySelector('.top-bar .action-group');
+    if (ag && !$('off-rev-btn')) {
+      var b3 = document.createElement('button'); b3.id = 'off-rev-btn'; b3.className = 'btn btn-secondary'; b3.title = 'PL에게 보여 주기'; b3.textContent = '공개'; b3.onclick = revOpen;
+      b3.style.cssText = 'padding:2px 8px;font-weight:700;align-items:center;white-space:nowrap;display:none'; ag.insertBefore(b3, ag.firstChild);
+      setInterval(function () { b3.style.display = gm() ? 'inline-flex' : 'none'; }, 1500);
     }
     liveWatch();
   }
+  window.__off = { E: E, gm: gm, pcs: pcs, mine: mine, curOf: curOf, pcById: pcById, liveSet: liveSet, LIVE: LIVE, toast: toast, save: save, sg: sg, mod: mod, chOpen: chOpen, chClose: chClose, chDraw: chDraw, revSend: revSend, canEdit: canEdit, SK: SK, AB: AB, IC_CH: IC_CH, fetchDdb: fetchDdb, applyDdb: applyDdb, ddbId: ddbId };
   // 상세 시트 · 지도 iframe 안에서 Roll20 전용 칸 가리기
   window.offSubdoc = function (key, html) {
     var hide = key === 'map' ? '#pinSceneRow,#popupSceneBtn{display:none!important}' : '.r20-only,.r2link,[data-g="1"],[data-a="r20"]{display:none!important}';
