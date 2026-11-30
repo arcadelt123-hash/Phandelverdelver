@@ -91,6 +91,9 @@ rep("state.mbToolsOpen = true; state.boardToolsOpen = true; state.tlToolsOpen = 
 # ---------- 3. 상세 시트 · 지도 iframe: 오프라인에서 안 쓰는 Roll20 칸 가리기 ----------
 rep(".then(t => { fr.srcdoc = t; })", ".then(t => { fr.srcdoc = (window.offSubdoc ? window.offSubdoc(key, t) : t); })")
 
+# ---------- 3a. 도감: 카드 펼쳐 보기(부채꼴) 모드 빼기 ----------
+rep("""<button class="${vm === 'fan' ? 'on' : ''}" title="카드 펼쳐 보기 (부채꼴)" onclick="npcVmSet('fan');npcTrayClose()"><img src="${IC_FAN}" alt=""></button>""", '')
+
 # ---------- 3b. 화면 안내(튜토리얼): 오프라인 PL 화면에 맞춰 ----------
 rep("el.closest('#tut-layer,#tut-panel,#tut-top,#demo-badge')", "el.closest('#tut-layer,#tut-panel,#tut-top,#demo-badge,#tutm,#tutm-ring,#brk-pill')")
 rep("""    'npcs': ['도감', 'PC와 NPC 인물 카드를 모아 둔 곳이에요. 카드를 누르면 인물 정보와 캐릭터 시트가 열려요.'],""",

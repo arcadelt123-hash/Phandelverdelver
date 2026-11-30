@@ -2271,7 +2271,7 @@
 <meta name="apple-mobile-web-app-title" content="테이블 저널">
 <link rel="manifest" href="offline/manifest.webmanifest">
 <link rel="apple-touch-icon" href="offline/icon-192.png">
-<link rel="stylesheet" href="offline/mobile.css?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978">
+<link rel="stylesheet" href="offline/mobile.css?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978">
 <style id="off-prehide">body:not(.off-ready) .top-bar .tab-group>button:not(#tab-npcs),body:not(.off-ready) .top-bar .action-group>button,body:not(.off-ready) #mob-bar{visibility:hidden}</style>
 <script>setTimeout(function(){try{document.body.classList.add('off-ready')}catch(e){}},8000)</script>
 </head>
@@ -9640,7 +9640,7 @@ const gmv = gm && !plView(), tgt = shopCicTgt(), cnt = {}; (sh.items || []).forE
       if (document.getElementById('npc-tray')) { npcTrayClose(); return; }
       const b = document.getElementById('pcjoin-btn'), r = b.getBoundingClientRect(), vm = npcVm(), t = document.createElement('div'); t.id = 'npc-tray';
       t.style.cssText = `position:fixed;top:${Math.round(r.bottom + 6)}px;left:${Math.max(8, Math.round(r.right - 300))}px;z-index:9700;`;
-      t.innerHTML = `<button class="${vm === 'simple' ? 'on' : ''}" title="간단히 보기" onclick="npcVmSet('simple');npcTrayClose()"><img src="${IC_BK_CLOSED}" alt=""></button><button class="${vm === 'card' ? 'on' : ''}" title="NPC 카드로 보기" onclick="npcVmSet('card');npcTrayClose()"><img src="${IC_BK_OPEN}" alt=""></button><button class="${vm === 'fan' ? 'on' : ''}" title="카드 펼쳐 보기 (부채꼴)" onclick="npcVmSet('fan');npcTrayClose()"><img src="${IC_FAN}" alt=""></button><i class="nt-sep"></i><button class="${pcJoinOn() ? 'on' : ''}" title="PC 카드 한 줄로 붙이기 / 풀기" onclick="pcJoinToggle();npcTrayClose()"><img src="${IC_JOIN}" alt=""></button>`;
+      t.innerHTML = `<button class="${vm === 'simple' ? 'on' : ''}" title="간단히 보기" onclick="npcVmSet('simple');npcTrayClose()"><img src="${IC_BK_CLOSED}" alt=""></button><button class="${vm === 'card' ? 'on' : ''}" title="NPC 카드로 보기" onclick="npcVmSet('card');npcTrayClose()"><img src="${IC_BK_OPEN}" alt=""></button><i class="nt-sep"></i><button class="${pcJoinOn() ? 'on' : ''}" title="PC 카드 한 줄로 붙이기 / 풀기" onclick="pcJoinToggle();npcTrayClose()"><img src="${IC_JOIN}" alt=""></button>`;
       document.body.appendChild(t);
     }
     document.addEventListener('pointerdown', e => { if (!e.target.closest || (!e.target.closest('#npc-tray') && !e.target.closest('#pcjoin-btn'))) npcTrayClose(); }, true);
@@ -12902,17 +12902,17 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
 })();
 </script>
 
-<script src="offline/mobile.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/ko_ddb.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/offline.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/table.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/enc.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/enc_off.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/imp.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/desk.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/brk.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/bgm.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/gmui.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
-<script src="offline/tutm.js?v=c96eb75c67f0c45546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/mobile.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/ko_ddb.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/offline.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/table.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/enc.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/enc_off.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/imp.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/desk.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/brk.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/bgm.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/gmui.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
+<script src="offline/tutm.js?v=c96eb75c67f070a546719ba6a17e5727bd74d13ab3c1d9c7769ea978"></script>
 </body>
 </html>

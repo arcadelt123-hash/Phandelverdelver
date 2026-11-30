@@ -721,6 +721,8 @@
     if (!hidCss) { hidCss = document.createElement('style'); hidCss.textContent = '[data-off-hid="1"]{display:none!important}'; document.head.appendChild(hidCss); }
     document.body.classList.add('off-ready');
     var gh = gmHid();
+    // 카드 펼쳐 보기(부채꼴) 모드는 쓰지 않아요
+    try { if (typeof npcVm === 'function' && npcVm() === 'fan') npcVmSet('card'); } catch (e) {}
     if (gm() && !gh) { document.querySelectorAll('[data-off-hid="1"]').forEach(function (el) { el.removeAttribute('data-off-hid'); }); return; }
     hideables().forEach(function (x) {
       var el = $(x.id); if (!el || /^off-/.test(x.id)) return;
@@ -728,6 +730,8 @@
       if (!(gh ? (x.id === 'tab-npcs' || !!showSet()[x.id]) : shownFor(x.id))) { if (el.dataset.offHid !== '1') el.dataset.offHid = '1'; }
       else if (el.dataset.offHid === '1') el.removeAttribute('data-off-hid');
     });
+    // 도감 위 작은 설정 아이콘(검색 · 도감 꾸미기 · 필터)도 PL에게는 숨겨요
+    ['npc-srch-slot', 'pcjoin-btn', 'hideoff-btn'].forEach(function (id) { var el = $(id); if (el && el.dataset.offHid !== '1') el.dataset.offHid = '1'; });
     if (gh) return;
     try {
       var vm = state.viewMode, bad = vm === 'journal' ? !shownFor(state.jView === 'shop' ? 'tab-shop' : 'tab-journal') : (VIEW_BTN[vm] ? !shownFor(VIEW_BTN[vm]) : false);
