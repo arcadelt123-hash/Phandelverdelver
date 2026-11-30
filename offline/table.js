@@ -650,9 +650,10 @@
       if (el.dataset.offGm === '1') return;
       L.push({ id: el.id, label: (window.mobBar && mobBar.label ? mobBar.label(el) : '') || el.getAttribute('aria-label') || el.title || el.textContent.trim().slice(0, 12) });
     });
-    return L.concat([{ id: 'off-cb', label: '전투 (내 차례 띠는 늘 보여요)' }, { id: 'off-party', label: '파티 현황 · 내 캐릭터 시트' }, { id: 'off-got', label: 'GM이 보여 준 것' }]);
+    return L.concat([{ id: 'off-cb', label: '전투 (내 차례 띠는 늘 보여요)' }, { id: 'off-got', label: 'GM이 보여 준 것' }]);
   }
   function applyHide() {
+    document.body.classList.add('off-ready');
     if (gm()) { document.querySelectorAll('[data-off-hid="1"]').forEach(function (el) { el.style.display = el.dataset.offDisp || ''; el.removeAttribute('data-off-hid'); }); return; }
     hideables().forEach(function (x) {
       var el = $(x.id); if (!el || /^off-/.test(x.id)) return;
@@ -691,7 +692,6 @@
     if (window.mobBar) {
       mobBar.add({ id: 'off-cb', label: '전투', main: true, order: 35, show: function () { return shownFor('off-cb'); }, onClick: cbOpen, active: function () { return isOpen('cb-ov'); }, badge: function () { var o = window.__offInitLast; return !gm() && o && o.on ? '!' : ''; } });
       mobBar.add({ id: 'off-board', label: '퀘스트 보드', main: true, order: 15, show: function () { return !gm() && shownFor('tab-board') && !shownFor('tab-active'); }, onClick: function () { var b = $('tab-board'); if (b) b.click(); } });
-      mobBar.add({ id: 'off-party', label: '파티 현황', main: true, order: 55, show: function () { return !gm() && shownFor('off-party'); }, onClick: function () { O.chOpen('__party'); } });
       mobBar.add({ id: 'off-party2', label: '파티 현황', show: function () { return gm(); }, onClick: function () { O.chOpen('__party'); } });
       mobBar.add({ id: 'off-lib', label: '자료실', gm: true, onClick: libOpen });
       mobBar.add({ id: 'off-dice', label: 'GM 주사위', gm: true, onClick: diceOpen });
@@ -703,7 +703,7 @@
       var st = 'padding:2px 8px;font-weight:700;align-items:center;white-space:nowrap;display:none';
       var mk = function (id, title, txt, fn, gmOnly) { var b = document.createElement('button'); b.id = id; b.className = 'btn btn-secondary'; b.title = title; b.textContent = txt; b.onclick = fn; b.style.cssText = st; b.dataset.offGm = gmOnly ? '1' : ''; ag.insertBefore(b, ag.firstChild); return b; };
       var B = [mk('off-hide-btn', 'PL에게 보일 메뉴', 'PL 메뉴', hideOpen, 1), mk('off-dice-btn', 'GM 주사위', '주사위', diceOpen, 1), mk('off-lib-btn', '자료실 (GM)', '자료실', libOpen, 1), mk('off-party-btn', '파티 현황', '파티', function () { O.chOpen('__party'); }), mk('off-cb-btn', '전투 순서', '전투', cbOpen)];
-      setInterval(function () { var g = gm(); B.forEach(function (b) { var show = b.dataset.offGm === '1' ? g : (g || shownFor(b.id === 'off-cb-btn' ? 'off-cb' : 'off-party')); b.style.display = show ? 'inline-flex' : 'none'; }); }, 1500);
+      setInterval(function () { var g = gm(); B.forEach(function (b) { var show = b.dataset.offGm === '1' || b.id === 'off-party-btn' ? g : (g || shownFor('off-cb')); b.style.display = show ? 'inline-flex' : 'none'; }); }, 1500);
     }
     // 파티 판의 '추가' 버튼
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="pbadd"]'); if (b) { e.preventDefault(); e.stopPropagation(); window.offPbAdd(); } }, true);

@@ -104,6 +104,8 @@ HEAD_ADD = '''<meta name="theme-color" content="#2e1f0e">
 <link rel="manifest" href="offline/manifest.webmanifest">
 <link rel="apple-touch-icon" href="offline/icon-192.png">
 <link rel="stylesheet" href="offline/mobile.css?v=%(v)s">
+<style id="off-prehide">body:not(.off-ready) .top-bar .tab-group>button:not(#tab-npcs),body:not(.off-ready) .top-bar .action-group>button,body:not(.off-ready) #mob-bar{visibility:hidden}</style>
+<script>setTimeout(function(){try{document.body.classList.add('off-ready')}catch(e){}},8000)</script>
 '''
 TAIL_ADD = '''<script src="offline/mobile.js?v=%(v)s"></script>
 <script src="offline/ko_ddb.js?v=%(v)s"></script>
