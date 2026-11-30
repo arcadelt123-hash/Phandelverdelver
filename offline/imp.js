@@ -176,14 +176,18 @@
   }
 
   var FURL = function () { try { return localStorage.getItem('off_imp_furl') || 'https://play.thedragonheist.com/game'; } catch (e) { return 'https://play.thedragonheist.com/game'; } };
-  var SEND = "// 저널로 보내기: 저널 자료실의 「Foundry 열기」로 연 Foundry 창에서 실행해요. 월드나 액터 개요서(컴펜디움)에서 NPC를 골라 저널로 넘겨요.\nif (!window.opener) ui.notifications.warn('저널 자료실의 「Foundry 열기」로 연 창에서 실행해 주세요');\nelse {\n  const npc = L => L.filter(a => a.type === 'npc');\n  const P = game.packs.filter(p => p.documentName === 'Actor');\n  const opts = [['world', '월드 액터 (' + npc(game.actors.contents).length + ')']].concat(P.map(p => [p.collection, p.title + ' (' + p.index.size + ')']));\n  const html = '<form>' + opts.map((o, i) => '<label style=\"display:block;margin:3px 0\"><input type=\"checkbox\" name=\"s\" value=\"' + o[0] + '\"' + (i === 0 ? ' checked' : '') + '> ' + o[1] + '</label>').join('') + '</form>';\n  new Dialog({ title: '저널로 보내기', content: html, default: 'ok', buttons: { ok: { label: '보내기', callback: async h => {\n    const el = h[0] || h, ks = [...el.querySelectorAll('input[name=s]:checked')].map(x => x.value); let A = [];\n    for (const k of ks) A = A.concat(npc(k === 'world' ? game.actors.contents : await game.packs.get(k).getDocuments()).map(a => a.toObject()));\n    window.opener.postMessage({ src: 'off-imp-actors', actors: A }, '*'); ui.notifications.info(A.length + '마리를 저널로 보냈어요');\n  } } } }).render(true);\n}";
+  var SEND = "// 저널로 보내기: 저널 자료실의 「Foundry 열기」로 연 Foundry 창에서 실행해요. 월드나 액터 개요서(컴펜디움)에서 NPC를 골라 저널로 넘겨요. 몇천 마리도 100마리씩 나눠 보내요.\nif (!window.opener) ui.notifications.warn('저널 자료실의 「Foundry 열기」로 연 창에서 실행해 주세요');\nelse {\n  const P = game.packs.filter(p => p.documentName === 'Actor');\n  const opts = [['world', '월드 액터 (' + game.actors.filter(a => a.type === 'npc').length + ')']].concat(P.map(p => [p.collection, p.title + ' (' + p.index.size + ')']));\n  const html = '<form>' + opts.map((o, i) => '<label style=\"display:block;margin:3px 0\"><input type=\"checkbox\" name=\"s\" value=\"' + o[0] + '\"' + (i === 0 ? ' checked' : '') + '> ' + o[1] + '</label>').join('') + '</form>';\n  const slim = a => {\n    const o = a.toObject(); delete o.effects; delete o.prototypeToken;\n    const pl = (o.flags || {}).plutonium; o.flags = pl ? { plutonium: { source: pl.source } } : {};\n    o.items = (o.items || []).map(i => i.type === 'spell' ? { _id: i._id, name: i.name, type: 'spell' } : Object.assign(i, { effects: [], flags: {} }));\n    return o;\n  };\n  new Dialog({ title: '저널로 보내기', content: html, default: 'ok', buttons: { ok: { label: '보내기', callback: async h => {\n    const el = h[0] || h, ks = [...el.querySelectorAll('input[name=s]:checked')].map(x => x.value), W = window.opener, jobs = [];\n    for (const k of ks) {\n      if (k === 'world') jobs.push([null, game.actors.filter(a => a.type === 'npc').map(a => a.id)]);\n      else { const p = game.packs.get(k), idx = await p.getIndex({ fields: ['type'] }); jobs.push([p, idx.filter(e => e.type === 'npc').map(e => e._id)]); }\n    }\n    const total = jobs.reduce((n, j) => n + j[1].length, 0), sid = Date.now(); let part = 0, sent = 0;\n    for (const [p, ids] of jobs) for (let i = 0; i < ids.length; i += 100) {\n      if (!W || W.closed) return ui.notifications.error('저널 창이 닫혔어요');\n      const b = ids.slice(i, i + 100), docs = p ? await p.getDocuments({ _id__in: b }) : b.map(id => game.actors.get(id));\n      W.postMessage({ src: 'off-imp-actors', sid: sid, part: part++, total: total, actors: docs.map(slim) }, '*'); sent += docs.length;\n      if (p && p.size) p.clear();   // 메모리 비우기\n      if (sent % 1000 < 100) ui.notifications.info('저널로 보내는 중 ' + sent + '/' + total);\n      await new Promise(r => setTimeout(r, 50));\n    }\n    W.postMessage({ src: 'off-imp-actors', sid: sid, part: part, total: total, done: true, actors: [] }, '*');\n    ui.notifications.info(sent + '마리를 저널로 보냈어요');\n  } } } }).render(true);\n}";
   var FW = null;
   window.addEventListener('message', function (ev) {
     var d = ev.data; if (!d || d.src !== 'off-imp-actors') return;
     var fo = ''; try { fo = new URL(FURL()).origin; } catch (e) {}
     if (!(FW && ev.source === FW) && !(fo && ev.origin === fo)) return;   // 저널을 새로고침해도 같은 Foundry 주소에서 온 건 받아요
     if (!box) window.offImpOpen();
-    loadActors(actorsOf(d.actors || []), 'Foundry에서 ');
+    if (d.sid == null) return loadActors(actorsOf(d.actors || []), 'Foundry에서 ');
+    if (!ACC || ACC.sid !== d.sid) ACC = { sid: d.sid, list: [], seen: {} };   // 나눠 오는 걸 바로바로 바꿔 두고 원본은 버려요 (메모리)
+    convInto(d.actors || [], ACC);
+    if (d.done) { var L = ACC.list; ACC = null; return showList(L, 'Foundry에서 '); }
+    say('Foundry에서 받는 중 ' + ACC.list.length + '/' + (d.total || '?') + '마리…');
   });
   var MACRO = "// Foundry 매크로: NPC 액터를 한 파일로 내려받아요. FOLDER에 폴더 이름을 넣으면 그 폴더만, PACK에 개요서 이름(예: 'plutonium.monsters')을 넣으면 그 개요서에서 받아요.\nconst FOLDER = '', PACK = '';\nlet A = PACK ? await game.packs.get(PACK).getDocuments() : game.actors.contents;\nA = A.filter(a => a.type === 'npc' && (!FOLDER || (a.folder && a.folder.name === FOLDER)));\nsaveDataToFile(JSON.stringify(A.map(a => a.toObject())), 'application/json', 'monsters.json');\nui.notifications.info(A.length + '마리 내려받았어요');";
 
@@ -259,9 +263,11 @@
     var go = box.querySelector('[data-a="go"]'); if (go) go.onclick = run;
   }
 
-  function loadActors(A, from) {
-    var seen = {}, have = {}; ((window.offLibMon && window.offLibMon()) || []).forEach(function (m) { have[m.id] = 1; }); ST.list = [];
-    A.forEach(function (a) { try { var m = conv(a); if (!seen[m.id]) { seen[m.id] = 1; ST.list.push(m); } } catch (e) { console.warn('가져오기', a && a.name, e); } });
+  var ACC = null;
+  function convInto(A, acc) { A.forEach(function (a) { try { var m = conv(a); if (!acc.seen[m.id]) { acc.seen[m.id] = 1; acc.list.push(m); } } catch (e) { console.warn('가져오기', a && a.name, e); } }); }
+  function loadActors(A, from) { var acc = { list: [], seen: {} }; convInto(A, acc); showList(acc.list, from); }
+  function showList(list, from) {
+    var have = {}; ((window.offLibMon && window.offLibMon()) || []).forEach(function (m) { have[m.id] = 1; }); ST.list = list;
     ST.pick = {}; if (ST.list.length <= 30) ST.list.forEach(function (m) { ST.pick[m.id] = !have[m.id] && !(BIG.idx && BIG.idx[m.id]) && !(window.offSrdByName && (window.offSrdByName(m.en) || {}).en === m.en); });   // 많으면 하나도 안 골라 두고 검색해서 고르게 해요
     ST.list.sort(function (x, y) { return x.en.localeCompare(y.en); });
     ST.msg = ST.list.length ? from + ST.list.length + '마리를 찾았어요. ' + (ST.list.length > 30 ? '이름이나 CR로 찾아서 캠페인에 쓸 것만 골라 주세요.' : '넣을 몬스터를 골라 주세요 (SRD·자료실에 이미 있는 건 빼 뒀어요).') : 'NPC 액터를 찾지 못했어요. Foundry dnd5e 액터인지 확인해 주세요.';
