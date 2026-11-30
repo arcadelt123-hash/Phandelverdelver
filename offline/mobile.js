@@ -25,7 +25,7 @@
     'qtrash-btn': '휴지통', 'sellreq-btn': '판매 요청', 'presence-btn': '접속 중', 'cal-chip': '일정'
   };
 
-  var EMOJI = { 'plv-btn': '👁', 'gmb-btn': '📋', 'gmcast-btn': '📣', 'shoplive-btn': '🛒', 'cal-chip': '📅', 'presence-btn': '👥', 'qtrash-btn': '🗑', 'sellreq-btn': '💰' };
+  var EMOJI = {};   // 그림 글자(이모지)는 쓰지 않아요: 아이콘이 없으면 이름 첫 글자
   function shown(el) { if (!el) return false; if (el.style.display === 'none') return false; var cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; }
   function iconOf(el) { if (!el) return ''; var im = el.querySelector('img'), src = im && im.getAttribute('src'); return src || EMOJI[el.id] || ''; }
   function badgeOf(el) { if (!el) return ''; var b = el.querySelector('span[id$="-n"]'); var t = b && b.textContent.trim(); return t && t !== '0' ? t : ''; }
@@ -62,6 +62,7 @@
     var on = MQ.matches; document.body.classList.toggle('mob', on);
     var bar = $('mob-bar'); if (!on) { if (bar) bar.innerHTML = ''; lastSig = ''; return; }
     if (!bar) { bar = document.createElement('nav'); bar.id = 'mob-bar'; bar.setAttribute('aria-label', '아래쪽 메뉴'); document.body.appendChild(bar); }
+    try { var tp = $('tut-panel'), bt = bar.getBoundingClientRect().top; if (tp && bt > 0) { var tr = tp.getBoundingClientRect(); if (tr.height && tr.bottom > bt - 4) { tp.style.top = 'auto'; tp.style.bottom = (innerHeight - bt + 8) + 'px'; } } } catch (e) {}   // 안내 창이 탭바를 덮지 않게
     var L = mainItems(), more = moreItems(), moreBadge = more.gm.concat(more.tool).some(function (x) { return x.badge; });
     var sig = JSON.stringify(L.map(function (x) { return [x.key, x.label, x.icon.length, x.on, x.badge]; })) + moreBadge;
     if (sig === lastSig) return; lastSig = sig;
