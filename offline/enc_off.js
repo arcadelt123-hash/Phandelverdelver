@@ -34,7 +34,7 @@
       if (m) window.offAddMon(m, f.n); else window.offAddFree(f.name, f.n, 0, Number(f.hp) || 0, f.ac);
       out.push(f.name + (f.n > 1 ? ' ×' + f.n : ''));
     });
-    if (open && typeof window.offCbOpen === 'function') setTimeout(window.offCbOpen, 50);
+    if (open && typeof window.offCbOpen === 'function') setTimeout(function () { if (window.offGmGo) window.offGmGo('cb'); else window.offCbOpen(); }, 50);
     return '전투 순서에 넣었어요: ' + out.join(', ') + ' (우선권은 자동으로 굴렸어요)';
   }
   function open() {
@@ -43,7 +43,7 @@
     if (!p) {
       p = document.createElement('div'); p.id = 'enc-pane';
       p.innerHTML = '<div class="eh"><span>인카운터 빌더</span><button data-x="1" title="닫기 (넣은 것은 그대로 남아요)">닫기</button></div><div class="eb"><div></div></div>';
-      document.body.appendChild(p); p.querySelector('[data-x]').onclick = function () { p.classList.remove('open'); };
+      document.body.appendChild(p); p.querySelector('[data-x]').onclick = function () { p.classList.remove('open'); try { window.offDockSync && offDockSync(); } catch (e) {} };
       M = window.R20Enc.mount(p.querySelector('.eb>div'), {
         srcName: '자료실', loadMons: mons, loadParty: function () { return Promise.resolve(party()); }, partyHint: 'D&D Beyond에서 가져온 PC 레벨로 불러와요',
         addFoes: function (list) { return addFoes(list, list.length > 1); },
@@ -55,11 +55,12 @@
     p.classList.add('open');
   }
   window.offEncOpen = open;
+  function go() { if (window.offGmGo) window.offGmGo('enc'); else open(); }   // 전투·파티·자료실·주사위와 한 화면에서 탭으로 오가기 (table.js)
   function btn() {
     var cb = $('off-cb-btn'); if (!cb || $('off-enc-btn')) return !!cb;
     var b = document.createElement('button'); b.id = 'off-enc-btn'; b.className = 'btn btn-secondary'; b.title = '인카운터 빌더 (GM): 몬스터를 찾아 난이도를 보고 전투 순서에 넣어요'; b.textContent = '인카운터';
-    b.style.cssText = cb.style.cssText; b.onclick = open; cb.parentNode.insertBefore(b, cb.nextSibling); return true;
+    b.style.cssText = cb.style.cssText; b.onclick = go; cb.parentNode.insertBefore(b, cb.nextSibling); return true;
   }
-  try { if (window.mobBar) window.mobBar.add({ id: 'off-enc', label: '인카운터', gm: true, onClick: open, active: function () { var p = $('enc-pane'); return !!(p && p.classList.contains('open')); } }); } catch (e) {}
+  try { if (window.mobBar) window.mobBar.add({ id: 'off-enc', label: '인카운터', gm: true, onClick: go, active: function () { var p = $('enc-pane'); return !!(p && p.classList.contains('open')); } }); } catch (e) {}
   var n = 0, t = setInterval(function () { btn(); var b = $('off-enc-btn'); if (b) b.style.display = O.gm() ? 'inline-flex' : 'none'; if (++n > 2000) clearInterval(t); }, 1500);
 })();

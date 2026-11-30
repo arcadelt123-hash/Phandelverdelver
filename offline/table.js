@@ -42,11 +42,50 @@
     ov.innerHTML = '<div class="w">' + html + '</div>'; ov.classList.add('open');
     if (was) ov.firstChild.scrollTop = y;
     ov.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { ovClose(id); }; });
+    ov.classList.toggle('gnav', !!(GNAV_OV[id] && gm())); if (GNAV_OV[id] && gm()) gnavInto(ov.querySelector('.hdr'), GNAV_OV[id]);
     if (onWire) onWire(ov);
-    if (id === 'cb-ov') document.body.classList.add('cb-open');
+    dockSync();
     return ov;
   }
-  function ovClose(id) { var ov = $(id); if (ov) ov.classList.remove('open'); if (id === 'cb-ov') document.body.classList.remove('cb-open'); try { mobBar.refresh(); } catch (e) {} }
+  function ovClose(id) { var ov = $(id); if (ov) ov.classList.remove('open'); dockSync(); try { mobBar.refresh(); } catch (e) {} }
+
+  /* ---------------- GM 한 화면: 전투 · 인카운터 · 파티 · 자료실 · 주사위 를 탭으로 오가기 ---------------- */
+  var GNAV = [['cb', '전투'], ['enc', '인카운터'], ['party', '파티'], ['lib', '자료실'], ['dice', '주사위']];
+  var GNAV_OV = { 'cb-ov': 'cb', 'lib-ov': 'lib', 'dice-ov': 'dice' };
+  function encPane() { return $('enc-pane'); }
+  function encIsOpen() { var p = encPane(); return !!(p && p.classList.contains('open')); }
+  function partyIsOpen() { var ov = $('ch-ov'); return !!(ov && ov.classList.contains('open') && ov.querySelector('.ch-pcs [data-pc="__party"].on')); }
+  function dockSync() { document.body.classList.toggle('cb-open', isOpen('cb-ov') || isOpen('lib-ov') || isOpen('dice-ov') || encIsOpen()); }
+  function gnavHtml(cur) { return '<div class="gm-nav">' + GNAV.map(function (t) { return '<button class="' + (t[0] === cur ? 'on' : '') + '" data-gnav="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
+  function gnavInto(host, cur, before) {
+    if (!host) return; var old = host.querySelector(':scope>.gm-nav'); if (old) old.remove();
+    var d = document.createElement('div'); d.innerHTML = gnavHtml(cur); var n = d.firstChild;
+    if (before) host.insertBefore(n, host.firstChild); else host.appendChild(n);
+    n.querySelectorAll('[data-gnav]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); gmGo(b.dataset.gnav); }; });
+  }
+  function gmGo(k) {
+    if (!gm()) { if (k === 'cb') cbOpen(); return; }
+    var desk = document.body.classList.contains('off-desk');
+    if (k === 'party' && desk) { O.chOpen('__party'); return; }   // 노트북 화면: 오른쪽만 파티로, 왼쪽 판은 그대로
+    // 왼쪽(또는 가운데) 판은 하나만: 고른 것 말고는 닫아요
+    ['cb-ov', 'lib-ov', 'dice-ov', 'mon-ov'].forEach(function (id) { if (GNAV_OV[id] !== k && isOpen(id)) ovClose(id); });
+    if (k !== 'enc' && encIsOpen()) encPane().classList.remove('open');
+    if (k === 'party') { O.chOpen('__party'); dockSync(); try { mobBar.refresh(); } catch (e) {} return; }
+    if (!desk && partyIsOpen()) O.chClose();
+    if (k === 'cb') cbOpen(); else if (k === 'lib') libOpen(); else if (k === 'dice') diceOpen();
+    else if (k === 'enc' && window.offEncOpen) { window.offEncOpen(); var p = encPane(); if (p) gnavInto(p.querySelector('.eh'), 'enc'); }
+    dockSync(); try { mobBar.refresh(); } catch (e) {}
+  }
+  window.offGmGo = gmGo; window.offGmNav = gnavInto; window.offDockSync = dockSync;
+  css.textContent += [
+    '.gm-nav{display:flex;gap:4px;width:100%;order:-1;overflow-x:auto;padding:0 0 6px;margin:0 0 2px;border-bottom:1px dashed ' + TV.line + '}',
+    '.gm-nav button{flex:1 0 auto;border:1px solid ' + TV.line + ';border-radius:16px;background:' + TV.card + ';color:' + TV.ink + ';font:bold 13.5px ' + SERIF + ';padding:4px 10px;min-height:34px;cursor:pointer;white-space:nowrap}',
+    '.gm-nav button.on{background:' + TV.red + ';border-color:' + TV.red + ';color:#fff8e6}',
+    '.tb-ov .hdr{flex-wrap:wrap}',
+    '#enc-pane .eh{flex-wrap:wrap}#enc-pane .eh .gm-nav{border-bottom-color:rgba(255,248,230,.35)}#enc-pane .eh .gm-nav button{font-size:13px}#enc-pane .eh .gm-nav button.on{background:#b0892a;border-color:#fff8e6;color:#fff}',
+    '@media(max-width:760px){.tb-ov.gnav>.w{height:88vh}}',
+    '#ch-ov .ch-w>.gm-nav{margin:0 0 8px;position:sticky;top:46px;z-index:2;background:#efe6d2;padding:4px 0 6px}'
+  ].join('\n');
   function isOpen(id) { var ov = $(id); return !!(ov && ov.classList.contains('open')); }
   function hdr(title, sub, extra) { return '<div class="hdr"><h3>' + title + (sub ? '<small>' + sub + '</small>' : '') + '</h3>' + (extra || '') + '<button class="tb-b sm" data-close="1">닫기</button></div>'; }
 
@@ -463,8 +502,9 @@
   }
   addEventListener('resize', deskApply);
   css.textContent += [
-    'body.off-desk #cb-ov.open{right:auto;width:440px;background:transparent;align-items:stretch;justify-content:flex-start}',
-    'body.off-desk #cb-ov>.w{width:440px;max-height:none;height:100vh;border-radius:0;box-shadow:2px 0 14px rgba(0,0,0,.25)}',
+    'body.off-desk #cb-ov.open,body.off-desk #lib-ov.open,body.off-desk #dice-ov.open{right:auto;width:440px;background:transparent;align-items:stretch;justify-content:flex-start}',
+    'body.off-desk #cb-ov>.w,body.off-desk #lib-ov>.w,body.off-desk #dice-ov>.w{width:440px;max-height:none;height:100vh;border-radius:0;box-shadow:2px 0 14px rgba(0,0,0,.25)}',
+    'body.off-desk #enc-pane{left:0;right:auto;width:440px;border-left:0;border-right:2px solid #b0892a}',
     'body.off-desk.cb-open #ch-ov{left:440px}',
     '#ch-ov.desk-wide .ch-w{max-width:none}',
     '@media(max-width:899px){.desk-btn{display:none!important}}',
@@ -571,6 +611,7 @@
     O.touch(p);
   }
   window.offDeskWire = function (ov) {
+    try { if (gm() && !document.body.classList.contains('off-desk') && ov.querySelector('.ch-pcs [data-pc="__party"].on')) gnavInto(ov.querySelector('.ch-w'), 'party', 1); } catch (e) {}
     ov.querySelectorAll('[data-ir]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); instAct(b.dataset.id, b.dataset.ir); }; });
     ov.querySelectorAll('[data-irn]').forEach(function (i) { i.onkeydown = function (e) { if (e.key === 'Enter') instAct(i.dataset.irn, 'dmg'); }; });
     ov.querySelectorAll('.dkmon[data-mid]').forEach(function (c) { var m = monById(c.dataset.mid); if (m) wireStat(c, m, null); });
@@ -690,11 +731,11 @@
   function boot() {
     hookSheet();
     if (window.mobBar) {
-      mobBar.add({ id: 'off-cb', label: '전투', main: true, order: 35, show: function () { return shownFor('off-cb'); }, onClick: cbOpen, active: function () { return isOpen('cb-ov'); }, badge: function () { var o = window.__offInitLast; return !gm() && o && o.on ? '!' : ''; } });
+      mobBar.add({ id: 'off-cb', label: '전투', main: true, order: 35, show: function () { return shownFor('off-cb'); }, onClick: function () { gmGo('cb'); }, active: function () { return isOpen('cb-ov'); }, badge: function () { var o = window.__offInitLast; return !gm() && o && o.on ? '!' : ''; } });
       mobBar.add({ id: 'off-board', label: '퀘스트 보드', main: true, order: 15, show: function () { return !gm() && shownFor('tab-board') && !shownFor('tab-active'); }, onClick: function () { var b = $('tab-board'); if (b) b.click(); } });
-      mobBar.add({ id: 'off-party2', label: '파티 현황', show: function () { return gm(); }, onClick: function () { O.chOpen('__party'); } });
-      mobBar.add({ id: 'off-lib', label: '자료실', gm: true, onClick: libOpen });
-      mobBar.add({ id: 'off-dice', label: 'GM 주사위', gm: true, onClick: diceOpen });
+      mobBar.add({ id: 'off-party2', label: '파티 현황', show: function () { return gm(); }, onClick: function () { gmGo('party'); } });
+      mobBar.add({ id: 'off-lib', label: '자료실', gm: true, onClick: function () { gmGo('lib'); } });
+      mobBar.add({ id: 'off-dice', label: 'GM 주사위', gm: true, onClick: function () { gmGo('dice'); } });
       mobBar.add({ id: 'off-hide', label: 'PL 메뉴 설정', gm: true, onClick: hideOpen });
       var oldGot = null;
     }
@@ -702,7 +743,7 @@
     if (ag && !$('off-cb-btn')) {
       var st = 'padding:2px 8px;font-weight:700;align-items:center;white-space:nowrap;display:none';
       var mk = function (id, title, txt, fn, gmOnly) { var b = document.createElement('button'); b.id = id; b.className = 'btn btn-secondary'; b.title = title; b.textContent = txt; b.onclick = fn; b.style.cssText = st; b.dataset.offGm = gmOnly ? '1' : ''; ag.insertBefore(b, ag.firstChild); return b; };
-      var B = [mk('off-hide-btn', 'PL에게 보일 메뉴', 'PL 메뉴', hideOpen, 1), mk('off-dice-btn', 'GM 주사위', '주사위', diceOpen, 1), mk('off-lib-btn', '자료실 (GM)', '자료실', libOpen, 1), mk('off-party-btn', '파티 현황', '파티', function () { O.chOpen('__party'); }), mk('off-cb-btn', '전투 순서', '전투', cbOpen)];
+      var B = [mk('off-hide-btn', 'PL에게 보일 메뉴', 'PL 메뉴', hideOpen, 1), mk('off-dice-btn', 'GM 주사위', '주사위', function () { gmGo('dice'); }, 1), mk('off-lib-btn', '자료실 (GM)', '자료실', function () { gmGo('lib'); }, 1), mk('off-party-btn', '파티 현황', '파티', function () { gmGo('party'); }), mk('off-cb-btn', '전투 순서', '전투', function () { gmGo('cb'); })];
       setInterval(function () { var g = gm(); B.forEach(function (b) { var show = b.dataset.offGm === '1' || b.id === 'off-party-btn' ? g : (g || shownFor('off-cb')); b.style.display = show ? 'inline-flex' : 'none'; }); }, 1500);
     }
     // 파티 판의 '추가' 버튼
