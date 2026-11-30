@@ -98,6 +98,39 @@
   var SV_KO = { STR: '근력', DEX: '민첩', CON: '건강', INT: '지능', WIS: '지혜', CHA: '매력' };
   function svKo(s) { var m = String(s || '').match(/^(STR|DEX|CON|INT|WIS|CHA)(?:\s+(\d+))?$/); return m ? SV_KO[m[1]] + ' 내성' + (m[2] ? ' DC ' + m[2] : '') : ''; }
   function cpKo(s) { return String(s || '').replace(/\(.*\)/, '').split(',').map(function (x) { return { V: '음성', S: '동작', M: '물질' }[x.trim()] || x.trim(); }).filter(Boolean).join(' · '); }
+  // ---- GM: 시트 항목 우클릭 → 한국어 이름 · 설명 고치기 (이 PC의 p.ddb.ko 에 저장, 다시 가져와도 남아요) ----
+  var CATN = { sp: '주문', ft: '특성', it: '장비', use: '능력' };
+  function koEdit(id, cat, n) {
+    var p = pcById(id); if (!p || !p.ddb) return;
+    var t = tk(p, cat, n), c = p.ddb.c || {}, orig = '';
+    if (cat === 'sp') orig = (((c.spells || []).concat(p.xsp || [])).find(function (x) { return x.n === n; }) || {}).d || '';
+    else if (cat === 'ft') orig = ((c.feats || []).find(function (x) { return x.n === n; }) || {}).d || '';
+    else if (cat === 'it') orig = ((c.items || []).find(function (x) { return x.n === n; }) || {}).d || '';
+    else if (cat === 'use') { var ux = (c.uses || []).find(function (x) { return x.n === n; }); orig = ux ? useDesc(p, ux) : ''; }
+    var ov = $('ko-ed'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'ko-ed';
+    ov.innerHTML = '<div class="w"><h3>' + E(CATN[cat] || '') + ' 고치기 <small>' + E(p.name || '') + '</small></h3><div class="muted">원래 이름: ' + E(n) + '</div>'
+      + '<label>이름<input id="ko-n" value="' + E(t.n || '') + '" placeholder="' + E(n) + '"></label>'
+      + '<label>설명<textarea id="ko-d" rows="10" placeholder="' + E(orig) + '">' + E(t.d || orig || '') + '</textarea></label>'
+      + '<div class="row"><button class="b blu" data-k="save">저장</button><button class="b sm" data-k="reset" title="이 PC에서 고친 것을 지우고 기본 번역으로">기본으로 되돌리기</button><span style="flex:1"></span><button class="b sm" data-k="x">취소</button></div></div>';
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); };
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+    ov.querySelector('[data-k="x"]').onclick = close;
+    ov.querySelector('[data-k="save"]').onclick = function () {
+      var ko = p.ddb.ko = p.ddb.ko || {}, box = ko[cat] = ko[cat] || {}, cur = box[n]; if (typeof cur === 'string') cur = { n: cur }; cur = cur || {};
+      var nv = $('ko-n').value.trim(), dv = $('ko-d').value.trim();
+      if (nv) cur.n = nv; else delete cur.n; if (dv && dv !== orig) cur.d = dv; else delete cur.d;
+      box[n] = cur; close(); touch(p); toast('고쳤어요');
+    };
+    ov.querySelector('[data-k="reset"]').onclick = function () { var ko = p.ddb.ko || {}; if (ko[cat]) delete ko[cat][n]; close(); touch(p); toast('기본 번역으로 되돌렸어요'); };
+    setTimeout(function () { var i = $('ko-n'); if (i) i.focus(); }, 30);
+  }
+  document.addEventListener('contextmenu', function (e) {
+    if (!gm() || CH.hist != null) return; var el = e.target.closest && e.target.closest('[data-ko]'); if (!el) return;
+    var pr = el.getAttribute('data-ko').split('|'); if (pr.length < 3) return;
+    e.preventDefault(); koEdit(pr[0], pr[1], pr.slice(2).join('|'));
+  });
   function itEq(u, it) { var o = (u.eq || {})[it.n]; return o == null ? !!it.e : !!o; }
   function itQ(u, it) { var o = (u.qty || {})[it.n]; return o == null ? it.q : Number(o); }
   function nmT(p, n) { return tk(p, 'it', n).n || n; }
@@ -107,9 +140,10 @@
     if (f) return tk(p, 'ft', f.n).d || f.d;
     return x.d || '';
   }
+  function koA(p, cat, n) { return ' data-ko="' + E(p.id + '|' + cat + '|' + n) + '"'; }   // GM 우클릭 → 이름·설명 고치기
   function spRow(p, s) {
     var t = tk(p, 'sp', s.n), mat = (String(s.cp || '').match(/M\((.+)\)/) || [])[1];
-    return '<details><summary>' + icn(p, 'sp', s.n, s.sc) + '<b>' + nm(p, 'sp', s.n) + '</b>' + (s.conc ? '<i>집중</i>' : '') + (s.rit ? '<i>의식</i>' : '') + (s.at ? '<i>' + E(atKo(s.at)) + '</i>' : '') + (s.rg ? '<i>' + E(rgKo2(s.rg)) + '</i>' : '') + '</summary>'
+    return '<details' + koA(p, 'sp', s.n) + '><summary>' + icn(p, 'sp', s.n, s.sc) + '<b>' + nm(p, 'sp', s.n) + '</b>' + (s.conc ? '<i>집중</i>' : '') + (s.rit ? '<i>의식</i>' : '') + (s.at ? '<i>' + E(atKo(s.at)) + '</i>' : '') + (s.rg ? '<i>' + E(rgKo2(s.rg)) + '</i>' : '') + '</summary>'
       + '<div class="muted">' + E([mk('school', s.sc) || s.sc, duKo2(s.du), s.sv ? svKo(s.sv) : '', s.cp ? '구성요소 ' + cpKo(s.cp) : '', s.from].filter(Boolean).join(' · ')) + '</div>'
       + (mat ? '<div class="muted">물질: ' + E(t.m || mat) + '</div>' : '') + '<p>' + E(t.d || s.d || '') + '</p></details>';
   }
@@ -281,6 +315,14 @@
     '#ch-ov .ds .pip.f{border-color:#9b2b22;background:#9b2b22}',
     '#ch-ov .ds .pip.f.used{background:transparent}',
     '#ch-ov .en{font-weight:400;font-size:11.5px;color:#8a7a60;margin-left:4px}',
+    '#ko-ed{position:fixed;inset:0;z-index:9800;background:rgba(20,12,4,.5);display:flex;align-items:center;justify-content:center;font:15px/1.5 "Noto Sans KR",sans-serif;color:#2b2016}',
+    '#ko-ed .w{background:#fffaf0;border:1px solid #dccaa3;border-radius:14px;padding:14px;width:min(560px,94vw);max-height:90vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}',
+    '#ko-ed h3{margin:0 0 4px;color:#7a4a14;font:700 17px sans-serif}#ko-ed h3 small{font-weight:400;color:#8a7a60;font-size:13px;margin-left:6px}',
+    '#ko-ed label{display:block;margin:10px 0 0;font-weight:700;font-size:13px;color:#6b5a40}',
+    '#ko-ed input,#ko-ed textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;border:1px solid #dccaa3;border-radius:8px;padding:8px;font:15px/1.5 "Noto Sans KR",sans-serif;background:#fff}',
+    '#ko-ed .row{display:flex;gap:6px;align-items:center;margin-top:12px}',
+    '#ko-ed .b{border:1px solid #c9b48a;background:#fff9ec;border-radius:10px;padding:6px 14px;font:600 14px sans-serif;cursor:pointer;color:#3b2a14}#ko-ed .b.blu{background:#2d4a6b;color:#fff;border-color:#2d4a6b}',
+    '#ch-ov [data-ko],.gd-ch [data-ko]{-webkit-touch-callout:default}',
     '#ch-ov img.ico.sch{background:#f6ecd6;border-radius:50%;padding:2px;box-sizing:border-box}',
     '#ch-ov .uses details summary .pip{flex:none}',
     '#ch-ov details.gone summary b{text-decoration:line-through;color:#9a8a70}',
@@ -375,8 +417,8 @@
         + '<div class="row muted" style="margin-top:8px;gap:14px"><span>수동 감지 <b>' + c.pp + '</b></span><span>수동 통찰 <b>' + c.pin + '</b></span><span>수동 수사 <b>' + c.pi + '</b></span></div></div>';
       h += '<div class="card"><h3>기술 <small>● 숙련 · ◆ 전문</small></h3><div class="sk">' + c.skills.map(function (s) { return '<div class="' + (s.p === 2 ? 'e' : s.p ? 'p' : '') + '"><span>' + s.n + (s.p === 2 ? ' ◆' : s.p ? ' ●' : '') + '</span><b>' + sg(s.v) + '</b></div>'; }).join('') + '</div></div>';
       var atkL = c.atk.filter(function (a) { return !(u.eq && u.eq[a.n] === false); });
-      if (atkL.length) h += '<div class="card"><h3>공격</h3>' + atkL.map(function (a) { return '<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e3d6b8"><span class="row" style="gap:6px">' + icn(p, 'it', a.n) + '<b>' + nm(p, 'it', a.n) + '</b></span><span>명중 <b>' + sg(a.hit) + '</b> · ' + E(a.dmg) + ' ' + E(mk('dmg', a.t) || a.t) + (a.r ? ' · ' + E(a.r) : '') + '</span></div>'; }).join('') + '</div>';
-      if (c.uses.length) h += '<div class="card uses">' + c.uses.map(function (x, i) { var used = Number(u.uses[x.n]) || 0, d = useDesc(p, x); return '<details><summary><b style="flex:1">' + nm(p, 'use', x.n) + ' <span class="muted">' + E(x.r) + '</span></b>' + Array.from({ length: Math.min(x.max, 10) }, function (_, k) { return '<span class="pip' + (k < used ? ' used' : '') + '" ' + (ed ? 'data-act="use" data-v="' + i + ':' + k + '"' : '') + '></span>'; }).join('') + '</summary><p>' + (d ? E(d) : '<span class="muted">설명이 없어요</span>') + '</p></details>'; }).join('') + '</div>';
+      if (atkL.length) h += '<div class="card"><h3>공격</h3>' + atkL.map(function (a) { return '<div' + koA(p, 'it', a.n) + ' class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e3d6b8"><span class="row" style="gap:6px">' + icn(p, 'it', a.n) + '<b>' + nm(p, 'it', a.n) + '</b></span><span>명중 <b>' + sg(a.hit) + '</b> · ' + E(a.dmg) + ' ' + E(mk('dmg', a.t) || a.t) + (a.r ? ' · ' + E(a.r) : '') + '</span></div>'; }).join('') + '</div>';
+      if (c.uses.length) h += '<div class="card uses">' + c.uses.map(function (x, i) { var used = Number(u.uses[x.n]) || 0, d = useDesc(p, x); return '<details' + koA(p, 'use', x.n) + '><summary><b style="flex:1">' + nm(p, 'use', x.n) + ' <span class="muted">' + E(x.r) + '</span></b>' + Array.from({ length: Math.min(x.max, 10) }, function (_, k) { return '<span class="pip' + (k < used ? ' used' : '') + '" ' + (ed ? 'data-act="use" data-v="' + i + ':' + k + '"' : '') + '></span>'; }).join('') + '</summary><p>' + (d ? E(d) : '<span class="muted">설명이 없어요</span>') + '</p></details>'; }).join('') + '</div>';
     }
     if (CH.tab === 'spell') {
       var sl = '';
@@ -388,10 +430,10 @@
         h += '<div class="card"><h3>' + (lv === '0' ? '소마법' : lv + '레벨 주문') + '</h3>' + byLv[lv].map(function (s) { return spRow(p, s); }).join('') + '</div>';
       });
     }
-    if (CH.tab === 'feat') h += '<div class="card"><h3>특성 · 재주</h3>' + (c.feats.length ? c.feats.map(function (f) { var t = tk(p, 'ft', f.n); return '<details><summary><b>' + nm(p, 'ft', f.n) + '</b><i>' + E(f.g) + '</i></summary><p>' + E(t.d || f.d) + '</p></details>'; }).join('') : '<div class="muted">없어요</div>') + '</div>' + (c.traits ? '<div class="card"><h3>성격 · 이상 · 유대 · 단점</h3><p style="white-space:pre-wrap;margin:0">' + E(c.traits) + '</p></div>' : '');
+    if (CH.tab === 'feat') h += '<div class="card"><h3>특성 · 재주</h3>' + (c.feats.length ? c.feats.map(function (f) { var t = tk(p, 'ft', f.n); return '<details' + koA(p, 'ft', f.n) + '><summary><b>' + nm(p, 'ft', f.n) + '</b><i>' + E(f.g) + '</i></summary><p>' + E(t.d || f.d) + '</p></details>'; }).join('') : '<div class="muted">없어요</div>') + '</div>' + (c.traits ? '<div class="card"><h3>성격 · 이상 · 유대 · 단점</h3><p style="white-space:pre-wrap;margin:0">' + E(c.traits) + '</p></div>' : '');
     if (CH.tab === 'item') {
       h += '<div class="card"><h3>D&D Beyond 장비 <small>' + (ed ? '장착·사용은 여기서 바꿔요' : '가져온 때 기준') + '</small></h3>' + (c.items.length ? c.items.map(function (it, ii) { var t = tk(p, 'it', it.n), d = t.d || it.d, eq = itEq(u, it), q = itQ(u, it);
-        return '<details' + (q <= 0 ? ' class="gone"' : '') + '><summary>' + icn(p, 'it', it.n) + (eq ? '<i class="eq">장착</i>' : '') + '<b>' + nm(p, 'it', it.n) + '</b>' + (q !== 1 ? ' ×' + q : '') + (it.m ? '<i>마법</i>' : '') + '</summary>'
+        return '<details' + koA(p, 'it', it.n) + (q <= 0 ? ' class="gone"' : '') + '><summary>' + icn(p, 'it', it.n) + (eq ? '<i class="eq">장착</i>' : '') + '<b>' + nm(p, 'it', it.n) + '</b>' + (q !== 1 ? ' ×' + q : '') + (it.m ? '<i>마법</i>' : '') + '</summary>'
           + (ed ? '<div class="row" style="margin:4px 0"><button class="b sm' + (eq ? ' on' : '') + '" data-act="eq" data-v="' + ii + '">' + (eq ? '장착 풀기' : '장착하기') + '</button><button class="b sm" data-act="iuse" data-v="' + ii + '"' + (q <= 0 ? ' disabled' : '') + '>사용 (−1)</button><button class="b sm" data-act="iadd" data-v="' + ii + '">+1</button></div>' : '')
           + (d ? '<p>' + E(d) + '</p>' : '') + '</details>'; }).join('') : '<div class="muted">없어요</div>') + '</div>';
       if (!HI) h += '<div class="card"><h3>저널 가방 · 돈</h3><div class="muted" style="margin-bottom:8px">상점에서 사고판 물건과 돈은 저널 가방에 있어요.</div><div class="row"><button class="b sm" data-act="bag">저널 가방 열기</button>' + (ed ? '<button class="b sm" data-act="ddb2bag">D&D Beyond 장비·돈을 저널 가방에 넣기</button>' : '') + '</div></div>';
