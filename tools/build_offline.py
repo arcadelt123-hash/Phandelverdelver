@@ -91,6 +91,28 @@ rep("state.mbToolsOpen = true; state.boardToolsOpen = true; state.tlToolsOpen = 
 # ---------- 3. 상세 시트 · 지도 iframe: 오프라인에서 안 쓰는 Roll20 칸 가리기 ----------
 rep(".then(t => { fr.srcdoc = t; })", ".then(t => { fr.srcdoc = (window.offSubdoc ? window.offSubdoc(key, t) : t); })")
 
+# ---------- 3b. 화면 안내(튜토리얼): 오프라인 PL 화면에 맞춰 ----------
+rep("""    'npcs': ['도감', 'PC와 NPC 인물 카드를 모아 둔 곳이에요. 카드를 누르면 인물 정보와 캐릭터 시트가 열려요.'],""",
+    """    'npcs': ['도감', '대면 세션용 저널이에요. 내 PC 카드를 누르면 내 캐릭터 시트가 열려요. 체력 · 주문 · 장비를 여기서 쓰고, 전투가 시작되면 위에 내 차례가 떠요.'],""")
+rep("""      { sel: '.codex-card.pc-card', first: 1, name: 'PC 카드', desc: '누르면 캐릭터 시트가 열려요. 우클릭하면 카드 꾸미기 메뉴가 나와요.' },""",
+    """      { sel: '.codex-card.pc-card', first: 1, name: 'PC 카드', desc: '누르면 캐릭터 시트가 열려요. 체력 · 주문 · 장비를 시트에서 바로 써요.' },
+      { sel: '#ini-ban', name: '전투 순서', desc: '전투 중이면 지금 누구 차례인지 떠요. 내 차례가 되면 알려 줘요.' },
+      { sel: '#brk-pill', name: '쉬는 시간', desc: 'GM이 쉬는 시간을 정하면 시계가 돌아가요. 시작할 때와 끝날 때 종이 울려요. 누르면 크게 보여요.' },""")
+rep("""  var RULES = {
+    'journal:shop'""", """  var RULES = {
+    '#ch-ov': { title: '캐릭터 시트', intro: '내 캐릭터 시트예요. 세션 중에 체력 · 주문 · 장비를 여기서 바로 써요.', notes: [
+      { sel: '#ch-ov .ch-pcs', name: '시트 고르기', desc: '파티 현황과 PC 시트를 오가요.' },
+      { sel: '#ch-ov .hd img[data-shimg]', name: '시트 그림', desc: '우클릭(휴대폰은 길게 누르기)하면 플레이 시트 · 일반 시트를 바꾸고, 그림과 바탕색을 꾸며요.' },
+      { sel: '#ch-ov .stats', name: '기본 수치', desc: '방어도 · 우선권 · 이동 속도 · 숙련 보너스예요.' },
+      { sel: '#ch-ov #ch-n', name: '체력', desc: '숫자를 넣고 피해 · 회복 · 임시 체력을 눌러요.' },
+      { sel: '#ch-ov .cond', name: '상태이상', desc: 'GM이 걸어 줘요. 집중은 직접 켜고 꺼요. 아이콘을 누르면 설명이 나와요.' },
+      { sel: '#ch-ov [data-act=short]', name: '휴식', desc: '짧은 휴식 · 긴 휴식을 하면 주문 슬롯과 횟수 능력이 돌아와요.' },
+      { sel: '#ch-ov .tabs', name: '탭', desc: '능력 · 주문 · 특성 · 장비 · 메모를 골라요. GM이 더 준 주문은 「추가 주문」 탭에 있어요.' },
+      { sel: '#ch-ov [data-act=eq]', first: 1, name: '장착하기', desc: '무기나 갑옷을 장착하거나 벗어요.' },
+      { sel: '#ch-ov [data-act=iuse]', first: 1, name: '사용', desc: '물약 같은 소모품을 하나 써요. +1은 다시 늘려요.' },
+      { sel: '#ch-ov details', first: 1, inView: 1, name: '주문 · 능력', desc: '이름을 누르면 설명이 펼쳐져요.' }] },
+    'journal:shop'""")
+
 # ---------- 4. 잦은 타이머 · 감시 줄이기 ----------
 # 화면이 꺼져 있거나 다른 앱을 볼 때는 반복 작업을 쉬고, 0.3~0.8초 간격 UI 점검은 1초로 늦춰요
 TIMER_SHIM = """<script>/* 오프라인 저널: 폰 배터리·속도를 위해 반복 타이머를 다듬어요 */(function(){var si=window.setInterval;window.setInterval=function(f,ms){if(typeof f!=='function')return si.apply(window,arguments);var a=[].slice.call(arguments,2);ms=Math.max(Number(ms)||0,1000);return si(function(){if(document.hidden)return;try{f.apply(window,a);}catch(e){console.error(e);}},ms);};var MO=window.MutationObserver;if(MO){window.MutationObserver=function(cb){var q=null,last=null,self=this;var w=function(recs,obs){last=obs;if(q)return;q=requestAnimationFrame(function(){q=null;try{cb([],last);}catch(e){console.error(e);}});};return new MO(w);};window.MutationObserver.prototype=MO.prototype;}})();</script>"""
@@ -114,12 +136,14 @@ TAIL_ADD = '''<script src="offline/mobile.js?v=%(v)s"></script>
 <script src="offline/enc.js?v=%(v)s"></script>
 <script src="offline/enc_off.js?v=%(v)s"></script>
 <script src="offline/desk.js?v=%(v)s"></script>
+<script src="offline/brk.js?v=%(v)s"></script>
+<script src="offline/bgm.js?v=%(v)s"></script>
 '''
 import hashlib
 def h(p):
     try: return hashlib.sha1(open(os.path.join(ROOT, p), 'rb').read()).hexdigest()[:8]
     except Exception: return '0'
-v = h('offline/mobile.css')[:4] + h('offline/mobile.js')[:4] + h('offline/offline.js')[:4] + h('offline/table.js')[:4] + h('offline/ko_ddb.js')[:4] + h('offline/enc.js')[:4] + h('offline/enc_off.js')[:4] + h('offline/srd_mon.js')[:4] + h('offline/desk.js')[:4]
+v = h('offline/mobile.css')[:4] + h('offline/mobile.js')[:4] + h('offline/offline.js')[:4] + h('offline/table.js')[:4] + h('offline/ko_ddb.js')[:4] + h('offline/enc.js')[:4] + h('offline/enc_off.js')[:4] + h('offline/srd_mon.js')[:4] + h('offline/desk.js')[:4] + h('offline/brk.js')[:4] + h('offline/bgm.js')[:4]
 # 온라인 index.html에 이미 들어간 폰 화면 태그는 빼고 새로 붙여요 (두 번 실행 방지)
 import re as _re
 s = _re.sub(r'<link rel="stylesheet" href="offline/mobile\.css\?v=[^"]*">\n?', '', s)

@@ -693,14 +693,17 @@
     });
     return L.concat([{ id: 'off-cb', label: '전투 (내 차례 띠는 늘 보여요)' }, { id: 'off-got', label: 'GM이 보여 준 것' }]);
   }
+  function gmHid() { try { return gm() && localStorage.getItem('off_gmhide') === '1'; } catch (e) { return false; } }
   function applyHide() {
     document.body.classList.add('off-ready');
-    if (gm()) { document.querySelectorAll('[data-off-hid="1"]').forEach(function (el) { el.style.display = el.dataset.offDisp || ''; el.removeAttribute('data-off-hid'); }); return; }
+    var gh = gmHid();
+    if (gm() && !gh) { document.querySelectorAll('[data-off-hid="1"]').forEach(function (el) { el.style.display = el.dataset.offDisp || ''; el.removeAttribute('data-off-hid'); }); return; }
     hideables().forEach(function (x) {
       var el = $(x.id); if (!el || /^off-/.test(x.id)) return;
-      if (!shownFor(x.id)) { if (el.dataset.offHid !== '1') { el.dataset.offDisp = el.style.display || ''; el.dataset.offHid = '1'; } el.style.display = 'none'; }
+      if (!(gh ? (x.id === 'tab-npcs' || !!showSet()[x.id]) : shownFor(x.id))) { if (el.dataset.offHid !== '1') { el.dataset.offDisp = el.style.display || ''; el.dataset.offHid = '1'; } el.style.display = 'none'; }
       else if (el.dataset.offHid === '1') { el.style.display = el.dataset.offDisp || ''; el.removeAttribute('data-off-hid'); }
     });
+    if (gh) return;
     try {
       var vm = state.viewMode, bad = vm === 'journal' ? !shownFor(state.jView === 'shop' ? 'tab-shop' : 'tab-journal') : (VIEW_BTN[vm] ? !shownFor(VIEW_BTN[vm]) : false);
       if (bad) setViewMode('npcs', '');
@@ -709,12 +712,14 @@
   function hideOpen() {
     var S = showSet(), L = hideables();
     var h = hdr('PL에게 보일 메뉴', 'GM 설정') + '<p class="tb-mut" style="margin-top:0">도감은 늘 보여요. 켠 것만 PL 화면에 나와요. 그때그때 켜고 끄세요.</p>'
+      + '<label class="tb-row" style="justify-content:space-between;background:#f3ead2;border-radius:6px;padding:6px 8px;margin:0 0 6px"><span><b>내 화면에서도 숨기기</b><br><span class="tb-mut" style="font-size:12px">끈 메뉴가 GM 화면 위쪽 줄에서도 사라져요 (이 기기만)</span></span><input type="checkbox" data-gmh="1"' + (gmHid() ? ' checked' : '') + ' style="width:24px;height:24px"></label>'
       + L.map(function (x) { return '<label class="tb-row" style="justify-content:space-between;border-bottom:1px solid ' + TV.line + ';padding:4px 0;margin:0"><span>' + E(x.label) + '</span><input type="checkbox" data-k="' + E(x.id) + '"' + (S[x.id] ? ' checked' : '') + ' style="width:24px;height:24px"></label>'; }).join('')
       + '<div class="tb-row"><button class="tb-b sm" data-all="0">모두 숨기기</button><button class="tb-b sm" data-all="1">모두 보이기</button></div>';
     ovOpen('hide-ov', h, function (ov) {
       var put = function (k, v) { var b = state.boardTex = state.boardTex || {}; var s = b.offShow = Object.assign({}, b.offShow || {}); if (v) s[k] = 1; else delete s[k]; };
-      ov.querySelectorAll('[data-k]').forEach(function (c) { c.onchange = function () { put(c.dataset.k, c.checked); O.save(); }; });
-      ov.querySelectorAll('[data-all]').forEach(function (b) { b.onclick = function () { L.forEach(function (x) { put(x.id, b.dataset.all === '1'); }); O.save(); hideOpen(); }; });
+      ov.querySelectorAll('[data-k]').forEach(function (c) { c.onchange = function () { put(c.dataset.k, c.checked); O.save(); applyHide(); }; });
+      var gc = ov.querySelector('[data-gmh]'); if (gc) gc.onchange = function () { try { localStorage.setItem('off_gmhide', gc.checked ? '1' : '0'); } catch (e) {} applyHide(); try { window.mobBar && mobBar.refresh && mobBar.refresh(); } catch (e) {} };
+      ov.querySelectorAll('[data-all]').forEach(function (b) { b.onclick = function () { L.forEach(function (x) { put(x.id, b.dataset.all === '1'); }); O.save(); applyHide(); hideOpen(); }; });
     });
   }
 

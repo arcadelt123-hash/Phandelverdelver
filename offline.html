@@ -2267,7 +2267,7 @@
 <meta name="apple-mobile-web-app-title" content="테이블 저널">
 <link rel="manifest" href="offline/manifest.webmanifest">
 <link rel="apple-touch-icon" href="offline/icon-192.png">
-<link rel="stylesheet" href="offline/mobile.css?v=c96ec5ac943295be46719ba6787257278961">
+<link rel="stylesheet" href="offline/mobile.css?v=c96ec5ac9432cba746719ba678725727c341b3c1a371">
 <style id="off-prehide">body:not(.off-ready) .top-bar .tab-group>button:not(#tab-npcs),body:not(.off-ready) .top-bar .action-group>button,body:not(.off-ready) #mob-bar{visibility:hidden}</style>
 <script>setTimeout(function(){try{document.body.classList.add('off-ready')}catch(e){}},8000)</script>
 </head>
@@ -12567,7 +12567,7 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
   var INFO = {
     'top': ['상단 메뉴', '어느 화면에서나 보이는 메뉴예요. 화면을 옮기거나, 검색·설정·접속 표시를 볼 수 있어요.'],
     'quests': ['전체 퀘스트', '진행 중이거나 끝난 퀘스트를 카드로 모아 보는 화면이에요. 카드를 누르면 자세한 내용이 열려요.'],
-    'npcs': ['도감', 'PC와 NPC 인물 카드를 모아 둔 곳이에요. 카드를 누르면 인물 정보와 캐릭터 시트가 열려요.'],
+    'npcs': ['도감', '대면 세션용 저널이에요. 내 PC 카드를 누르면 내 캐릭터 시트가 열려요. 체력 · 주문 · 장비를 여기서 쓰고, 전투가 시작되면 위에 내 차례가 떠요.'],
     'board': ['퀘스트 보드', '퀘스트·메모·단서를 자유롭게 붙이고 선으로 이어 보는 보드예요. 끌어서 옮기고, 휠로 확대·축소해요.'],
     'timeline': ['타임라인', '사건을 시간 순서로 정리하는 화면이에요.'],
     'journal:pc': ['기록실 · 일지', 'PC별 일지를 적고 읽는 곳이에요.'],
@@ -12591,6 +12591,17 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
   var BT = [{ sel: '.board-tools .srch-b', name: '검색', desc: '이 화면에서 이름·내용으로 찾아요.' }, { sel: '.board-drawer', name: '보기 도구', desc: '확대·축소, 배경 무늬, 너비를 바꾸고 크게 볼 수 있어요.' }, { sel: '.fl-h', name: '패널', desc: '투명도를 바꾸거나 접어요. 머리 부분을 끌어 옮겨요.' }];
   var JT = { sel: '.j-tabs', name: '기록실 탭', desc: '일지 · 창고 · 단서를 골라요.', mask: 1 };
   var RULES = {
+    '#ch-ov': { title: '캐릭터 시트', intro: '내 캐릭터 시트예요. 세션 중에 체력 · 주문 · 장비를 여기서 바로 써요.', notes: [
+      { sel: '#ch-ov .ch-pcs', name: '시트 고르기', desc: '파티 현황과 PC 시트를 오가요.' },
+      { sel: '#ch-ov .hd img[data-shimg]', name: '시트 그림', desc: '우클릭(휴대폰은 길게 누르기)하면 플레이 시트 · 일반 시트를 바꾸고, 그림과 바탕색을 꾸며요.' },
+      { sel: '#ch-ov .stats', name: '기본 수치', desc: '방어도 · 우선권 · 이동 속도 · 숙련 보너스예요.' },
+      { sel: '#ch-ov #ch-n', name: '체력', desc: '숫자를 넣고 피해 · 회복 · 임시 체력을 눌러요.' },
+      { sel: '#ch-ov .cond', name: '상태이상', desc: 'GM이 걸어 줘요. 집중은 직접 켜고 꺼요. 아이콘을 누르면 설명이 나와요.' },
+      { sel: '#ch-ov [data-act=short]', name: '휴식', desc: '짧은 휴식 · 긴 휴식을 하면 주문 슬롯과 횟수 능력이 돌아와요.' },
+      { sel: '#ch-ov .tabs', name: '탭', desc: '능력 · 주문 · 특성 · 장비 · 메모를 골라요. GM이 더 준 주문은 「추가 주문」 탭에 있어요.' },
+      { sel: '#ch-ov [data-act=eq]', first: 1, name: '장착하기', desc: '무기나 갑옷을 장착하거나 벗어요.' },
+      { sel: '#ch-ov [data-act=iuse]', first: 1, name: '사용', desc: '물약 같은 소모품을 하나 써요. +1은 다시 늘려요.' },
+      { sel: '#ch-ov details', first: 1, inView: 1, name: '주문 · 능력', desc: '이름을 누르면 설명이 펼쳐져요.' }] },
     'journal:shop': { auto: false, notes: [
       { sel: '.bg-who', name: '가방 고르기', desc: '공용 가방과 PC중에 하나를 선택할 수 있어요.' },
       { sel: '.bg-shops .bg-tab:not(.ghost)', name: '상점', desc: '상점 이름이에요.' },
@@ -12671,7 +12682,9 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
       { sel: '#npc-srch-slot .srch-b', name: '검색', desc: '인물 이름으로 찾아요.' },
       { sel: '#pcjoin-btn', name: '도감 꾸미기', desc: '인물 도감 화면 모양을 바꿔요.' },
       { sel: '#hideoff-btn', name: '필터', desc: '보일 인물을 골라요.' },
-      { sel: '.codex-card.pc-card', first: 1, name: 'PC 카드', desc: '누르면 캐릭터 시트가 열려요. 우클릭하면 카드 꾸미기 메뉴가 나와요.' },
+      { sel: '.codex-card.pc-card', first: 1, name: 'PC 카드', desc: '누르면 캐릭터 시트가 열려요. 체력 · 주문 · 장비를 시트에서 바로 써요.' },
+      { sel: '#ini-ban', name: '전투 순서', desc: '전투 중이면 지금 누구 차례인지 떠요. 내 차례가 되면 알려 줘요.' },
+      { sel: '#brk-pill', name: '쉬는 시간', desc: 'GM이 쉬는 시간을 정하면 시계가 돌아가요. 시작할 때와 끝날 때 종이 울려요. 누르면 크게 보여요.' },
       { sel: '.codex-card:not(.pc-card)', first: 1, name: 'NPC 카드', desc: '누르면 인물 정보가 열려요. 우클릭하면 카드 꾸미기 메뉴가 나와요.' }] },
     'board': { auto: false, notes: [
       { sel: '.board-tools .btn-tab', name: '보드 고르기', desc: '보드판을 고르거나 새로 만들고, 폴더·태그로 거르거나 타임라인으로 바꿔요.' },
@@ -12905,12 +12918,14 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
 })();
 </script>
 
-<script src="offline/mobile.js?v=c96ec5ac943295be46719ba6787257278961"></script>
-<script src="offline/ko_ddb.js?v=c96ec5ac943295be46719ba6787257278961"></script>
-<script src="offline/offline.js?v=c96ec5ac943295be46719ba6787257278961"></script>
-<script src="offline/table.js?v=c96ec5ac943295be46719ba6787257278961"></script>
-<script src="offline/enc.js?v=c96ec5ac943295be46719ba6787257278961"></script>
-<script src="offline/enc_off.js?v=c96ec5ac943295be46719ba6787257278961"></script>
-<script src="offline/desk.js?v=c96ec5ac943295be46719ba6787257278961"></script>
+<script src="offline/mobile.js?v=c96ec5ac9432cba746719ba678725727c341b3c1a371"></script>
+<script src="offline/ko_ddb.js?v=c96ec5ac9432cba746719ba678725727c341b3c1a371"></script>
+<script src="offline/offline.js?v=c96ec5ac9432cba746719ba678725727c341b3c1a371"></script>
+<script src="offline/table.js?v=c96ec5ac9432cba746719ba678725727c341b3c1a371"></script>
+<script src="offline/enc.js?v=c96ec5ac9432cba746719ba678725727c341b3c1a371"></script>
+<script src="offline/enc_off.js?v=c96ec5ac9432cba746719ba678725727c341b3c1a371"></script>
+<script src="offline/desk.js?v=c96ec5ac9432cba746719ba678725727c341b3c1a371"></script>
+<script src="offline/brk.js?v=c96ec5ac9432cba746719ba678725727c341b3c1a371"></script>
+<script src="offline/bgm.js?v=c96ec5ac9432cba746719ba678725727c341b3c1a371"></script>
 </body>
 </html>
