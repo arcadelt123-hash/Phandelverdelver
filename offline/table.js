@@ -154,6 +154,25 @@
     }).catch(function (e) { libLoading = null; console.warn('자료실', e); return libCached(); });
     return libLoading;
   }
+  // 자료실의 NPC · 몬스터를 「공개 전 인물」(GM 칸)에도 넣어요. 이미 있거나, 도감에 공개됐거나, 이 기기에서 한 번 넣은 건 다시 넣지 않아요
+  // (공개 전 인물에서 지운 건 다시 생기지 않게). 메모는 비워 둬요: 공개하면 PL에게 보이니까요.
+  var l2gBusy = false;
+  function libToGmNpc() {
+    if (l2gBusy || !gm() || typeof GMD === 'undefined' || !GMD.ok || !window.__fbx || typeof gmNpcPut !== 'function') return;
+    var L = libCached(); if (!L || !L.__fresh || !(L.mon || []).length) return;
+    var done = {}; try { done = JSON.parse(localStorage.getItem('off_lib2gm') || '{}'); } catch (e) {}
+    var pub = {}; (state.globalNpcs || []).forEach(function (g) { if (g.gmid) pub[g.gmid] = 1; if (g.name) pub['n:' + g.name.trim()] = 1; });
+    var have = {}; Object.keys(GMD.npcs || {}).forEach(function (k) { var n = GMD.npcs[k]; have[k] = 1; if (n && n.name) have['n:' + String(n.name).trim()] = 1; });
+    var todo = L.mon.filter(function (m) { var id = 'lib_' + String(m.id).replace(/[.#$\[\]\/]/g, '_'), nm = String(m.n || m.en || '').trim(); m.__gid = id; return nm && !done[id] && !have[id] && !have['n:' + nm] && !pub[id] && !pub['n:' + nm]; });
+    if (!todo.length) return;
+    l2gBusy = true; var t0 = Date.now(), n = 0;
+    todo.reduce(function (pr, m, i) {
+      return pr.then(function () { return gmNpcPut(m.__gid, { name: String(m.n || m.en).trim().slice(0, 80), image: m.img || '', memo: '', t: t0 - i, lib: String(m.id) }); }).then(function (ok) { if (!ok) throw new Error('gm 칸'); n++; done[m.__gid] = 1; });
+    }, Promise.resolve()).then(function () {
+      try { localStorage.setItem('off_lib2gm', JSON.stringify(done)); } catch (e) {}
+      l2gBusy = false; if (n) toast('자료실 인물 ' + n + '명을 「공개 전 인물」에 넣었어요');
+    }).catch(function () { try { localStorage.setItem('off_lib2gm', JSON.stringify(done)); } catch (e) {} });   // 실패하면 이번에는 그만 (새로고침하면 다시)
+  }
   function libMon() { var L = libCached(); return (L && L.mon) || []; }
   function monById(id) { return libMon().find(function (m) { return m.id === id; }) || (window.offSrdById ? window.offSrdById(id) : null) || null; }   // srd:… 은 enc_off.js의 SRD 능력치
 
@@ -761,6 +780,7 @@
     deskApply();
     applyHide(); setInterval(function () { hookSheet(); applyHide(); if (deskOn()) deskApply(); try { mobBar.refresh(); } catch (e) {} }, 1500);
     setTimeout(function () { if (gm()) libLoad(false); }, 4000);
+    setInterval(libToGmNpc, 3000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
   window.offAddMon = addMon; window.offAddFree = addFree; window.offLibMon = libMon; window.offLibLoad = libLoad;   // 인카운터 빌더(enc_off.js)가 써요
