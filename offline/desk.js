@@ -137,7 +137,7 @@
   function show(k) {
     if (!pk(k)) return;
     if (C.on.indexOf(k) < 0) { C.on.push(k); C.on = C.order.filter(function (x) { return C.on.indexOf(x) >= 0; }); saveC(); layout(); }
-    else ensure(k);
+    else { ensure(k); if (k === 'cb') A.cbOpen(); }   // 이미 켜져 있으면 전투 순서를 새로 그려요 (인카운터에서 넣은 몬스터)
     flash(k);
   }
   function hide(k) {
