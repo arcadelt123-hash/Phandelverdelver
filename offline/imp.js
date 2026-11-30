@@ -174,9 +174,18 @@
   var MACRO = "// Foundry 매크로: NPC 액터를 한 파일로 내려받아요. FOLDER에 폴더 이름을 넣으면 그 폴더만, PACK에 개요서 이름(예: 'plutonium.monsters')을 넣으면 그 개요서에서 받아요.\nconst FOLDER = '', PACK = '';\nlet A = PACK ? await game.packs.get(PACK).getDocuments() : game.actors.contents;\nA = A.filter(a => a.type === 'npc' && (!FOLDER || (a.folder && a.folder.name === FOLDER)));\nsaveDataToFile(JSON.stringify(A.map(a => a.toObject())), 'application/json', 'monsters.json');\nui.notifications.info(A.length + '마리 내려받았어요');";
 
   /* ---------------- 화면 ---------------- */
-  var ST = { list: [], pick: {}, busy: false, msg: '' }, box = null;
+  var ST = { list: [], pick: {}, busy: false, msg: '', q: '' }, box = null;
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function say(t) { ST.msg = t; var el = box && box.querySelector('#imp-msg'); if (el) el.textContent = t; }
+  function crN(c) { c = String(c || ''); return c.indexOf('/') > 0 ? Number(c.split('/')[0]) / Number(c.split('/')[1]) : Number(c); }
+  function shown() {
+    var q = ST.q.trim().toLowerCase(); if (ST.list.length <= 30) return ST.list;
+    if (q === '!sel') return ST.list.filter(function (m) { return ST.pick[m.id]; });
+    if (!q) return ST.list.filter(function (m) { return ST.pick[m.id]; });
+    var cm = q.match(/cr\s*([\d\/.]+)(?:\s*-\s*([\d\/.]+))?/), rest = q.replace(/cr\s*[\d\/.]+(?:\s*-\s*[\d\/.]+)?/, '').trim();
+    var lo = cm ? crN(cm[1]) : null, hi = cm ? crN(cm[2] || cm[1]) : null;
+    return ST.list.filter(function (m) { var c = crN(m.cr); return (!cm || (c >= lo && c <= hi)) && (!rest || (m.en + ' ' + m.t).toLowerCase().indexOf(rest) >= 0); }).slice(0, 200);
+  }
   function close() { if (box) box.remove(); box = null; }
   function draw() {
     if (!box) { box = document.createElement('div'); box.id = 'imp-ov'; box.style.cssText = 'position:fixed;inset:0;z-index:9800;background:rgba(20,12,6,.55);display:flex;align-items:center;justify-content:center;padding:10px'; document.body.appendChild(box); }
@@ -189,9 +198,10 @@
       + '<p style="margin:4px 0;font-size:13px">Foundry 창에서 GM으로 들어간 뒤 「저널로 보내기」 매크로를 실행하고 월드나 개요서(컴펜디움)를 고르면 NPC가 여기로 넘어와요.</p>'
       + '<details style="margin:6px 0"><summary>「저널로 보내기」 매크로</summary><p style="margin:4px 0;font-size:13px">Foundry 아래 매크로 칸의 빈 칸을 눌러 새 매크로를 만들고, 종류를 Script로 바꾼 뒤 붙여 넣고 저장해요. 한 번만 만들면 돼요.</p><textarea readonly style="width:100%;height:90px;font:12px monospace">' + E(SEND) + '</textarea><button class="tb-b sm" data-a="cps">매크로 복사</button></details>'
       + '<details style="margin:6px 0"><summary>파일로 내보내는 매크로</summary><p style="margin:4px 0;font-size:13px">Foundry에서 새 매크로(스크립트)를 만들어 붙여 넣고 실행하면 monsters.json이 내려받아져요. 액터 하나만이면 액터를 오른쪽 클릭 → Export Data도 돼요.</p><textarea readonly style="width:100%;height:110px;font:12px monospace">' + E(MACRO) + '</textarea><button class="tb-b sm" data-a="cp">매크로 복사</button></details>'
-      + '<div class="tb-row" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="file" id="imp-f" accept=".json,.db,application/json" multiple><span style="flex:1"></span>' + (ST.list.length ? '<button class="tb-b sm" data-a="all">모두 고르기</button><button class="tb-b sm" data-a="none">모두 풀기</button>' : '') + '</div>'
+      + '<div class="tb-row" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="file" id="imp-f" accept=".json,.db,application/json" multiple><span style="flex:1"></span>' + (ST.list.length ? '<button class="tb-b sm" data-a="all">보이는 것 모두 고르기</button><button class="tb-b sm" data-a="none">모두 풀기</button>' : '') + '</div>'
       + '<div id="imp-msg" style="margin:6px 0;color:#7a1f12;min-height:20px">' + E(ST.msg) + '</div>'
-      + ST.list.map(function (m) { return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px;border-bottom:1px solid #e3d3b3"><input type="checkbox" data-p="' + E(m.id) + '"' + (ST.pick[m.id] ? ' checked' : '') + '><span style="flex:1"><b>' + E(m.en) + '</b> <span style="color:#7d6a55;font-size:13px">도전 ' + E(m.cr || '?') + ' · AC ' + E(m.ac) + ' · HP ' + E(m.hp) + ' · 특성·행동 ' + (m.tr.length + m.act.length + m.bon.length + m.rea.length + m.leg.length) + '개' + (have[m.id] ? ' · 자료실에 있음(바꿔 넣어요)' : '') + '</span></span></label>'; }).join('')
+      + (ST.list.length > 30 ? '<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><input class="tb-in" id="imp-q" placeholder="이름·CR 찾기 (예: goblin, cr 3, cr 1-4)" value="' + E(ST.q) + '" style="flex:1" autocomplete="off"><button class="tb-b sm" data-a="sel">고른 것만 보기</button></div>' : '')
+      + shown().map(function (m) { return '<label style="display:flex;gap:8px;align-items:center;padding:4px 2px;border-bottom:1px solid #e3d3b3"><input type="checkbox" data-p="' + E(m.id) + '"' + (ST.pick[m.id] ? ' checked' : '') + '><span style="flex:1"><b>' + E(m.en) + '</b> <span style="color:#7d6a55;font-size:13px">도전 ' + E(m.cr || '?') + ' · AC ' + E(m.ac) + ' · HP ' + E(m.hp) + ' · 특성·행동 ' + (m.tr.length + m.act.length + m.bon.length + m.rea.length + m.leg.length) + '개' + (have[m.id] ? ' · 자료실에 있음(바꿔 넣어요)' : '') + '</span></span></label>'; }).join('')
       + (ST.list.length ? '<div style="display:flex;gap:6px;margin-top:10px"><span style="flex:1"></span><button class="tb-b gold" data-a="go"' + (ST.busy || !n ? ' disabled' : '') + '>' + n + '마리 번역해서 자료실에 넣기</button></div>' : '')
       + '</div>';
     box.querySelector('[data-a="x"]').onclick = close;
@@ -205,8 +215,10 @@
         var A = []; T.forEach(function (t) { A = A.concat(parseFile(t)); }); loadActors(A, '');
       });
     };
+    var qi = box.querySelector('#imp-q'); if (qi) { qi.oninput = function () { ST.q = qi.value; var pos = qi.selectionStart; draw(); var q2 = box.querySelector('#imp-q'); q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (e) {} }; }
+    var sl = box.querySelector('[data-a="sel"]'); if (sl) sl.onclick = function () { ST.q = ''; draw(); };
     box.querySelectorAll('[data-p]').forEach(function (c) { c.onchange = function () { ST.pick[c.dataset.p] = c.checked; draw(); }; });
-    var al = box.querySelector('[data-a="all"]'); if (al) al.onclick = function () { ST.list.forEach(function (m) { ST.pick[m.id] = true; }); draw(); };
+    var al = box.querySelector('[data-a="all"]'); if (al) al.onclick = function () { shown().forEach(function (m) { ST.pick[m.id] = true; }); draw(); };
     var no = box.querySelector('[data-a="none"]'); if (no) no.onclick = function () { ST.pick = {}; draw(); };
     var go = box.querySelector('[data-a="go"]'); if (go) go.onclick = run;
   }
@@ -214,13 +226,14 @@
   function loadActors(A, from) {
     var seen = {}, have = {}; ((window.offLibMon && window.offLibMon()) || []).forEach(function (m) { have[m.id] = 1; }); ST.list = [];
     A.forEach(function (a) { try { var m = conv(a); if (!seen[m.id]) { seen[m.id] = 1; ST.list.push(m); } } catch (e) { console.warn('가져오기', a && a.name, e); } });
-    ST.pick = {}; ST.list.forEach(function (m) { ST.pick[m.id] = !have[m.id] && !(window.offSrdByName && (window.offSrdByName(m.en) || {}).en === m.en); });   // 이미 자료실에 있거나 SRD에 있는 건 처음엔 안 골라 둬요
+    ST.pick = {}; if (ST.list.length <= 30) ST.list.forEach(function (m) { ST.pick[m.id] = !have[m.id] && !(window.offSrdByName && (window.offSrdByName(m.en) || {}).en === m.en); });   // 많으면 하나도 안 골라 두고 검색해서 고르게 해요
     ST.list.sort(function (x, y) { return x.en.localeCompare(y.en); });
-    ST.msg = ST.list.length ? from + ST.list.length + '마리를 찾았어요. 넣을 몬스터를 골라 주세요 (SRD·자료실에 이미 있는 건 빼 뒀어요).' : 'NPC 액터를 찾지 못했어요. Foundry dnd5e 액터인지 확인해 주세요.';
+    ST.msg = ST.list.length ? from + ST.list.length + '마리를 찾았어요. ' + (ST.list.length > 30 ? '이름이나 CR로 찾아서 캠페인에 쓸 것만 골라 주세요.' : '넣을 몬스터를 골라 주세요 (SRD·자료실에 이미 있는 건 빼 뒀어요).') : 'NPC 액터를 찾지 못했어요. Foundry dnd5e 액터인지 확인해 주세요.';
     if (!box) draw(); else draw();
   }
   async function run() {
-    if (ST.busy) return; ST.busy = true; draw();
+    if (ST.busy) return;
+    var nn = ST.list.filter(function (m) { return ST.pick[m.id]; }).length; if (nn > 150 && !window.confirm(nn + '마리는 번역에 오래 걸리고 자료실이 무거워져요. 그래도 넣을까요?')) return; ST.busy = true; draw();
     var L = ST.list.filter(function (m) { return ST.pick[m.id]; });
     try {
       say('번역 기능 준비 중…');
