@@ -92,6 +92,7 @@ rep("state.mbToolsOpen = true; state.boardToolsOpen = true; state.tlToolsOpen = 
 rep(".then(t => { fr.srcdoc = t; })", ".then(t => { fr.srcdoc = (window.offSubdoc ? window.offSubdoc(key, t) : t); })")
 
 # ---------- 3b. 화면 안내(튜토리얼): 오프라인 PL 화면에 맞춰 ----------
+rep("el.closest('#tut-layer,#tut-panel,#tut-top,#demo-badge')", "el.closest('#tut-layer,#tut-panel,#tut-top,#demo-badge,#tutm,#tutm-ring,#brk-pill')")
 rep("""    'npcs': ['도감', 'PC와 NPC 인물 카드를 모아 둔 곳이에요. 카드를 누르면 인물 정보와 캐릭터 시트가 열려요.'],""",
     """    'npcs': ['도감', '대면 세션용 저널이에요. 내 PC 카드를 누르면 내 캐릭터 시트가 열려요. 체력 · 주문 · 장비를 여기서 쓰고, 전투가 시작되면 위에 내 차례가 떠요.'],""")
 rep("""      { sel: '.codex-card.pc-card', first: 1, name: 'PC 카드', desc: '누르면 캐릭터 시트가 열려요. 우클릭하면 카드 꾸미기 메뉴가 나와요.' },""",
@@ -139,12 +140,13 @@ TAIL_ADD = '''<script src="offline/mobile.js?v=%(v)s"></script>
 <script src="offline/brk.js?v=%(v)s"></script>
 <script src="offline/bgm.js?v=%(v)s"></script>
 <script src="offline/gmui.js?v=%(v)s"></script>
+<script src="offline/tutm.js?v=%(v)s"></script>
 '''
 import hashlib
 def h(p):
     try: return hashlib.sha1(open(os.path.join(ROOT, p), 'rb').read()).hexdigest()[:8]
     except Exception: return '0'
-v = h('offline/mobile.css')[:4] + h('offline/mobile.js')[:4] + h('offline/offline.js')[:4] + h('offline/table.js')[:4] + h('offline/ko_ddb.js')[:4] + h('offline/enc.js')[:4] + h('offline/enc_off.js')[:4] + h('offline/srd_mon.js')[:4] + h('offline/desk.js')[:4] + h('offline/brk.js')[:4] + h('offline/bgm.js')[:4] + h('offline/gmui.js')[:4]
+v = h('offline/mobile.css')[:4] + h('offline/mobile.js')[:4] + h('offline/offline.js')[:4] + h('offline/table.js')[:4] + h('offline/ko_ddb.js')[:4] + h('offline/enc.js')[:4] + h('offline/enc_off.js')[:4] + h('offline/srd_mon.js')[:4] + h('offline/desk.js')[:4] + h('offline/brk.js')[:4] + h('offline/bgm.js')[:4] + h('offline/gmui.js')[:4] + h('offline/tutm.js')[:4]
 # 온라인 index.html에 이미 들어간 폰 화면 태그는 빼고 새로 붙여요 (두 번 실행 방지)
 import re as _re
 s = _re.sub(r'<link rel="stylesheet" href="offline/mobile\.css\?v=[^"]*">\n?', '', s)
