@@ -18,7 +18,11 @@
   function pills() {
     var ag = document.querySelector('.top-bar .action-group'); if (!ag) return;
     var box = $('off-pills');
-    if (!O.gm()) { if (box) box.style.display = 'none'; return; }
+    // 휴대폰 · 좁은 화면: 버튼을 원래 줄로 돌려놔요 (아래 메뉴 「더보기」가 원래 줄에서 버튼을 찾아요)
+    if (!O.gm() || innerWidth < 900) {
+      if (box) { [].slice.call(box.children).forEach(function (b) { ag.insertBefore(b, box); }); box.style.display = 'none'; }
+      return;
+    }
     if (!box) { box = document.createElement('div'); box.id = 'off-pills'; }
     box.style.display = '';
     var first = null;
