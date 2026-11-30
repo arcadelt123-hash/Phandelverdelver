@@ -100,14 +100,18 @@
 
   /* ---------------- GM 자료실 데이터 ---------------- */
   var LIB = null, libLoading = null;
-  function libCached() { if (LIB) return LIB; try { var t = localStorage.getItem('off_gmlib'); if (t) LIB = JSON.parse(t); } catch (e) {} return LIB; }
+  // Roll20 그림: s3.amazonaws.com/files.d20.io/… 주소는 이제 막혀요 → files.d20.io/… 로 바꿔요
+  function fixImg(u) { return String(u || '').replace(/^https?:\/\/s3\.amazonaws\.com\/files\.d20\.io\//, 'https://files.d20.io/').replace(/(\?\d+)&\d+$/, '$1'); }
+  function fixHtml(h) { return String(h || '').replace(/https?:\/\/s3\.amazonaws\.com\/files\.d20\.io\//g, 'https://files.d20.io/'); }
+  function normLib(L) { if (!L || L.__fix) return L; (L.mon || []).forEach(function (m) { if (m.img) m.img = fixImg(m.img); if (m.bio) m.bio = fixHtml(m.bio); }); (L.ho || []).forEach(function (h) { if (h.img) h.img = fixImg(h.img); ['html', 'gm', 'ko'].forEach(function (k) { if (h[k]) h[k] = fixHtml(h[k]); }); }); L.__fix = 1; return L; }
+  function libCached() { if (LIB) return LIB; try { var t = localStorage.getItem('off_gmlib'); if (t) LIB = normLib(JSON.parse(t)); } catch (e) {} return LIB; }
   function libLoad(force) {
     if (!gm()) return Promise.resolve(null);
     if (libLoading) return libLoading;
     if (!force && LIB && LIB.__fresh) return Promise.resolve(LIB);
     libLoading = fetchT(execUrl() + '?action=gmlib', { redirect: 'follow' }, 60000).then(function (r) {
       libLoading = null; if (!r || r.status !== 'OK') throw new Error((r && r.status) || '실패');
-      LIB = r.lib || {}; LIB.__fresh = 1; try { localStorage.setItem('off_gmlib', JSON.stringify(LIB)); } catch (e) {} return LIB;
+      LIB = normLib(r.lib || {}); LIB.__fresh = 1; try { localStorage.setItem('off_gmlib', JSON.stringify(LIB)); } catch (e) {} return LIB;
     }).catch(function (e) { libLoading = null; console.warn('자료실', e); return libCached(); });
     return libLoading;
   }
@@ -325,7 +329,7 @@
     });
   }
   function pcHp(p) { if (!p || !(p.ddb && p.ddb.c)) return null; var u = O.curOf(p); return { v: u.hp, m: p.ddb.c.hp, t: u.temp }; }
-  function tvImg(src, px, nm) { return src ? '<img class="tb-img" src="' + E(src) + '" alt="" style="width:' + px + 'px;height:' + px + 'px">' : '<span class="tb-img" style="display:inline-flex;align-items:center;justify-content:center;width:' + px + 'px;height:' + px + 'px;font-weight:bold;font-size:' + Math.round(px * 0.45) + 'px;color:#6d1f2a">' + E(String(nm || '').slice(0, 1)) + '</span>'; }
+  function tvImg(src, px, nm) { src = fixImg(src); return src ? '<img class="tb-img" src="' + E(src) + '" alt="" style="width:' + px + 'px;height:' + px + 'px">' : '<span class="tb-img" style="display:inline-flex;align-items:center;justify-content:center;width:' + px + 'px;height:' + px + 'px;font-weight:bold;font-size:' + Math.round(px * 0.45) + 'px;color:#6d1f2a">' + E(String(nm || '').slice(0, 1)) + '</span>'; }
   function tvHp(r, big) {
     var fs = big ? 15 : 13;
     if (r.pc) { var h = pcHp(r.p); if (!h) return ''; return '<span style="font-size:' + fs + 'px;font-weight:bold;color:' + hpCol(h.v, h.m) + '">' + h.v + '/' + h.m + (h.t ? ' <span style="color:#2d4a6b">+' + h.t + '</span>' : '') + '</span>'; }
