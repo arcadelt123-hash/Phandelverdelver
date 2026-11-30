@@ -181,7 +181,7 @@
           if (a.dmg) { var dx = crit ? String(a.dmg).replace(/(\d*)d(\d+)/g, function (all, n, f) { return (Number(n || 1) * 2) + 'd' + f; }) : a.dmg; var d = rollExpr(dx); out.push('피해 <b>' + d.t + '</b> ' + (DMG[a.dt] || a.dt || '') + ' (' + d.d + ')'); }
           if (a.dmg2) { var dx2 = crit ? String(a.dmg2).replace(/(\d*)d(\d+)/g, function (all, n, f) { return (Number(n || 1) * 2) + 'd' + f; }) : a.dmg2; var d2 = rollExpr(dx2); out.push('+ <b>' + d2.t + '</b> ' + (DMG[a.dt2] || a.dt2 || '')); }
         } catch (e) { toast(e.message); return; }
-        var el = $('rr-' + p[0] + '-' + p[1]); if (el) { el.innerHTML = out.join(' · '); el.style.display = 'block'; try { el.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 250 }); } catch (e) {} }
+        var el = ov.querySelector('[id="rr-' + p[0] + '-' + p[1] + '"]'); if (el) { el.innerHTML = out.join(' · '); el.style.display = 'block'; try { el.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 250 }); } catch (e) {} }
       };
     });
     if (ent) ov.querySelectorAll('[data-hp]').forEach(function (b) {
@@ -294,7 +294,7 @@
     for (var i = 0; i < n; i++) GI.L.push({ id: 'f' + Date.now().toString(36) + i, base: name, num: numbered ? ++next : 0, b: b || 0, v: 1 + Math.floor(rnd() * 20) + (b || 0), hp: 0, mhp: 0, h: false });
     sortL(); giSave(GI.on);
   }
-  function giSave(push) { try { localStorage.setItem('off_cb_gm', JSON.stringify(GI)); } catch (e) {} if (push) giPush(); }
+  function giSave(push) { try { localStorage.setItem('off_cb_gm', JSON.stringify(GI)); } catch (e) {} if (push) giPush(); try { var co = $('ch-ov'); if (co && co.classList.contains('desk-wide') && co.classList.contains('open')) { var ae = document.activeElement; if (!(ae && /INPUT|TEXTAREA/.test(ae.tagName) && co.contains(ae))) O.chDraw(); } } catch (e) {} }
   function giPush() {
     if (!gm()) return;
     if (!GI.on) { O.liveSet('init', { on: 0 }); LIVE_PL = { on: 0 }; return; }
@@ -321,7 +321,7 @@
     var name = p ? (p.name || 'PC') : entName(x);
     ovOpen('cnd-ov', hdr(E(name), '상태이상 걸기') + '<div class="cpk">' + O.CONDS.map(function (c) { var on = L.indexOf(c[0]) >= 0; return '<button class="tb-b' + (on ? ' on' : '') + '" data-ct="' + E(c[0]) + '"><img src="img/cond/' + c[1] + '.png" alt="" style="width:24px;height:24px">' + E(c[0]) + '</button>'; }).join('') + '</div>'
       + (L.length ? '<div style="margin-top:10px">' + L.map(function (n) { var c = O.condInfo(n); return '<div class="tb-row" style="flex-wrap:nowrap;align-items:flex-start"><img src="' + c.img + '" alt="" style="width:22px;height:22px;flex:none"><div style="font-size:14px"><b>' + E(n) + '</b> ' + E(c.d) + '</div></div>'; }).join('') + '</div>' : '<p class="tb-mut">누르면 걸리고, 다시 누르면 풀려요. 전투 순서표와 PL 화면에 아이콘으로 떠요.</p>'), function (ov) {
-      ov.querySelectorAll('[data-ct]').forEach(function (b) { b.onclick = function () { var n = b.dataset.ct, i = L.indexOf(n); if (i >= 0) L.splice(i, 1); else L.push(n); if (p) O.touch(p); else { giSave(GI.on); if (isOpen('cb-ov')) cbOpen(); } condPick(kind, id); }; });
+      ov.querySelectorAll('[data-ct]').forEach(function (b) { b.onclick = function () { var n = b.dataset.ct, i = L.indexOf(n); if (i >= 0) L.splice(i, 1); else L.push(n); if (p) O.touch(p); else { giSave(GI.on); if (isOpen('cb-ov')) cbOpen(); try { O.chDraw(); } catch (e) {} } condPick(kind, id); }; });
     });
   }
   function pcHp(p) { if (!p || !(p.ddb && p.ddb.c)) return null; var u = O.curOf(p); return { v: u.hp, m: p.ddb.c.hp, t: u.temp }; }
@@ -407,7 +407,7 @@
       var dk = ov.querySelector('[data-desk]'); if (dk) dk.onclick = function () { deskSet(!deskOn()); };
       ov.querySelectorAll('[data-hide]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var x = GI.L[+b.dataset.hide]; x.h = !x.h; giSave(GI.on); cbOpen(); }; });
       ov.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var c = GI.L[GI.cur], x = GI.L[+b.dataset.del]; if (x.pc && !confirm(entName(x) + ' 을(를) 이번 전투에서 뺄까요?')) return; GI.L.splice(+b.dataset.del, 1); if (x.pc) x.out = 1; GI.cur = Math.max(0, Math.min(GI.L.length - 1, GI.L.indexOf(c) < 0 ? GI.cur : GI.L.indexOf(c))); GI.skip = (GI.skip || []).concat(x.pc ? [x.pc] : []); giSave(GI.on); cbOpen(); }; });
-      ov.querySelectorAll('[data-row]').forEach(function (r) { r.onclick = function () { var x = GI.L[+r.dataset.row]; if (!x) return; if (x.pc) { O.chOpen(x.pc); return; } if (x.mid) monOpen(x.mid, x.id); else entOpen(x); }; });
+      ov.querySelectorAll('[data-row]').forEach(function (r) { r.onclick = function () { var x = GI.L[+r.dataset.row]; if (!x) return; if (x.pc) { O.chOpen(x.pc); return; } if (x.mid && document.body.classList.contains('off-desk') && monById(x.mid)) { O.chOpen('__desk'); setTimeout(function () { var c = document.getElementById('dkm-' + x.mid); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); try { c.animate([{ boxShadow: '0 0 0 3px #b0892a' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1200 }); } catch (e) {} } }, 60); return; } if (x.mid) monOpen(x.mid, x.id); else entOpen(x); }; });
       ov.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { cbAct(b.dataset.a); }; });
     });
   }
@@ -489,12 +489,48 @@
     '#ch-ov .dkcond{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px;min-height:28px}',
     '#ch-ov .dkcond .cic{cursor:pointer;display:inline-flex;align-items:center;gap:2px;font-size:12px;background:#f3e6f6;border-radius:12px;padding:1px 6px 1px 2px}',
     '#ch-ov .dkcond .cic img{width:22px;height:22px}',
+    '#ch-ov .dkm{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-items:start;margin-top:10px}',
+    '#ch-ov .dkmon{margin:0;background:#f8f3e6}',
+    '#ch-ov .dkmon .sb h2{font-size:19px}',
+    '#ch-ov .dkmon .sb .top img{width:56px;height:56px}',
+    '#ch-ov .dkinst{margin-bottom:8px;border:1px solid #b0892a;border-left:5px solid #6d1f2a;border-radius:4px;background:#f3e3b8;padding:4px 8px}',
+    '#ch-ov .ir{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:3px 0;border-bottom:1px dashed #c9b48a;font-size:14px}',
+    '#ch-ov .ir:last-child{border-bottom:0}',
+    '#ch-ov .ir.dead .irn{text-decoration:line-through;color:#888}',
+    '#ch-ov .ir .cic img{width:18px;height:18px}',
+    '#ch-ov .ir input.num{width:56px;font-size:15px!important;min-height:32px;padding:2px}',
+    '#ch-ov .ir .b.sm{min-height:32px;padding:2px 8px;font-size:12.5px}',
     '#ch-ov .dkat{display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:2px 0}'
   ].join('\n');
   window.offDeskHtml = function () {
     var L = O.pcs(); if (!L.length) return '<div class="card">PC가 없어요.</div>';
-    return '<div class="dk">' + L.map(deskCol).join('') + '</div>';
+    return '<div class="dk">' + L.map(deskCol).join('') + '</div>' + deskMon();
   };
+  function deskMon() {
+    var ents = GI.L.filter(function (x) { return !x.pc; }), mids = [];
+    ents.forEach(function (x) { if (x.mid && mids.indexOf(x.mid) < 0 && monById(x.mid)) mids.push(x.mid); });
+    var free = ents.filter(function (x) { return !x.mid || !monById(x.mid); });
+    var h = '<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">몬스터·NPC <small>전투 순서에 넣은 것</small></h3><button class="b sm" data-dklib="1">자료실에서 찾기</button></div>' + (!ents.length ? '<div class="muted" style="margin-top:6px">전투 순서에 몬스터를 넣으면 여기에 능력치가 나와요.</div>' : '') + '</div>';
+    if (!mids.length && !free.length) return h;
+    h += '<div class="dkm">' + mids.map(function (mid) {
+      var m = monById(mid), list = ents.filter(function (x) { return x.mid === mid; });
+      return '<div class="card dkc dkmon" id="dkm-' + E(mid) + '" data-mid="' + E(mid) + '"><div class="dkinst">' + list.map(instRow).join('') + '</div>' + statHtml(m, null) + '</div>';
+    }).join('') + (free.length ? '<div class="card dkc dkmon"><h3>직접 넣은 칸</h3><div class="dkinst">' + free.map(instRow).join('') + '</div></div>' : '') + '</div>';
+    return h;
+  }
+  function instRow(x) {
+    var hp = x.mhp ? '<b style="color:' + hpCol(x.hp, x.mhp) + '">' + x.hp + '</b>/' + x.mhp : '<span class="muted">HP ?</span>';
+    return '<div class="ir' + (x.dead ? ' dead' : '') + '"><b class="irn">' + E(entName(x)) + '</b>' + condIcons(entCond(x), 18, true) + '<span style="flex:1"></span>' + hp
+      + '<input class="num" data-irn="' + E(x.id) + '" type="number" inputmode="numeric" placeholder="1"><button class="b sm red" data-ir="dmg" data-id="' + E(x.id) + '">피해</button><button class="b sm grn" data-ir="heal" data-id="' + E(x.id) + '">회복</button><button class="b sm" data-ir="cond" data-id="' + E(x.id) + '">상태</button></div>';
+  }
+  function instAct(id, a) {
+    var x = GI.L.find(function (y) { return y.id === id; }); if (!x) return;
+    if (a === 'cond') { condPick('m', id); return; }
+    if (!x.mhp) { toast('최대 HP가 없는 칸이에요. 전투 순서에서 이름을 눌러 정해 주세요'); return; }
+    var inp = document.querySelector('[data-irn="' + id + '"]'), raw = inp ? inp.value : '', n = raw === '' ? 1 : Math.abs(parseInt(raw, 10) || 0);
+    x.hp = Math.max(0, Math.min(x.mhp, x.hp + (a === 'dmg' ? -n : n))); x.dead = x.hp <= 0;
+    giSave(GI.on); if (isOpen('cb-ov')) cbOpen(); try { O.chDraw(); } catch (e) {}
+  }
   function deskCol(p) {
     var c = (p.ddb || {}).c, id = E(p.id);
     if (!c) return '<div class="card dkc"><b>' + E(p.name || 'PC') + '</b><div class="muted">D&D Beyond 연결 전</div><button class="b sm" data-pc="' + id + '">연결하기</button></div>';
@@ -531,6 +567,10 @@
     O.touch(p);
   }
   window.offDeskWire = function (ov) {
+    ov.querySelectorAll('[data-ir]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); instAct(b.dataset.id, b.dataset.ir); }; });
+    ov.querySelectorAll('[data-irn]').forEach(function (i) { i.onkeydown = function (e) { if (e.key === 'Enter') instAct(i.dataset.irn, 'dmg'); }; });
+    ov.querySelectorAll('.dkmon[data-mid]').forEach(function (c) { var m = monById(c.dataset.mid); if (m) wireStat(c, m, null); });
+    var lb = ov.querySelector('[data-dklib]'); if (lb) lb.onclick = function () { LS.tab = 'mon'; LS.ho = null; libOpen(); };
     ov.querySelectorAll('[data-dk]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); deskAct(b.dataset.id, b.dataset.dk, b.dataset.v); }; });
     ov.querySelectorAll('[data-dkn]').forEach(function (i) { i.onkeydown = function (e) { if (e.key === 'Enter') deskAct(i.dataset.dkn, 'dmg'); }; });
     wireCinfo(ov);

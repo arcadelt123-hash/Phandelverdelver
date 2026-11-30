@@ -84,7 +84,7 @@
     var miss = c.items.concat(c.atk).filter(function (i) { return !ko.it[i.n]; }); if (!miss.length) return;
     shopKo().then(function (m) { var n = 0; miss.forEach(function (i) { var e = m[knorm(i.n)] || m[knorm(i.n.split(',').map(function (x) { return x.trim(); }).reverse().join(' '))]; if (e && (e.n || e.d) && !ko.it[i.n]) { ko.it[i.n] = { n: e.n, d: e.d, img: e.img }; n++; } }); if (n) { save(); chDraw(); } });
   }
-  function tk(p, cat, n) { var ko = (p && p.ddb && p.ddb.ko) || {}; var e = (ko[cat] || {})[n] || (KO()[cat] || {})[n]; if (typeof e === 'string') e = { n: e }; return e || {}; }
+  function tk(p, cat, n) { var ko = (p && p.ddb && p.ddb.ko) || {}, a = (KO()[cat] || {})[n], b = (ko[cat] || {})[n]; if (typeof a === 'string') a = { n: a }; if (typeof b === 'string') b = { n: b }; var e = {}; [a, b].forEach(function (x) { if (x) Object.keys(x).forEach(function (k) { if (x[k]) e[k] = x[k]; }); }); return e; }
   function nm(p, cat, n) { var e = tk(p, cat, n); return e.n && e.n !== n ? E(e.n) + ' <span class="en">' + E(n) + '</span>' : E(n); }
   function icn(p, cat, n) { var e = tk(p, cat, n); return e.img ? '<img class="ico" src="' + E(e.img) + '" alt="" loading="lazy" onerror="this.remove()">' : ''; }
   function duKo(s) { return String(s || '').replace(/^Instantaneous$/i, '즉시').replace(/^(\d+) Minutes?$/i, '$1분').replace(/^(\d+) Hours?$/i, '$1시간').replace(/^(\d+) Rounds?$/i, '$1라운드').replace(/^(\d+) Days?$/i, '$1일').replace(/^Until Dispelled$/i, '해제할 때까지').replace(/^Special$/i, '특수'); }
