@@ -222,18 +222,22 @@
     ids = (ids || []).filter(function (id) { return !BIG.cache[id] && BIG.idx && BIG.idx[id]; }); if (!ids.length) return Promise.resolve([]);
     return fetchT(execUrl() + '?action=bigmon&ids=' + encodeURIComponent(ids.join('|')), { redirect: 'follow' }, 60000).then(function (r) { ((r && r.mons) || []).forEach(function (m) { BIG.cache[m.id] = m; }); return r && r.mons || []; }).catch(function () { return []; });
   };
-  window.offBigRepair = async function (onp) {   // 드라이브 도감 전체를 post()와 이름표(MN)로 다시 써요 (바뀐 것만)
+  window.offBigRepair = async function (onp) {   // 드라이브 도감 전체를 post()와 이름표(MN)로 다시 써요. 파일(묶음)별로 제자리 고치기(__bigpatch)라 빨라요
     var I = await bigIdx(true); if (!BIG.ok) throw new Error('서버 확인 실패');
-    var ids = Object.keys(I || {}), fixed = 0, put = [];
-    for (var i = 0; i < ids.length; i += 200) {
-      var got = await fetchT(execUrl() + '?action=bigmon&ids=' + encodeURIComponent(ids.slice(i, i + 200).join('|')), { redirect: 'follow' }, 90000);
-      ((got && got.mons) || []).forEach(function (m) { var ch = false; if (MN[m.en] && MN[m.en] !== m.n) { m.n = MN[m.en]; ch = true; } ['tr', 'act', 'bon', 'rea', 'leg'].forEach(function (k) { (m[k] || []).forEach(function (e) { var d2 = post(e.d); if (d2 !== e.d) { e.d = d2; ch = true; } }); }); if (ch) { put.push(m); fixed++; } });
-      while (put.length >= 10) { var b = put.splice(0, 10); for (var t = 0; ; t++) { try { await bigPut(b); break; } catch (e) { if (t > 3) throw e; await new Promise(function (r) { setTimeout(r, 3000); }); } } }
-      if (onp) onp(Math.min(i + 200, ids.length), ids.length, fixed);
+    var ids = Object.keys(I || {}), by = {}, done = 0, fixed = 0;
+    ids.forEach(function (id) { var b = (I[id] || {}).b; (by[b] = by[b] || []).push(id); });
+    for (var b of Object.keys(by)) {
+      var L = by[b], put = [];
+      for (var i = 0; i < L.length; i += 200) {
+        var got = await fetchT(execUrl() + '?action=bigmon&ids=' + encodeURIComponent(L.slice(i, i + 200).join('|')), { redirect: 'follow' }, 120000);
+        ((got && got.mons) || []).forEach(function (m) { var ch = false; if (MN[m.en] && MN[m.en] !== m.n) { m.n = MN[m.en]; ch = true; } ['tr', 'act', 'bon', 'rea', 'leg'].forEach(function (k) { (m[k] || []).forEach(function (e) { var d2 = post(e.d); if (d2 !== e.d) { e.d = d2; ch = true; } }); }); if (ch) put.push(m); });
+      }
+      for (var j = 0; j < put.length; j += 150) { var part = put.slice(j, j + 150); for (var t = 0; ; t++) { try { var r = await bigPatch(part); fixed += r.count || 0; break; } catch (e) { if (t > 3) throw e; await new Promise(function (r) { setTimeout(r, 5000); }); } } }
+      done += L.length; if (onp) onp(done, ids.length, fixed);
     }
-    if (put.length) await bigPut(put);
     return fixed;
   };
+  function bigPatch(L) { return fetchT(execUrl(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ __bigpatch: 1, mons: L }) }, 300000).then(function (r) { if (!r || r.status !== 'OK') throw new Error((r && r.status) || '저장 실패'); L.forEach(function (m) { BIG.cache[m.id] = m; if (BIG.idx && BIG.idx[m.id]) BIG.idx[m.id].n = m.n; }); return r; }); }
   function bigPut(L) { return fetchT(execUrl(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ __bigput: 1, mons: L }) }, 120000).then(function (r) { if (!r || r.status !== 'OK') throw new Error((r && r.status) || '저장 실패'); L.forEach(function (m) { BIG.cache[m.id] = m; BIG.idx = BIG.idx || {}; BIG.idx[m.id] = { n: m.n, en: m.en, cr: m.cr, hp: m.hp, ac: m.ac, dx: m.ab[1], t: m.t }; }); return r; }); }
 
   /* ---------------- 화면 ---------------- */
