@@ -715,14 +715,17 @@
     return L.concat([{ id: 'off-cb', label: '전투 (내 차례 띠는 늘 보여요)' }, { id: 'off-got', label: 'GM이 보여 준 것' }]);
   }
   function gmHid() { try { return gm() && localStorage.getItem('off_gmhide') === '1'; } catch (e) { return false; } }
+  var hidCss = null;
   function applyHide() {
+    if (!hidCss) { hidCss = document.createElement('style'); hidCss.textContent = '[data-off-hid="1"]{display:none!important}'; document.head.appendChild(hidCss); }
     document.body.classList.add('off-ready');
     var gh = gmHid();
-    if (gm() && !gh) { document.querySelectorAll('[data-off-hid="1"]').forEach(function (el) { el.style.display = el.dataset.offDisp || ''; el.removeAttribute('data-off-hid'); }); return; }
+    if (gm() && !gh) { document.querySelectorAll('[data-off-hid="1"]').forEach(function (el) { el.removeAttribute('data-off-hid'); }); return; }
     hideables().forEach(function (x) {
       var el = $(x.id); if (!el || /^off-/.test(x.id)) return;
-      if (!(gh ? (x.id === 'tab-npcs' || !!showSet()[x.id]) : shownFor(x.id))) { if (el.dataset.offHid !== '1') { el.dataset.offDisp = el.style.display || ''; el.dataset.offHid = '1'; } el.style.display = 'none'; }
-      else if (el.dataset.offHid === '1') { el.style.display = el.dataset.offDisp || ''; el.removeAttribute('data-off-hid'); }
+      // 숨김은 속성 + CSS(!important)로: 원래 코드가 display 를 다시 켜도 깜빡이지 않아요
+      if (!(gh ? (x.id === 'tab-npcs' || !!showSet()[x.id]) : shownFor(x.id))) { if (el.dataset.offHid !== '1') el.dataset.offHid = '1'; }
+      else if (el.dataset.offHid === '1') el.removeAttribute('data-off-hid');
     });
     if (gh) return;
     try {
