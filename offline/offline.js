@@ -419,7 +419,7 @@
     var me = !!(cur && cur[1] && my.indexOf(cur[1]) >= 0), meNext = !!(nxt && nxt[1] && my.indexOf(nxt[1]) >= 0);
     if (me && !ban.classList.contains('me')) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
     ban.classList.toggle('me', me);
-    ban.innerHTML = '⚔ ' + o.r + '라운드 · ' + (me ? '<b>내 차례!</b>' : '지금 <b>' + E(cur ? cur[0] : '(숨김)') + '</b>') + (nxt ? ' · 다음 ' + E(nxt[0]) + (meNext ? ' (나)' : '') : '') + '<span style="margin-left:auto;opacity:.7">▾</span>';
+    ban.innerHTML = ''+ o.r + '라운드 · ' + (me ? '<b>내 차례!</b>' : '지금 <b>' + E(cur ? cur[0] : '(숨김)') + '</b>') + (nxt ? ' · 다음 ' + E(nxt[0]) + (meNext ? ' (나)' : '') : '') + '<span style="margin-left:auto;opacity:.7">▾</span>';
     var ov = $('ini-ov'); if (ov && ov.classList.contains('open') && !gm()) iniOpen();
   }
   function iniOpen() {
@@ -427,11 +427,11 @@
     ov.classList.add('open');
     if (!gm()) {
       var o = LIVE.init || {}, L = o.L || [];
-      ov.innerHTML = '<div class="w"><h3>⚔ 전투 순서' + (o.on ? ' <span style="font-weight:400;font-size:14px">' + o.r + '라운드</span>' : '') + '<span style="flex:1"></span><button data-c="1">닫기</button></h3>' + (o.on && L.length ? L.map(function (x, i) { return '<div class="it' + (i === o.c ? ' cur' : '') + '"><span class="v">' + E(x[2]) + '</span><span class="n">' + E(x[0]) + (x[1] && mine().indexOf(x[1]) >= 0 ? ' (나)' : '') + '</span>' + (i === o.c ? '<b style="color:#9b2b22">지금</b>' : '') + '</div>'; }).join('') : '<p>지금은 전투 중이 아니에요.</p>') + '</div>';
+      ov.innerHTML = '<div class="w"><h3>전투 순서' + (o.on ? ' <span style="font-weight:400;font-size:14px">' + o.r + '라운드</span>' : '') + '<span style="flex:1"></span><button data-c="1">닫기</button></h3>' + (o.on && L.length ? L.map(function (x, i) { return '<div class="it' + (i === o.c ? ' cur' : '') + '"><span class="v">' + E(x[2]) + '</span><span class="n">' + E(x[0]) + (x[1] && mine().indexOf(x[1]) >= 0 ? ' (나)' : '') + '</span>' + (i === o.c ? '<b style="color:#9b2b22">지금</b>' : '') + '</div>'; }).join('') : '<p>지금은 전투 중이 아니에요.</p>') + '</div>';
       ov.querySelector('[data-c]').onclick = function () { ov.classList.remove('open'); };
       return;
     }
-    var h = '<div class="w"><h3>⚔ 전투 순서 (GM)<span style="flex:1"></span><button data-a="close">닫기</button></h3>';
+    var h = '<div class="w"><h3>전투 순서 (GM)<span style="flex:1"></span><button data-a="close">닫기</button></h3>';
     h += '<div class="row"><b>' + GI.round + '라운드</b><span style="flex:1"></span>' + (GI.on ? '<button class="r" data-a="end">전투 끝</button>' : '<button class="p" data-a="start">전투 시작 (PL 화면에 보이기)</button>') + '</div>';
     h += GI.L.map(function (x, i) { return '<div class="it' + (GI.on && i === GI.cur ? ' cur' : '') + (x.h ? ' hid' : '') + '"><input type="number" inputmode="numeric" value="' + (x.v == null ? '' : x.v) + '" data-v="' + i + '" aria-label="우선권"><span class="n">' + E(x.n) + (x.pc ? '' : ' <span style="font-size:12px;color:#8a7a60">' + (x.b ? sg(x.b) : '') + '</span>') + '</span><button data-a="hide" data-i="' + i + '" title="PL에게 숨기기">' + (x.h ? '숨김' : '보임') + '</button><button data-a="del" data-i="' + i + '">✕</button></div>'; }).join('');
     h += '<div class="row add"><input id="ini-n" placeholder="몬스터 이름 (예: 고블린 2)"><input id="ini-b" type="number" inputmode="numeric" placeholder="보정" style="flex:0 0 70px"><button data-a="add">더하기</button></div>';
@@ -500,7 +500,7 @@
   function revGot() {
     var L = []; try { L = JSON.parse(localStorage.getItem('off_rev_got') || '[]'); } catch (e) {}
     var ov = $('revg-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'revg-ov'; document.body.appendChild(ov); ov.addEventListener('click', function (e) { if (e.target === ov) ov.classList.remove('open'); }); }
-    ov.innerHTML = '<div class="w"><h3>GM이 보여 준 것<span style="flex:1"></span><button class="bt" data-c="1">닫기</button></h3>' + (L.length ? '<div class="g">' + L.map(function (x, i) { return '<button data-i="' + i + '">' + (x.img ? '<img src="' + E(x.img) + '" alt="">' : '<span style="font-size:30px">📜</span>') + '<span>' + E(x.title || '(제목 없음)') + '</span></button>'; }).join('') + '</div>' : '<p>아직 없어요.</p>') + '</div>';
+    ov.innerHTML = '<div class="w"><h3>GM이 보여 준 것<span style="flex:1"></span><button class="bt" data-c="1">닫기</button></h3>' + (L.length ? '<div class="g">' + L.map(function (x, i) { return '<button data-i="' + i + '">' + (x.img ? '<img src="' + E(x.img) + '" alt="">' : '<span style="font-size:22px;font-weight:700">' + E((x.title || '?').charAt(0)) + '</span>') + '<span>' + E(x.title || '(제목 없음)') + '</span></button>'; }).join('') + '</div>' : '<p>아직 없어요.</p>') + '</div>';
     ov.querySelector('[data-c]').onclick = function () { ov.classList.remove('open'); };
     ov.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { revShow(L[+b.dataset.i], true); }; });
     ov.classList.add('open');
@@ -511,7 +511,7 @@
     var npcs = []; try { npcs = (state.globalNpcs || []).slice(0, 80); } catch (e) {}
     var h = '<div class="w"><h3>PL에게 보여 주기<span style="flex:1"></span><button class="bt" data-c="1">닫기</button></h3>'
       + '<h4>글 · 그림 직접</h4><input id="rv-t" placeholder="제목 (예: 낡은 편지)"><textarea id="rv-b" rows="4" placeholder="내용 (선택)"></textarea><div style="display:flex;gap:6px;flex-wrap:wrap"><input id="rv-i" placeholder="그림 주소 (선택)" style="flex:1;min-width:160px"><label class="bt" style="display:inline-flex;align-items:center">그림 올리기<input type="file" accept="image/*" id="rv-f" style="display:none"></label></div><div style="display:flex;gap:6px;margin-top:6px"><button class="bt" data-a="pv">미리보기</button><button class="bt p" data-a="send" style="flex:1">PL에게 보여 주기</button></div>'
-      + (npcs.length ? '<h4>인물 (누르면 바로 보여 줘요)</h4><div class="g">' + npcs.map(function (n, i) { return '<button data-n="' + i + '">' + (n.image ? '<img src="' + E(n.image) + '" alt="">' : '<span style="font-size:30px">👤</span>') + '<span>' + E(n.name || '') + (n.hidden ? ' 🔒' : '') + '</span></button>'; }).join('') + '</div><div style="font-size:12.5px;color:#8a7a60;margin-top:4px">🔒 공개 전 인물을 보여 주면 도감에도 공개돼요.</div>' : '')
+      + (npcs.length ? '<h4>인물 (누르면 바로 보여 줘요)</h4><div class="g">' + npcs.map(function (n, i) { return '<button data-n="' + i + '">' + (n.image ? '<img src="' + E(n.image) + '" alt="">' : '<span style="font-size:22px;font-weight:700">' + E((n.name || '?').charAt(0)) + '</span>') + '<span>' + E(n.name || '') + (n.hidden ? ' (비공개)' : '') + '</span></button>'; }).join('') + '</div><div style="font-size:12.5px;color:#8a7a60;margin-top:4px">비공개 인물을 보여 주면 도감에도 공개돼요.</div>' : '')
       + '<h4>최근에 보여 준 것</h4><button class="bt" data-a="got">목록 보기</button></div>';
     ov.innerHTML = h; ov.classList.add('open');
     ov.querySelector('[data-c]').onclick = function () { ov.classList.remove('open'); };
@@ -572,7 +572,7 @@
   function rnd() { try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); } }
   function diceOpen() {
     var ov = $('dice-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'dice-ov'; document.body.appendChild(ov); ov.addEventListener('click', function (e) { if (e.target === ov) ov.classList.remove('open'); }); }
-    var h = '<div class="w"><h3>🎲 주사위' + (gm() ? ' (GM)' : '') + '<span style="flex:1"></span><button data-a="close" style="min-height:36px;font-size:13px">닫기</button></h3>'
+    var h = '<div class="w"><h3>주사위' + (gm() ? ' (GM)' : '') + '<span style="flex:1"></span><button data-a="close" style="min-height:36px;font-size:13px">닫기</button></h3>'
       + '<div class="dg">' + [4, 6, 8, 10, 12, 20, 100].map(function (s) { return '<button data-d="' + s + '">d' + s + '</button>'; }).join('') + '<button data-a="clr">지우기</button></div>'
       + '<div class="row"><input type="text" id="dc-x" placeholder="예: 2d6+3" value="' + E(DI.x || '') + '" inputmode="text" autocomplete="off"><button data-a="roll" class="on" style="min-width:76px">굴리기</button></div>'
       + '<div class="row"><button data-a="adv" class="' + (DI.adv === 1 ? 'on' : '') + '">이점</button><button data-a="dis" class="' + (DI.adv === -1 ? 'on' : '') + '">불리점</button>' + (gm() ? '<label><input type="checkbox" id="dc-pub" ' + (DI.pub ? 'checked' : '') + '> PL 채팅에 공개</label>' : '') + '</div>'
@@ -595,7 +595,7 @@
     DI.last = { x: lab, d: r.d, t: r.t }; DI.hist.unshift(DI.last); DI.hist = DI.hist.slice(0, 30);
     diceOpen();
     try { var el = $('dc-r'); el.animate([{ transform: 'scale(1.4)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 260 }); } catch (e) {}
-    if (gm() && DI.pub) { try { window.__fbcSend && window.__fbcSend({ t: '🎲 ' + lab + ' = ' + r.t + '  (' + r.d + ')' }); } catch (e) {} }
+    if (gm() && DI.pub) { try { window.__fbcSend && window.__fbcSend({ t: '[주사위] ' + lab + ' = ' + r.t + '  (' + r.d + ')' }); } catch (e) {} }
   }
   window.diceOpen = diceOpen; window.offRoll = rollExpr;
 
@@ -646,10 +646,10 @@
   function boot() {
     if (window.mobBar) {
       mobBar.add({ id: 'off-ch', label: '캐릭터', icon: IC_CH, main: true, order: 10, onClick: function () { chOpen(); }, active: function () { var o = $('ch-ov'); return !!(o && o.classList.contains('open')); } });
-      mobBar.add({ id: 'off-ini', label: '전투 순서', icon: '⚔', onClick: iniOpen });
-      mobBar.add({ id: 'off-dice', label: 'GM 주사위', icon: '🎲', gm: true, onClick: diceOpen });
-      mobBar.add({ id: 'off-rev', label: 'PL에게 보여 주기', icon: '📜', gm: true, onClick: revOpen });
-      mobBar.add({ id: 'off-got', label: 'GM이 보여 준 것', icon: '📜', show: function () { return !gm(); }, onClick: revGot });
+      mobBar.add({ id: 'off-ini', label: '전투 순서', onClick: iniOpen });
+      mobBar.add({ id: 'off-dice', label: 'GM 주사위', gm: true, onClick: diceOpen });
+      mobBar.add({ id: 'off-rev', label: 'PL에게 보여 주기', gm: true, onClick: revOpen });
+      mobBar.add({ id: 'off-got', label: 'GM이 보여 준 것', show: function () { return !gm(); }, onClick: revGot });
     }
     // 아래쪽 탭바의 다른 칸을 누르면 캐릭터 화면은 닫아요
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#mob-bar button'); if (b && !/캐릭터/.test(b.textContent)) chClose(); }, true);
@@ -661,9 +661,9 @@
       var ag = document.querySelector('.top-bar .action-group');
       if (ag) {
         var st = 'padding:2px 8px;font-weight:700;align-items:center;white-space:nowrap';
-        var b1 = mk('off-ini-btn', '전투 순서', '⚔ 전투', iniOpen); b1.className = 'btn btn-secondary'; b1.style.cssText = st + ';display:inline-flex';
-        var b2 = mk('off-dice-btn', 'GM 주사위', '🎲', diceOpen); b2.className = 'btn btn-secondary'; b2.style.cssText = st + ';display:none';
-        var b3 = mk('off-rev-btn', 'PL에게 보여 주기', '📜 공개', revOpen); b3.className = 'btn btn-secondary'; b3.style.cssText = st + ';display:none';
+        var b1 = mk('off-ini-btn', '전투 순서', '전투', iniOpen); b1.className = 'btn btn-secondary'; b1.style.cssText = st + ';display:inline-flex';
+        var b2 = mk('off-dice-btn', 'GM 주사위', '주사위', diceOpen); b2.className = 'btn btn-secondary'; b2.style.cssText = st + ';display:none';
+        var b3 = mk('off-rev-btn', 'PL에게 보여 주기', '공개', revOpen); b3.className = 'btn btn-secondary'; b3.style.cssText = st + ';display:none';
         ag.insertBefore(b3, ag.firstChild); ag.insertBefore(b2, ag.firstChild); ag.insertBefore(b1, ag.firstChild);
         setInterval(function () { var g2 = gm(); b2.style.display = g2 ? 'inline-flex' : 'none'; b3.style.display = g2 ? 'inline-flex' : 'none'; }, 1500);
       }

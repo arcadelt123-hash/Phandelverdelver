@@ -113,6 +113,10 @@ def h(p):
     try: return hashlib.sha1(open(os.path.join(ROOT, p), 'rb').read()).hexdigest()[:8]
     except Exception: return '0'
 v = h('offline/mobile.css')[:4] + h('offline/mobile.js')[:4] + h('offline/offline.js')[:4]
+# 온라인 index.html에 이미 들어간 폰 화면 태그는 빼고 새로 붙여요 (두 번 실행 방지)
+import re as _re
+s = _re.sub(r'<link rel="stylesheet" href="offline/mobile\.css\?v=[^"]*">\n?', '', s)
+s = _re.sub(r'<script src="offline/mobile\.js\?v=[^"]*"></script>\n?', '', s)
 s = s.replace('</head>', HEAD_ADD % {'v': v} + '</head>', 1)
 # 마지막 </body> 앞
 i = s.rfind('</body>')
