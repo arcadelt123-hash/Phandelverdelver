@@ -170,7 +170,10 @@
   var SEND = "// 저널로 보내기: 저널 자료실의 「Foundry 열기」로 연 Foundry 창에서 실행해요. 월드나 액터 개요서(컴펜디움)에서 NPC를 골라 저널로 넘겨요.\nif (!window.opener) ui.notifications.warn('저널 자료실의 「Foundry 열기」로 연 창에서 실행해 주세요');\nelse {\n  const npc = L => L.filter(a => a.type === 'npc');\n  const P = game.packs.filter(p => p.documentName === 'Actor');\n  const opts = [['world', '월드 액터 (' + npc(game.actors.contents).length + ')']].concat(P.map(p => [p.collection, p.title + ' (' + p.index.size + ')']));\n  const html = '<form>' + opts.map((o, i) => '<label style=\"display:block;margin:3px 0\"><input type=\"checkbox\" name=\"s\" value=\"' + o[0] + '\"' + (i === 0 ? ' checked' : '') + '> ' + o[1] + '</label>').join('') + '</form>';\n  new Dialog({ title: '저널로 보내기', content: html, default: 'ok', buttons: { ok: { label: '보내기', callback: async h => {\n    const el = h[0] || h, ks = [...el.querySelectorAll('input[name=s]:checked')].map(x => x.value); let A = [];\n    for (const k of ks) A = A.concat(npc(k === 'world' ? game.actors.contents : await game.packs.get(k).getDocuments()).map(a => a.toObject()));\n    window.opener.postMessage({ src: 'off-imp-actors', actors: A }, '*'); ui.notifications.info(A.length + '마리를 저널로 보냈어요');\n  } } } }).render(true);\n}";
   var FW = null;
   window.addEventListener('message', function (ev) {
-    var d = ev.data; if (!d || d.src !== 'off-imp-actors' || !FW || ev.source !== FW) return;
+    var d = ev.data; if (!d || d.src !== 'off-imp-actors') return;
+    var fo = ''; try { fo = new URL(FURL()).origin; } catch (e) {}
+    if (!(FW && ev.source === FW) && !(fo && ev.origin === fo)) return;   // 저널을 새로고침해도 같은 Foundry 주소에서 온 건 받아요
+    if (!box) window.offImpOpen();
     loadActors(actorsOf(d.actors || []), 'Foundry에서 ');
   });
   var MACRO = "// Foundry 매크로: NPC 액터를 한 파일로 내려받아요. FOLDER에 폴더 이름을 넣으면 그 폴더만, PACK에 개요서 이름(예: 'plutonium.monsters')을 넣으면 그 개요서에서 받아요.\nconst FOLDER = '', PACK = '';\nlet A = PACK ? await game.packs.get(PACK).getDocuments() : game.actors.contents;\nA = A.filter(a => a.type === 'npc' && (!FOLDER || (a.folder && a.folder.name === FOLDER)));\nsaveDataToFile(JSON.stringify(A.map(a => a.toObject())), 'application/json', 'monsters.json');\nui.notifications.info(A.length + '마리 내려받았어요');";
@@ -230,7 +233,7 @@
     box.onclick = function (ev) { if (ev.target === box && !ST.busy) close(); };
     var cp = box.querySelector('[data-a="cp"]'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(MACRO); say('매크로를 복사했어요'); } catch (e) {} };
     var cps = box.querySelector('[data-a="cps"]'); if (cps) cps.onclick = function () { try { navigator.clipboard.writeText(SEND); say('매크로를 복사했어요'); } catch (e) {} };
-    box.querySelector('[data-a="fo"]').onclick = function () { var u = (box.querySelector('#imp-furl').value || '').trim(); if (!/^https:\/\//.test(u)) return say('https:// 주소를 넣어 주세요'); try { localStorage.setItem('off_imp_furl', u); } catch (e) {} FW = window.open(u, 'off_imp_foundry'); say(FW ? 'Foundry 창에서 「저널로 보내기」 매크로를 실행해 주세요. 이 창은 그대로 두세요.' : '창이 막혔어요. 팝업을 허용해 주세요.'); };
+    box.querySelector('[data-a="fo"]').onclick = function () { var u = (box.querySelector('#imp-furl').value || '').trim(); if (!/^https:\/\//.test(u)) return say('https:// 주소를 넣어 주세요'); try { localStorage.setItem('off_imp_furl', u); } catch (e) {} FW = null; try { FW = window.open('', 'off_imp_foundry'); var blank = false; try { blank = FW && FW.location.href === 'about:blank'; } catch (e) {} if (FW && blank) FW.location.href = u; else if (FW) FW.focus(); } catch (e) { FW = null; } if (!FW) FW = window.open(u, 'off_imp_foundry'); say(FW ? 'Foundry 창에서 「저널로 보내기」 매크로를 실행해 주세요. 이 창은 그대로 두세요.' : '창이 막혔어요. 팝업을 허용해 주세요.'); };
     box.querySelector('#imp-f').onchange = function (ev) {
       var fs = [].slice.call(ev.target.files || []); if (!fs.length) return;
       Promise.all(fs.map(function (f) { return f.text(); })).then(function (T) {
