@@ -131,7 +131,7 @@
   function shMenu(id, x, y) {
     var p = pcById(id); if (!p) return; var m = $('sh-menu'); if (m) m.remove();
     m = document.createElement('div'); m.id = 'sh-menu';
-    m.innerHTML = '<div class="mh">시트 보기 모드</div><button data-m="ddb">✓ D&D Beyond 시트</button><button data-m="gen">일반 시트</button>'
+    m.innerHTML = '<div class="mh">시트 보기 모드</div><button data-m="ddb">✓ 플레이</button><button data-m="gen">일반 시트</button>'
       + '<div class="mh">꾸미기</div><button data-m="img">그림 바꾸기</button>' + (p.sheetImg ? '<button data-m="img0">그림 원래대로</button>' : '')
       + '<div class="sw">' + SH_BG.map(function (b, i) { return '<span data-bg="' + i + '" title="' + b[1] + '" class="' + ((p.sheetBg || '') === b[0] ? 'on' : '') + '" style="background:' + (b[0] || '#efe6d2') + '"></span>'; }).join('') + '</div>'
       + (gm() ? '<button data-m="card">카드 꾸미기 (도감)</button>' : '');
