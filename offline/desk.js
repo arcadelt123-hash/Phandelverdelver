@@ -91,7 +91,7 @@
     else if (k === 'dice' && !A.isOpen('dice-ov')) A.diceOpen();
     else if (k === 'plm' && !A.isOpen('hide-ov')) A.hideOpen();
     else if (k === 'bgm' && !$('bgm-ed')) { if (window.offBgmOpen) window.offBgmOpen(); }
-    else if (k === 'skin' && !$('skin-ed')) { if (window.offSkinOpen) window.offSkinOpen(); }
+    else if (k === 'skin' && !$('skin-ed')) { if (window.offSkinOpen) window.offSkinOpen(null, true); }
     else if (k === 'enc') { var p = $('enc-pane'); if (!(p && p.classList.contains('open')) && window.offEncOpen) window.offEncOpen(); }
     else if (k === 'sheet') { var c = $('ch-ov'); if (!(c && c.classList.contains('open'))) { var L = O.pcs(); chOpen0(L.length ? (lastPc && O.pcById(lastPc) ? lastPc : L[0].id) : '__party'); } }
   }

@@ -131,7 +131,7 @@
   function shMenu(id, x, y) {
     var p = pcById(id); if (!p) return; var m = $('sh-menu'); if (m) m.remove();
     m = document.createElement('div'); m.id = 'sh-menu';
-    m.innerHTML = '<div class="mh">시트 보기 모드</div><button data-m="ddb">✓ 플레이</button><button data-m="gen">일반 시트</button>'
+    m.innerHTML = '<div class="mh">시트 보기 모드</div><button data-m="ddb">' + (p.sheetMode === 'gen' ? '' : '✓ ') + '플레이</button><button data-m="gen">' + (p.sheetMode === 'gen' ? '✓ ' : '') + '일반 시트</button>'
       + '<div class="mh">꾸미기</div><button data-m="img">그림 바꾸기</button>' + (p.sheetImg ? '<button data-m="img0">그림 원래대로</button>' : '')
       + '<div class="sw">' + SH_BG.map(function (b, i) { return '<span data-bg="' + i + '" title="' + b[1] + '" class="' + ((p.sheetBg || '') === b[0] ? 'on' : '') + '" style="background:' + (b[0] || '#efe6d2') + '"></span>'; }).join('') + '</div>'
       + (gm() ? '<button data-m="card">카드 꾸미기 (도감)</button>' : '');
@@ -143,7 +143,8 @@
       var b = ev.target.closest('[data-m],[data-bg]'); if (!b) return;
       if (b.dataset.bg != null) { p.sheetBg = SH_BG[+b.dataset.bg][0]; if (!p.sheetBg) delete p.sheetBg; close(); touch(p); return; }
       var k = b.dataset.m; close();
-      if (k === 'gen') { chClose(); try { openSheet(p.id); } catch (er) { console.error(er); } }
+      if (k === 'gen') { p.sheetMode = 'gen'; touch(p); chClose(); window.__offOldOnce = 1; window.__offGenId = p.id; try { openSheet(p.id); } catch (er) { window.__offOldOnce = 0; console.error(er); } }
+      else if (k === 'ddb') { if (p.sheetMode) { delete p.sheetMode; touch(p); } }
       else if (k === 'card') { try { pcCfgOpen(p.id); } catch (er) { console.error(er); } }
       else if (k === 'img0') { delete p.sheetImg; touch(p); }
       else if (k === 'img') {

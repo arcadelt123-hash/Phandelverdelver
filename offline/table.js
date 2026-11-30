@@ -745,11 +745,29 @@
   }
 
   /* ---------------- 도감에서 PC를 누르면 D&D Beyond 시트 ---------------- */
+  // 일반 시트 위에 '플레이 시트로' 버튼 (다시 D&D Beyond 플레이 시트로)
+  function genBtn() {
+    var ov = $('sheet-ov'); if (!ov) return;
+    var b = $('off-gen-back');
+    if (!b) {
+      b = document.createElement('button'); b.id = 'off-gen-back'; b.type = 'button'; b.textContent = '플레이 시트로';
+      b.title = '이 PC를 D&D Beyond 플레이 시트로 봐요';
+      b.style.cssText = 'position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:2147480000;border:1px solid #b0892a;background:#6d1f2a;color:#fff8e6;border-radius:18px;padding:8px 14px;font:700 14px sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer';
+      b.onclick = function () { var id = window.__offGenId, p = id && O.pcById(id); if (p && p.sheetMode) { delete p.sheetMode; O.touch(p); } try { closeSheet(); } catch (e) {} b.style.display = 'none'; if (id) O.chOpen(id); };
+      document.body.appendChild(b);
+    }
+    var sync = function () { var on = ov.classList.contains('open'); b.style.display = on && window.__offGenId && O.canEdit(window.__offGenId) ? '' : 'none'; if (on) setTimeout(sync, 1000); };
+    sync();
+  }
   function hookSheet() {
     if (window.__offSheetHooked || typeof window.openSheet !== 'function') return;
     window.__offSheetHooked = 1;
     var oldSheet = window.openSheet; window.offOldSheet = oldSheet;
-    window.openSheet = function (id) { if (window.__offOldOnce) { window.__offOldOnce = 0; return oldSheet.apply(this, arguments); } O.chOpen(id); };
+    window.openSheet = function (id) {
+      var p = O.pcById(id);
+      if (window.__offOldOnce || (p && p.sheetMode === 'gen')) { window.__offOldOnce = 0; window.__offGenId = id; var r = oldSheet.apply(this, arguments); genBtn(); return r; }
+      O.chOpen(id);
+    };
     if (typeof window.tcgPc === 'function') { window.tcgPc = function (id) { O.chOpen(id); }; }
   }
 
