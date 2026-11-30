@@ -291,11 +291,11 @@
     for (var i = 0; i < n; i++) GI.L.push({ id: 'm' + Date.now().toString(36) + i + Math.floor(rnd() * 1000), mid: m.id, base: m.n, num: numbered ? ++next : 0, img: m.img || '', b: b, v: 1 + Math.floor(rnd() * 20) + b, hp: hp, mhp: hp, ac: m.ac, h: false });
     sortL(); giSave(GI.on);
   }
-  function addFree(name, n, b) {
+  function addFree(name, n, b, hp, ac) {   // hp · ac: 인카운터 빌더의 SRD 몬스터
     n = Math.max(1, n || 1); var same = GI.L.filter(function (x) { return !x.mid && !x.pc && x.base === name; }), next = same.reduce(function (a, x) { return Math.max(a, x.num || 0); }, 0);
     if (same.length === 1 && !same[0].num) { same[0].num = 1; next = 1; }
     var numbered = same.length > 0 || n > 1;
-    for (var i = 0; i < n; i++) GI.L.push({ id: 'f' + Date.now().toString(36) + i, base: name, num: numbered ? ++next : 0, b: b || 0, v: 1 + Math.floor(rnd() * 20) + (b || 0), hp: 0, mhp: 0, h: false });
+    for (var i = 0; i < n; i++) GI.L.push({ id: 'f' + Date.now().toString(36) + i, base: name, num: numbered ? ++next : 0, b: b || 0, v: 1 + Math.floor(rnd() * 20) + (b || 0), hp: Number(hp) || 0, mhp: Number(hp) || 0, ac: ac, h: false });
     sortL(); giSave(GI.on);
   }
   function giSave(push) { try { localStorage.setItem('off_cb_gm', JSON.stringify(GI)); } catch (e) {} if (push) giPush(); try { var co = $('ch-ov'); if (co && co.classList.contains('desk-wide') && co.classList.contains('open')) { var ae = document.activeElement; if (!(ae && /INPUT|TEXTAREA/.test(ae.tagName) && co.contains(ae))) O.chDraw(); } } catch (e) {} }
@@ -713,5 +713,6 @@
     setTimeout(function () { if (gm()) libLoad(false); }, 4000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
+  window.offAddMon = addMon; window.offAddFree = addFree; window.offLibMon = libMon; window.offLibLoad = libLoad;   // 인카운터 빌더(enc_off.js)가 써요
   window.offCbOpen = cbOpen; window.offLibOpen = libOpen; window.offDiceOpen = diceOpen; window.offHideOpen = hideOpen;
 })();
