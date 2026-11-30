@@ -68,7 +68,8 @@
       for (const w of words) { const nw = norm(w);
         if (isCho(w)) { const i = m.__c.indexOf(w); if (i < 0) { ok = false; break; } score += i === 0 ? 3 : 1; continue; }
         const i = m.__h.indexOf(nw); if (i < 0) { ok = false; break; }
-        score += norm(m.name) === nw || norm(m.en) === nw ? 10 : norm(m.name).indexOf(nw) === 0 || norm(m.en).indexOf(nw) === 0 ? 5 : 1; }
+        const ns = m.__n || (m.__n = [m.name, m.en].concat(String(m.alias || '').split('|')).map(norm).filter(Boolean));
+        score += ns.indexOf(nw) >= 0 ? 10 : ns.some(x => x.indexOf(nw) === 0) ? 5 : 1; }
       if (!ok) continue; if (m.src === 'game') score += 2; out.push([score, m]); }
     out.sort((a, b) => b[0] - a[0] || (crNum(a[1].cr) || 0) - (crNum(b[1].cr) || 0) || String(a[1].name).localeCompare(String(b[1].name), 'ko'));
     return out.slice(0, lim || 40).map(x => x[1]);
