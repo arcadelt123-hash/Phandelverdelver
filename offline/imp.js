@@ -82,7 +82,12 @@
     s = pre(s); if (!tr || !/[A-Za-z]{3,}/.test(s)) return s;
     var out = [];
     for (var p of s.split('\n')) { if (!/[A-Za-z]{3,}/.test(p)) { out.push(p); continue; } try { out.push(await tr.translate(p)); } catch (e) { out.push(p); } }
-    return out.join('\n').replace(/세이빙 스로우|저장 던지기|구원 던지기|저장 굴림/g, '내성 굴림').replace(/히트 ?포인트/g, 'HP').replace(/헌법/g, '건강').replace(/카리스마/g, '매력');
+    return post(out.join('\n'));
+  }
+  // 기계 번역이 자주 틀리는 말 바로잡기 (피트를 미터로 바꾸는 것 등). 이미 넣은 도감에도 offBigRepair로 다시 써요
+  function post(s) {
+    return String(s || '').replace(/세이빙 스로우|저장 던지기|구원 던지기|저장 굴림/g, '내성 굴림').replace(/히트 ?포인트/g, 'HP').replace(/헌법/g, '건강').replace(/카리스마/g, '매력')
+      .replace(/(\d+)\s*미터/g, '$1피트').replace(/(DC \d+)\s*저장\)/g, '$1 내성)').replace(/(근력|민첩|건강|지능|매력)를/g, '$1을').replace(/(근력|민첩|건강|지능|매력)는/g, '$1은');
   }
 
   // Foundry NPC 액터 하나 → 자료실 몬스터
@@ -216,6 +221,18 @@
     ids = (ids || []).filter(function (id) { return !BIG.cache[id] && BIG.idx && BIG.idx[id]; }); if (!ids.length) return Promise.resolve([]);
     return fetchT(execUrl() + '?action=bigmon&ids=' + encodeURIComponent(ids.join('|')), { redirect: 'follow' }, 60000).then(function (r) { ((r && r.mons) || []).forEach(function (m) { BIG.cache[m.id] = m; }); return r && r.mons || []; }).catch(function () { return []; });
   };
+  window.offBigRepair = async function (onp) {   // 드라이브 도감 전체를 post()로 다시 써요 (바뀐 것만)
+    var I = await bigIdx(true); if (!BIG.ok) throw new Error('서버 확인 실패');
+    var ids = Object.keys(I || {}), fixed = 0, put = [];
+    for (var i = 0; i < ids.length; i += 200) {
+      var got = await fetchT(execUrl() + '?action=bigmon&ids=' + encodeURIComponent(ids.slice(i, i + 200).join('|')), { redirect: 'follow' }, 90000);
+      ((got && got.mons) || []).forEach(function (m) { var ch = false; ['tr', 'act', 'bon', 'rea', 'leg'].forEach(function (k) { (m[k] || []).forEach(function (e) { var d2 = post(e.d); if (d2 !== e.d) { e.d = d2; ch = true; } }); }); if (ch) { put.push(m); fixed++; } });
+      while (put.length >= 10) { var b = put.splice(0, 10); for (var t = 0; ; t++) { try { await bigPut(b); break; } catch (e) { if (t > 3) throw e; await new Promise(function (r) { setTimeout(r, 3000); }); } } }
+      if (onp) onp(Math.min(i + 200, ids.length), ids.length, fixed);
+    }
+    if (put.length) await bigPut(put);
+    return fixed;
+  };
   function bigPut(L) { return fetchT(execUrl(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ __bigput: 1, mons: L }) }, 120000).then(function (r) { if (!r || r.status !== 'OK') throw new Error((r && r.status) || '저장 실패'); L.forEach(function (m) { BIG.cache[m.id] = m; BIG.idx = BIG.idx || {}; BIG.idx[m.id] = { n: m.n, en: m.en, cr: m.cr, hp: m.hp, ac: m.ac, dx: m.ab[1], t: m.t }; }); return r; }); }
 
   /* ---------------- 화면 ---------------- */
@@ -333,6 +350,6 @@
 
   window.offImpOpen = function () { ST.msg = ST.msg || ''; draw(); bigIdx(false).then(function () { if (box && !ST.busy) draw(); }); };
   window.offImpLoad = function (A) { loadActors(actorsOf(A), ''); };
-  window.offImpConv = conv; window.offImpParse = parseFile; window.offImpPre = pre;   // 시험용
+  window.offImpConv = conv; window.offImpParse = parseFile; window.offImpPre = pre; window.offImpPost = post;   // 시험용
 })();
 document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-imp]'); if (b && window.offImpOpen) { e.preventDefault(); e.stopPropagation(); window.offImpOpen(); } }, true);
