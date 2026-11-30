@@ -1,0 +1,14 @@
+{
+  "name": "판델버 테이블 저널",
+  "short_name": "테이블 저널",
+  "start_url": "../offline.html",
+  "scope": "../offline",
+  "display": "standalone",
+  "background_color": "#efe6d2",
+  "theme_color": "#2e1f0e",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
