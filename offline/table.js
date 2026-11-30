@@ -66,7 +66,7 @@
   function gmGo(k) {
     if (!gm()) { if (k === 'cb') cbOpen(); return; }
     var desk = document.body.classList.contains('off-desk');
-    if (k === 'party' && desk) { O.chOpen('__party'); return; }   // 노트북 화면: 오른쪽만 파티로, 왼쪽 판은 그대로
+    if (desk && window.offGd && window.offGd.on()) { window.offGd.show(k); return; }   // 노트북 화면: 그 판을 켜서 보여 줘요
     // 왼쪽(또는 가운데) 판은 하나만: 고른 것 말고는 닫아요
     ['cb-ov', 'lib-ov', 'dice-ov', 'mon-ov'].forEach(function (id) { if (GNAV_OV[id] !== k && isOpen(id)) ovClose(id); });
     if (k !== 'enc' && encIsOpen()) encPane().classList.remove('open');
@@ -338,7 +338,7 @@
     for (var i = 0; i < n; i++) GI.L.push({ id: 'f' + Date.now().toString(36) + i, base: name, num: numbered ? ++next : 0, b: b || 0, v: 1 + Math.floor(rnd() * 20) + (b || 0), hp: Number(hp) || 0, mhp: Number(hp) || 0, ac: ac, h: false });
     sortL(); giSave(GI.on);
   }
-  function giSave(push) { try { localStorage.setItem('off_cb_gm', JSON.stringify(GI)); } catch (e) {} if (push) giPush(); try { var co = $('ch-ov'); if (co && co.classList.contains('desk-wide') && co.classList.contains('open')) { var ae = document.activeElement; if (!(ae && /INPUT|TEXTAREA/.test(ae.tagName) && co.contains(ae))) O.chDraw(); } } catch (e) {} }
+  function giSave(push) { try { localStorage.setItem('off_cb_gm', JSON.stringify(GI)); } catch (e) {} if (push) giPush(); try { window.offGd && window.offGd.refresh(); } catch (e) {} try { var co = $('ch-ov'); if (co && co.classList.contains('desk-wide') && co.classList.contains('open')) { var ae = document.activeElement; if (!(ae && /INPUT|TEXTAREA/.test(ae.tagName) && co.contains(ae))) O.chDraw(); } } catch (e) {} }
   function giPush() {
     if (!gm()) return;
     if (!GI.on) { O.liveSet('init', { on: 0 }); LIVE_PL = { on: 0 }; return; }
@@ -431,7 +431,7 @@
     var rows = GI.L.map(function (x, i) { return { i: i, name: entName(x), pc: x.pc, p: x.pc ? O.pcById(x.pc) : null, v: x.v, img: x.img || (x.pc ? (function (p) { return p && (p.img || ((p.ddb || {}).c || {}).img); })(O.pcById(x.pc)) : ''), dead: x.dead, hid: x.h, gmHp: x.mhp ? [x.hp, x.mhp] : null, cond: entCond(x) }; });
     var lib = libMon(), q = CB.q.trim().toLowerCase();
     var res = q ? lib.filter(function (m) { return (m.n + ' ' + m.en).toLowerCase().indexOf(q) >= 0; }).slice(0, 8) : [];
-    var h = hdr('전투', 'GM', '<button class="tb-b sm desk-btn' + (deskOn() ? ' on' : '') + '" data-desk="1" title="왼쪽에 전투 순서, 오른쪽에 PC 시트">' + (deskOn() ? '노트북 화면 끄기' : '노트북 화면') + '</button>' + (GI.on ? '<button class="tb-b sm" data-a="end">전투 끝</button>' : ''))
+    var h = hdr('전투', 'GM', '<button class="tb-b sm desk-btn' + (deskOn() ? ' on' : '') + '" data-desk="1" title="전투·인카운터·파티·한눈에·시트·자료실·주사위를 골라 한 화면에 나란히">' + (deskOn() ? '노트북 화면 끄기' : '노트북 화면') + '</button>' + (GI.on ? '<button class="tb-b sm" data-a="end">전투 끝</button>' : ''))
       + '<div class="cb-srch"><input class="tb-in" id="cb-q" placeholder="몬스터·NPC 검색해서 넣기 (예: 고블린)" value="' + E(CB.q) + '" autocomplete="off">'
       + (q ? '<div class="cb-res">' + res.map(function (m) { var c = CB.cnt[m.id] || 1; return '<div class="li">' + tvImg(m.img, 32, m.n) + '<b>' + E(m.n) + ' <span class="tb-mut" style="font-weight:normal">HP ' + E(m.hp) + ' · AC ' + E(m.ac) + '</span></b><button class="tb-b sm" data-c="' + E(m.id) + '" data-d="-1">−</button><b style="flex:none;width:22px;text-align:center">' + c + '</b><button class="tb-b sm" data-c="' + E(m.id) + '" data-d="1">+</button><button class="tb-b sm gold" data-put="' + E(m.id) + '">넣기</button></div>'; }).join('')
         + '<div class="li"><b>' + (res.length ? '목록에 없으면: ' : '') + '“' + E(CB.q.trim()) + '” 그대로</b><button class="tb-b sm" data-free="1">넣기</button></div></div>' : '')
@@ -495,18 +495,16 @@
 
   /* ---------------- 노트북 화면: 왼쪽 전투 순서, 오른쪽 PC 시트 (한눈에) ---------------- */
   function deskOn() { try { return localStorage.getItem('off_desk') === '1'; } catch (e) { return false; } }
-  function deskApply() { var on = gm() && deskOn() && innerWidth >= 900; document.body.classList.toggle('off-desk', on); return on; }
+  // 여러 판을 켜고 끄며 나란히 놓는 화면은 desk.js (window.offGd)
+  function deskApply() { var on = gm() && deskOn() && innerWidth >= 900; document.body.classList.toggle('off-desk', on); try { window.offGd && window.offGd.apply(on); } catch (e) { console.error(e); } return on; }
   function deskSet(on) {
     try { localStorage.setItem('off_desk', on ? '1' : '0'); } catch (e) {}
-    var wide = deskApply(); cbOpen();
-    if (wide) O.chOpen('__desk'); else if (on) toast('화면이 넓을 때(노트북, 태블릿 가로) 나란히 보여요');
+    var wide = deskApply();
+    if (!wide && on) toast('화면이 넓을 때(노트북, 태블릿 가로) 나란히 보여요');
   }
-  addEventListener('resize', deskApply);
+  var rzT = 0; addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(deskApply, 200); });
+  window.offDeskApi = { cbOpen: function () { cbOpen(); }, libOpen: function () { libOpen(); }, diceOpen: function () { diceOpen(); }, ovClose: ovClose, isOpen: isOpen, dockSync: dockSync, deskApply: deskApply, deskSet: deskSet };
   css.textContent += [
-    'body.off-desk #cb-ov.open,body.off-desk #lib-ov.open,body.off-desk #dice-ov.open{right:auto;width:440px;background:transparent;align-items:stretch;justify-content:flex-start}',
-    'body.off-desk #cb-ov>.w,body.off-desk #lib-ov>.w,body.off-desk #dice-ov>.w{width:440px;max-height:none;height:100vh;border-radius:0;box-shadow:2px 0 14px rgba(0,0,0,.25)}',
-    'body.off-desk #enc-pane{left:0;right:auto;width:440px;border-left:0;border-right:2px solid #b0892a}',
-    'body.off-desk.cb-open #ch-ov{left:440px}',
     '#ch-ov.desk-wide .ch-w{max-width:none}',
     '@media(max-width:899px){.desk-btn{display:none!important}}',
     '#ch-ov .dk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}',
@@ -616,7 +614,7 @@
     ov.querySelectorAll('[data-ir]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); instAct(b.dataset.id, b.dataset.ir); }; });
     ov.querySelectorAll('[data-irn]').forEach(function (i) { i.onkeydown = function (e) { if (e.key === 'Enter') instAct(i.dataset.irn, 'dmg'); }; });
     ov.querySelectorAll('.dkmon[data-mid]').forEach(function (c) { var m = monById(c.dataset.mid); if (m) wireStat(c, m, null); });
-    var lb = ov.querySelector('[data-dklib]'); if (lb) lb.onclick = function () { LS.tab = 'mon'; LS.ho = null; libOpen(); };
+    var lb = ov.querySelector('[data-dklib]'); if (lb) lb.onclick = function () { LS.tab = 'mon'; LS.ho = null; if (window.offGd && window.offGd.on()) { libOpen(); window.offGd.show('lib'); } else libOpen(); };
     ov.querySelectorAll('[data-dk]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); deskAct(b.dataset.id, b.dataset.dk, b.dataset.v); }; });
     ov.querySelectorAll('[data-dkn]').forEach(function (i) { i.onkeydown = function (e) { if (e.key === 'Enter') deskAct(i.dataset.dkn, 'dmg'); }; });
     wireCinfo(ov);
@@ -626,6 +624,7 @@
     clearTimeout(pcT); pcT = setTimeout(function () {
       if (isOpen('cb-ov')) { var ae = document.activeElement; if (!(ae && /INPUT/.test(ae.tagName) && $('cb-ov').contains(ae))) cbOpen(); }
       if (gm() && GI.on) giPush();
+      try { window.offGd && window.offGd.refresh(); } catch (e) {}
     }, 250);
   };
   window.__offTest = { init: function (o) { window.offInitLive(o); }, gi: function () { return GI; }, addMon: function (id, n) { var m = monById(id); if (m) addMon(m, n); return GI; }, setLib: function (L) { LIB = L; LIB.__fresh = 1; }, stat: statHtml, act: cbAct };
@@ -751,7 +750,7 @@
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="pbadd"]'); if (b) { e.preventDefault(); e.stopPropagation(); window.offPbAdd(); } }, true);
     // 전투 중 PL이 다시 열었을 때 받은 값
     deskApply();
-    applyHide(); setInterval(function () { hookSheet(); applyHide(); try { mobBar.refresh(); } catch (e) {} }, 1500);
+    applyHide(); setInterval(function () { hookSheet(); applyHide(); if (deskOn()) deskApply(); try { mobBar.refresh(); } catch (e) {} }, 1500);
     setTimeout(function () { if (gm()) libLoad(false); }, 4000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
