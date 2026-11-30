@@ -1,1 +1,0 @@
-[["hit = L.find(x => G[0].test(String(x[0] || '').replace(/\\s*\\(.*\\)\\s*$/, '').trim()) && (x[1] == null || +x[1] > 0));", "hit = L.find(x => G[0].test(String(x[0] || '').replace(/\\s*\\(.*\\)\\s*$/, '').trim()) && x.slice(1).find(v => typeof v === 'number') !== 0);   /* v2.10.67: 저널 가방 줄은 [이름, 그림, 개수] */"]]
