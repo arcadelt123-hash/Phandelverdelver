@@ -683,7 +683,7 @@
   "horseshoe.webp": "1UMQik68NA1HPyuePU72KcZhKBSbtzVkX",
   "lantern.webp": "1KcDWwJd5HzN0DRjuCxbytQHbtXwW5zH2",
   "leech.webp": "1RvX72-fMpcHU8WwulvipCkrs6vieZ9g1",
-  "letter.webp": "1zXtRcq2tSkzfltglrbSqf6k6wH8Xxzlg",
+  "letter.webp": "1GEPS0u9OgsZSpSbIwqi-1xa6hDrGl-_X",
   "meat.webp": "1iqpwVN6zph5CulWez0Q_D7kCiEcvp3xz",
   "mushroom.webp": "1wO_5sPtUrKP6DjcFQCtAQTC6kzY81nbC",
   "nuts.webp": "1KPRoIJnB6Mo-ipcekhcOB_HNaYUrOc3-",
@@ -693,7 +693,7 @@
   "resin.webp": "1MzTJL_tMf_WeYUFUnhLPXAr3u7wcZgIY",
   "ring.webp": "1_4myfkNGQMgISV53GYGCMDfWlhyXBsLw",
   "rope.webp": "19K4yp1IFl8vPi69gTQ_v5VDNULmF2ONj",
-  "salt.webp": "1gFAUush95vB18xg9DqjiqqpIm5Djxi96",
+  "salt.webp": "1qLYxaFhYYvyz0z9dQyK9HNkSK7CqBkTS",
   "scrap.webp": "1uXiexgRW_OJ4X3gkYYbxaONXVkWck76U",
   "seahorse.webp": "1SBe1zbV5LDgDOBtAbXiK6wDlNjKfBbL5",
   "seashell.webp": "12TEKyqfR6N9wd2iQrFMuTc6d9ZXGfXXv",
@@ -704,7 +704,10 @@
   "toy.webp": "1SqhZA3kqQCtHl9--1n3Vh0CtPeIi0xiB",
   "tusk.webp": "1GTHFbZtjvFQIiRXXtXXNMY1h_8JuQgW1",
   "yew.webp": "1BkJy24qaXD6EgENFBMZojXje3GfZl3iF",
-  "greens_coast.webp": "1u7nlQ1kIn-6QI0cKoPngEJDBJYEgN2TX"
+  "greens_coast.webp": "1u7nlQ1kIn-6QI0cKoPngEJDBJYEgN2TX",
+  "pen_reed.webp": "1SvQCfjXCOGFcUeQ4_bncYhSnBuuBTDnH",
+  "quill_large.webp": "1TMbobFMKrbIbZG30RhYmRTIpRVqTUiCq",
+  "plank.webp": "1G2TBFIw6ciHZKgb2579V6X7iJQPs2t4D"
  },
  "driveBase": "https://lh3.googleusercontent.com/d/"
 }
