@@ -369,15 +369,6 @@
   "license": "CC0"
  },
  {
-  "key": "herb_bitter",
-  "file": "herb_bitter.webp",
-  "title": "Salvia officinalis - Köhler–s Medizinal-Pflanzen-126",
-  "artist": "Walther Otto Müller",
-  "year": "1897",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Salvia_officinalis_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-126.jpg",
-  "license": "Public domain"
- },
- {
   "key": "herb_heal",
   "file": "herb_heal.webp",
   "title": "Calendula officinalis - Köhler–s Medizinal-Pflanzen-024",
@@ -531,15 +522,6 @@
   "license": "CC0"
  },
  {
-  "key": "resin",
-  "file": "resin.webp",
-  "title": "Terracotta oil lamp MET DP860",
-  "artist": "Unknown",
-  "year": "1st century ADdate Q",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Terracotta_oil_lamp_MET_DP860.jpg",
-  "license": "CC0"
- },
- {
   "key": "ring",
   "file": "ring.webp",
   "title": "Drawing, Design for a ring, 1810–40 (CH 18561639)",
@@ -637,5 +619,23 @@
   "year": "2012-04-09",
   "source_url": "https://commons.wikimedia.org/wiki/File:19_Taxus_baccata_par_Pierre-Joseph_Redout%C3%A9.jpeg",
   "license": "Public domain"
+ },
+ {
+  "key": "resin",
+  "file": "resin.webp",
+  "title": "Candle (user-supplied painting)",
+  "artist": "user-supplied (AI-assisted)",
+  "year": "2026",
+  "source_url": "user upload 2026-12-01",
+  "license": "user-supplied"
+ },
+ {
+  "key": "herb_bitter",
+  "file": "herb_bitter.webp",
+  "title": "Aconite sprig (user-supplied painting)",
+  "artist": "user-supplied (AI-assisted)",
+  "year": "2026",
+  "source_url": "user upload 2026-12-01",
+  "license": "user-supplied"
  }
 ]
