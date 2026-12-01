@@ -100,7 +100,7 @@
   "license": "Public domain"
  },
  {
-  "key": "glowshroom",
+  "key": "mushroom",
   "file": "glowshroom.webp",
   "title": "Psathyrella candolleana Sowerby illustration",
   "artist": "Coloured_Figures_of_English_Fungi_or_Mushrooms_-_t._324.jpg: James Sowerby derivative work: Natr (talk)",
@@ -181,7 +181,7 @@
   "license": "Public domain"
  },
  {
-  "key": "mushroom",
+  "key": "mushroom_parasol",
   "file": "mushroom.webp",
   "title": "Herbier de la France (Pl. 78) (8189869119)",
   "artist": "Bulliard, Pierre",
@@ -269,5 +269,14 @@
   "year": "2012-04-09",
   "source_url": "https://commons.wikimedia.org/wiki/File:19_Taxus_baccata_par_Pierre-Joseph_Redout%C3%A9.jpeg",
   "license": "Public domain"
+ },
+ {
+  "key": "glowshroom",
+  "file": "glowshroom.webp",
+  "title": "Glowing mushrooms (user-supplied image)",
+  "artist": "unknown",
+  "year": "",
+  "source_url": "user upload 2026-12-01",
+  "license": "unknown (user-supplied; 개인 게임용)"
  }
 ]
