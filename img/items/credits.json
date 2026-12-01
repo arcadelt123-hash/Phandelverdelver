@@ -29,11 +29,11 @@
  {
   "key": "bone",
   "file": "bone.webp",
-  "title": "Plate Vb Human Skull, engraving by William Miller after drawing by W Miller",
-  "artist": "William Miller",
-  "year": "1818",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Plate_Vb_Human_Skull,_engraving_by_William_Miller_after_drawing_by_W_Miller.jpg",
-  "license": "Public domain"
+  "title": "Anatomische studie van de beenderen van de arm, RP-P-OB-70.712",
+  "artist": "Rijksmuseum",
+  "year": "1685",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Anatomische_studie_van_de_beenderen_van_de_arm,_RP-P-OB-70.712.jpg",
+  "license": "CC0"
  },
  {
   "key": "boot",
@@ -65,11 +65,12 @@
  {
   "key": "coin",
   "file": "coin.webp",
-  "title": "Olla Podrida Plate 14 Coins Struck at Exeter",
-  "artist": "Richard Sainthill",
-  "year": "1844",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Olla_Podrida_Plate_14_Coins_Struck_at_Exeter.png",
-  "license": "Public domain"
+  "title": "Massysm Quentin — The Moneylender and his Wife — 1514",
+  "artist": "Quinten Massijs",
+  "year": "1514",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Massysm_Quentin_%E2%80%94_The_Moneylender_and_his_Wife_%E2%80%94_1514.jpg",
+  "license": "Public domain",
+  "note": "detail: coin pile, cut out by hand"
  },
  {
   "key": "egg",
