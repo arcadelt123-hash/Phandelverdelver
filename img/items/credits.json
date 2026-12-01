@@ -56,20 +56,29 @@
  {
   "key": "branch",
   "file": "branch.webp",
-  "title": "NAS-121 Fraxinus excelsior",
-  "artist": "François André Michaux (book author), Augustus Lucas Hillhouse (translator), Pancrace Bessa (illustrator), Gabriel (engr",
-  "year": "1819",
-  "source_url": "https://commons.wikimedia.org/wiki/File:NAS-121_Fraxinus_excelsior.png",
-  "license": "Public domain"
+  "title": "Kale tak en een tak in bloei, RP-T-1996-85-11(R)",
+  "artist": "Rijksmuseum",
+  "year": "1856",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Kale_tak_en_een_tak_in_bloei,_RP-T-1996-85-11(R).jpg",
+  "license": "CC0"
+ },
+ {
+  "key": "coin",
+  "file": "coin.webp",
+  "title": "Coins on a table (detail of an old oil painting, user-supplied)",
+  "artist": "unknown",
+  "year": "",
+  "source_url": "user upload 2026-12-01",
+  "license": "unknown (user-supplied; 개인 게임용)"
  },
  {
   "key": "egg",
   "file": "egg.webp",
-  "title": "Eggs of British birds (Pl. 4) (8450335053)",
-  "artist": "Poynting, Frank",
-  "year": "1895",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Eggs_of_British_birds_(Pl._4)_(8450335053).jpg",
-  "license": "Public domain"
+  "title": "William Henry Hunt - Bird's Nest with Sprays of Apple Blossoms - B1975.3.965 - Yale Center for British Art",
+  "artist": "William Henry Hunt",
+  "year": "1847",
+  "source_url": "https://commons.wikimedia.org/wiki/File:William_Henry_Hunt_-_Bird%27s_Nest_with_Sprays_of_Apple_Blossoms_-_B1975.3.965_-_Yale_Center_for_British_Art.jpg",
+  "license": "CC0"
  },
  {
   "key": "fish",
@@ -90,13 +99,13 @@
   "license": "Public domain"
  },
  {
-  "key": "mushroom",
+  "key": "glowshroom",
   "file": "glowshroom.webp",
-  "title": "Psathyrella candolleana Sowerby illustration",
-  "artist": "Coloured_Figures_of_English_Fungi_or_Mushrooms_-_t._324.jpg: James Sowerby derivative work: Natr (talk)",
-  "year": "2011-09-11 14:05",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Psathyrella_candolleana_Sowerby_illustration.jpg",
-  "license": "Public domain"
+  "title": "Glowing mushrooms (user-supplied image)",
+  "artist": "unknown",
+  "year": "",
+  "source_url": "user upload 2026-12-01",
+  "license": "unknown (user-supplied; 개인 게임용)"
  },
  {
   "key": "grain",
@@ -119,11 +128,11 @@
  {
   "key": "guano",
   "file": "guano.webp",
-  "title": "British Mineralogy Vol.2 (1806) p380 T173 SULPHUR nativum",
-  "artist": "Unknown",
-  "year": "1806",
-  "source_url": "https://commons.wikimedia.org/wiki/File:British_Mineralogy_Vol.2_(1806)_p380_T173_SULPHUR_nativum.jpg",
-  "license": "Public domain"
+  "title": "Vignet met een vijzel en een stamper, RP-P-BI-4546",
+  "artist": "Rijksmuseum",
+  "year": "1681",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Vignet_met_een_vijzel_en_een_stamper,_RP-P-BI-4546.jpg",
+  "license": "CC0"
  },
  {
   "key": "herb_bitter",
@@ -168,6 +177,15 @@
   "artist": "Dirk Valkenburg",
   "year": "1717",
   "source_url": "https://commons.wikimedia.org/wiki/File:Dirk_Valkenburg_Still_life_with_dead_Hare_and_Partridges_1717.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "mushroom",
+  "file": "glowshroom.webp",
+  "title": "Psathyrella candolleana Sowerby illustration",
+  "artist": "Coloured_Figures_of_English_Fungi_or_Mushrooms_-_t._324.jpg: James Sowerby derivative work: Natr (talk)",
+  "year": "2011-09-11 14:05",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Psathyrella_candolleana_Sowerby_illustration.jpg",
   "license": "Public domain"
  },
  {
@@ -259,23 +277,5 @@
   "year": "2012-04-09",
   "source_url": "https://commons.wikimedia.org/wiki/File:19_Taxus_baccata_par_Pierre-Joseph_Redout%C3%A9.jpeg",
   "license": "Public domain"
- },
- {
-  "key": "glowshroom",
-  "file": "glowshroom.webp",
-  "title": "Glowing mushrooms (user-supplied image)",
-  "artist": "unknown",
-  "year": "",
-  "source_url": "user upload 2026-12-01",
-  "license": "unknown (user-supplied; 개인 게임용)"
- },
- {
-  "key": "coin",
-  "file": "coin.webp",
-  "title": "Coins on a table (detail of an old oil painting, user-supplied)",
-  "artist": "unknown",
-  "year": "",
-  "source_url": "user upload 2026-12-01",
-  "license": "unknown (user-supplied; 개인 게임용)"
  }
 ]
