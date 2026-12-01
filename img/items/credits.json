@@ -9,6 +9,15 @@
   "license": "Public domain"
  },
  {
+  "key": "antler",
+  "file": "antler.webp",
+  "title": "Duerer - Kopf eines Rehbocks",
+  "artist": "Albrecht Dürer",
+  "year": "1504",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Duerer_-_Kopf_eines_Rehbocks.jpg",
+  "license": "Public domain"
+ },
+ {
   "key": "apple",
   "file": "apple.webp",
   "title": "The Pomological magazine (Pl. 104) (8744819452)",
@@ -97,6 +106,15 @@
   "year": "1847",
   "source_url": "https://commons.wikimedia.org/wiki/File:William_Henry_Hunt_-_Bird%27s_Nest_with_Sprays_of_Apple_Blossoms_-_B1975.3.965_-_Yale_Center_for_British_Art.jpg",
   "license": "CC0"
+ },
+ {
+  "key": "feather",
+  "file": "feather.webp",
+  "title": "Albrecht Dürer - Der Flügel einer Blauracke (ca. 1500)",
+  "artist": "Albrecht Dürer",
+  "year": "1500",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Der_Fl%C3%BCgel_einer_Blauracke_(ca._1500).jpg",
+  "license": "Public domain"
  },
  {
   "key": "fish",
@@ -270,6 +288,15 @@
   "license": "Public domain"
  },
  {
+  "key": "gem",
+  "file": "gem.webp",
+  "title": "British Mineralogy Vol.1 (1804) p132 T27 CALX Fluor primitiva",
+  "artist": "Unknown",
+  "year": "1804",
+  "source_url": "https://commons.wikimedia.org/wiki/File:British_Mineralogy_Vol.1_(1804)_p132_T27_CALX_Fluor_primitiva.jpg",
+  "license": "Public domain"
+ },
+ {
   "key": "glowshroom",
   "file": "glowshroom.webp",
   "title": "Glowing mushrooms (user-supplied image)",
@@ -277,6 +304,15 @@
   "year": "",
   "source_url": "user upload 2026-12-01",
   "license": "unknown (user-supplied; 개인 게임용)"
+ },
+ {
+  "key": "gold_nugget",
+  "file": "gold_nugget.webp",
+  "title": "British Mineralogy Vol.1 (1804) p232 T52 AURUM nativum",
+  "artist": "Unknown",
+  "year": "1804",
+  "source_url": "https://commons.wikimedia.org/wiki/File:British_Mineralogy_Vol.1_(1804)_p232_T52_AURUM_nativum.jpg",
+  "license": "Public domain"
  },
  {
   "key": "grain",
@@ -367,6 +403,15 @@
   "year": "1700",
   "source_url": "https://commons.wikimedia.org/wiki/File:Vijzel_met_stamper,_met_bandversiering,_BK-NM-5783-144.jpg",
   "license": "CC0"
+ },
+ {
+  "key": "herb_bitter",
+  "file": "herb_bitter.webp",
+  "title": "Aconite sprig (user-supplied painting)",
+  "artist": "user-supplied (AI-assisted)",
+  "year": "2026",
+  "source_url": "user upload 2026-12-01",
+  "license": "user-supplied"
  },
  {
   "key": "herb_heal",
@@ -522,6 +567,15 @@
   "license": "CC0"
  },
  {
+  "key": "resin",
+  "file": "resin.webp",
+  "title": "Candle (user-supplied painting)",
+  "artist": "user-supplied (AI-assisted)",
+  "year": "2026",
+  "source_url": "user upload 2026-12-01",
+  "license": "user-supplied"
+ },
+ {
   "key": "ring",
   "file": "ring.webp",
   "title": "Drawing, Design for a ring, 1810–40 (CH 18561639)",
@@ -576,6 +630,15 @@
   "license": "CC0"
  },
  {
+  "key": "shellfish",
+  "file": "shellfish.webp",
+  "title": "Kreeft met schelpjes, RP-P-1958-551",
+  "artist": "Rijksmuseum",
+  "year": "1800",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Kreeft_met_schelpjes,_RP-P-1958-551.jpg",
+  "license": "CC0"
+ },
+ {
   "key": "stone",
   "file": "stone.webp",
   "title": "British Mineralogy Vol.1 (1804) p354 T83 SILEX Quartzum",
@@ -619,23 +682,5 @@
   "year": "2012-04-09",
   "source_url": "https://commons.wikimedia.org/wiki/File:19_Taxus_baccata_par_Pierre-Joseph_Redout%C3%A9.jpeg",
   "license": "Public domain"
- },
- {
-  "key": "resin",
-  "file": "resin.webp",
-  "title": "Candle (user-supplied painting)",
-  "artist": "user-supplied (AI-assisted)",
-  "year": "2026",
-  "source_url": "user upload 2026-12-01",
-  "license": "user-supplied"
- },
- {
-  "key": "herb_bitter",
-  "file": "herb_bitter.webp",
-  "title": "Aconite sprig (user-supplied painting)",
-  "artist": "user-supplied (AI-assisted)",
-  "year": "2026",
-  "source_url": "user upload 2026-12-01",
-  "license": "user-supplied"
  }
 ]
