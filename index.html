@@ -6863,6 +6863,20 @@
     function jPrompt(msg, def, num) { return jAsk(msg, { fields: [{ v: def, num }] }).then(v => v ? v[0] : null); }
     function jForm(msg, fields, okTxt) { return jAsk(msg, { fields, ok: okTxt }); }
     function shopsList() { const b = state.boardTex; b.shops = Array.isArray(b.shops) ? b.shops : []; return b.shops; }
+    // 아이템 이름 속 낱말 → 그림 (img/items/map.json, 첫 일치). 저장된 img가 있으면 그게 우선.
+    let ITEM_ART = null;
+    (function loadItemArt() {
+      const urls = ['img/items/map.json', 'https://arcadelt123-hash.github.io/Phandelverdelver/img/items/map.json'];
+      const go = k => { if (k >= urls.length) return; fetch(urls[k], { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject()).then(m => { if (m && Array.isArray(m.rules)) ITEM_ART = m; }).catch(() => go(k + 1)); };
+      try { go(0); } catch (e) {}
+    })();
+    function itemArt(name) {
+      const m = ITEM_ART; const n = String(name || '');
+      if (!m || !n) return '';
+      for (const r of m.rules) if ((r.k || []).some(k => k && n.includes(k))) return (m.drive && m.drive[r.img]) ? (m.driveBase || 'https://lh3.googleusercontent.com/d/') + m.drive[r.img] : (m.base || '') + r.img;
+      return '';
+    }
+    function iImg(x) { return (x && x.img) || (x ? itemArt(x.name || x.label) : ''); }
     function shopRes(it) {
       const b = it.ref ? (SHOP_CMAP[it.ref] || null) : null;
       const cp = it.cpo != null ? it.cpo : (b ? b.cp : ((Number(it.gp) || 0) * 100 + (Number(it.sp) || 0) * 10 + (Number(it.cp) || 0)));
@@ -6999,7 +7013,7 @@
       if (!me) h += '<div class="bg-empty">위에서 주고받을 내 PC를 골라 주세요. (공용 가방은 주고받을 수 없어요)</div>';
       else {
         const to = trPc(dr.to), myD = shopDetail(me), toD = to ? shopDetail(to) : null;
-        const cell = (side, x, i) => { const sel = dr[side].find(y => y.i === i); return `<button class="bg-slot${sel ? ' sel' : ''}${side === 'give' && x.equipped ? ' out' : ''}" title="${escapeHtml(x.name || '?')}${(Number(x.qty) || 1) > 1 ? ' (보유 ' + x.qty + ')' : ''}${x.equipped ? ' · 장착 중' : ''}" onclick="trPick('${side}',${i})">${x.img ? `<img src="${escapeHtml(x.img)}" alt="" loading="lazy" draggable="false" onerror="this.remove()">` : ''}<span class="ph">${escapeHtml([...(x.name || '?')][0])}</span>${sel ? `<span class="q">${sel.qty}</span>` : ((Number(x.qty) || 1) > 1 ? `<span class="q" style="opacity:.55">${x.qty}</span>` : '')}</button>`; };
+        const cell = (side, x, i) => { const sel = dr[side].find(y => y.i === i); return `<button class="bg-slot${sel ? ' sel' : ''}${side === 'give' && x.equipped ? ' out' : ''}" title="${escapeHtml(x.name || '?')}${(Number(x.qty) || 1) > 1 ? ' (보유 ' + x.qty + ')' : ''}${x.equipped ? ' · 장착 중' : ''}" onclick="trPick('${side}',${i})">${iImg(x) ? `<img src="${escapeHtml(iImg(x))}" alt="" loading="lazy" draggable="false" onerror="this.remove()">` : ''}<span class="ph">${escapeHtml([...(x.name || '?')][0])}</span>${sel ? `<span class="q">${sel.qty}</span>` : ((Number(x.qty) || 1) > 1 ? `<span class="q" style="opacity:.55">${x.qty}</span>` : '')}</button>`; };
         const col = (title, side, items, moneyKey, ph) => `<div style="flex:1;min-width:240px;border:1px solid rgba(120,90,40,.35);border-radius:10px;padding:8px;background:rgba(255,252,240,.6)"><b>${title}</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;max-height:240px;overflow:auto">${items.length ? items.map((x, i) => cell(side, x, i)).join('') : '<span style="opacity:.6;font-size:12px">가방이 비어 있어요</span>'}</div><div style="font-size:12px;opacity:.8">${dr[side].length ? '고른 것: ' + escapeHtml(trItemsTxt(dr[side])) : '칸을 눌러 고르세요 (여러 번 누르면 개수가 늘어요)'}</div><label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px">${ph} <input type="number" min="0" step="any" value="${escapeHtml(dr[moneyKey])}" oninput="trDraft().${moneyKey}=this.value" style="width:90px"> gp</label></div>`;
         h += `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>주고받을 상대</b>${others.map(p => `<button class="bg-pcb${dr.to === p.id ? ' on' : ''}" title="${escapeHtml(p.name || 'PC')}" ${pcIconSty(p)} onclick="trDraft().to='${p.id}';trDraft().take=[];renderShop()">${pcIconImg(p)}</button>`).join('') || '<span style="opacity:.6">다른 PC가 없어요</span>'}</div>`;
         if (to) {
@@ -7135,10 +7149,10 @@ const gmv = gm && !plView(), tgt = shopCicTgt(), cnt = {}; (sh.items || []).forE
                 ${gm ? `${shopGmTools(sh)}` : ''}</div>`;
       const ok = o => (cat === 'all' || o.c === cat) && (!q || o.name.toLowerCase().includes(q));
       shopMsSync(); const shopRows = (sh.items || []).filter(it => gm || !it.hide).map(it => ({ it, o: Object.assign(shopRes(it), { hide: !!it.hide }) })).filter(r => ok(r.o));
-      const bagRows = d ? d.items.map((x, i) => ({ x, i, o: { name: x.name || '?', img: x.img || '', r: x.rar || '', cp: 0, c: (shopSellRes(x) || {}).c || x.cat || 'gear' } })).filter(r => ok(r.o)) : [];
+      const bagRows = d ? d.items.map((x, i) => ({ x, i, o: { name: x.name || '?', img: iImg(x), r: x.rar || '', cp: 0, c: (shopSellRes(x) || {}).c || x.cat || 'gear' } })).filter(r => ok(r.o)) : [];
       const eq = d && !d.shared ? d.items.map((x, i) => ({ x, i })).filter(r => r.x.equipped) : [];
       const ownArt = by.shared ? `<img src="${IC_BAG}" alt="" style="object-fit:contain">` : pcIconImg(by.pc), ownNm = by.shared ? '공용 가방' : (by.pc.name || 'PC');
-      const own = `<div class="bg-own"><div class="bg-art" ${by.shared ? '' : pcIconSty(by.pc)} title="${escapeHtml(ownNm)}">${ownArt}</div><div class="bg-eq">${eq.length ? eq.map(r => `<button class="bg-mini" title="${escapeHtml(r.x.name || '')}" onclick="shopPick('m','${r.i}')">${r.x.img ? `<img src="${escapeHtml(r.x.img)}" alt="" draggable="false" onerror="this.remove()">` : `<span>${escapeHtml([...(r.x.name || '?')][0])}</span>`}</button>`).join('') : `<span class="bg-dim">${by.shared ? ownNm : '장비 중인 물건이 없어요'}</span>`}</div></div>`;
+      const own = `<div class="bg-own"><div class="bg-art" ${by.shared ? '' : pcIconSty(by.pc)} title="${escapeHtml(ownNm)}">${ownArt}</div><div class="bg-eq">${eq.length ? eq.map(r => `<button class="bg-mini" title="${escapeHtml(r.x.name || '')}" onclick="shopPick('m','${r.i}')">${iImg(r.x) ? `<img src="${escapeHtml(iImg(r.x))}" alt="" draggable="false" onerror="this.remove()">` : `<span>${escapeHtml([...(r.x.name || '?')][0])}</span>`}</button>`).join('') : `<span class="bg-dim">${by.shared ? ownNm : '장비 중인 물건이 없어요'}</span>`}</div></div>`;
       const sArt = shopArtSrc(sh), shHead = `<div class="bg-own"><div class="bg-art" title="${escapeHtml(sh.name || '')}">${sArt ? `<img src="${escapeHtml(sArt)}" alt="" draggable="false">` : `<img src="${SHOP_COIN}" alt="" style="object-fit:contain">`}</div><div class="bg-eq"><b>${escapeHtml(sh.name || '')}</b>${sh.merchant && sh.merchant !== sh.name ? `<span class="bg-dim">상인: ${escapeHtml(sh.merchant)}</span>` : ''}${sh.desc ? `<span class="bg-dim">${escapeHtml(sh.desc)}</span>` : ''}</div></div>`;
       h += `<div class="bg-cols"><div class="bg-bdrop" ondragover="shopBOver(event,this)" ondragleave="this.classList.remove('sd-over')" ondrop="shopBDrop(event,this)">${own}<div class="bg-h">${by.shared ? '공용 가방' : '내 가방'}</div><div class="bg-grid">` + (bagRows.length ? bagRows.map(r => shopSlot({ ...r.o, cp: (shopSellRes(r.x) || { cp: 0 }).cp }, Number(r.x.qty) || 1, 'm', false, r.i)).join('') : '<span class="bg-dim">비어 있어요</span>') + '</div></div>';
       h += `<div class="bg-sdrop" ondragover="shopDragOver(event,this)" ondragleave="this.classList.remove('sd-over')" ondrop="shopDrop(event,this)">${shHead}<div class="bg-h">상품<button type="button" class="bg-chip" id="shop-vt" style="margin-left:8px;font-weight:400" onclick="shopListToggle()" title="아이콘과 한 줄 목록을 번갈아 보기">${shopListOn() ? '아이콘으로 보기' : '목록으로 보기'}</button>${gm ? '<span style="font-weight:400;font-size:11px;opacity:.7;margin-left:8px">우클릭: 수량·숨기기·빼기 · Shift+클릭/드래그: 여러 개</span> <b id="shop-ms-n" style="font-size:11px;color:#8a5a00"></b>' : ''}</div><div class="bg-grid">` + (shopRows.length ? shopRows.map(r => { const inf = r.it.stock == null || r.it.stock === ''; return shopSlot(r.o, inf ? 1 : Number(r.it.stock) || 0, 's', !inf && !(Number(r.it.stock) > 0), r.it.id); }).join('') : `<span class="bg-dim">${gm ? '"+ 카탈로그에서 추가"로 물건을 진열하세요.' : '진열된 물건이 없어요.'}</span>`) + '</div></div></div>';
@@ -7152,7 +7166,7 @@ const gmv = gm && !plView(), tgt = shopCicTgt(), cnt = {}; (sh.items || []).forE
               <div class="bg-act">${(() => { const hg = shopHagGet(by, sh.id, it.id); return hg && shopHagCp(hg, o.cp) !== o.cp ? `<div class="bg-price"><s style="opacity:.55;font-size:.85em">${shopPriceTxt(o.cp)}</s> ${shopPriceHtml(shopHagCp(hg, o.cp))}</div>` : `<div class="bg-price">${shopPriceHtml(o.cp)}</div>`; })()}${shopHagHtml(by, sh, it, o)}<div><input type="number" min="1" ${inf ? '' : `max="${st}"`} value="1" id="sq-${it.id}"> <button class="bg-btn"${st <= 0 || !by ? ' disabled' : ''} onclick="shopBuy('${sh.id}','${it.id}')">구매</button>${it.ref ? ` <button class="bg-btn" onclick="itemDescShow('${it.ref}')">상세</button>` : ''}</div>${gm ? `<div><button class="bg-chip" onclick="shopItemEdit('${sh.id}','${it.id}')">가격·재고 수정</button> <button class="bg-chip" onclick="shopItemDel('${sh.id}','${it.id}')">빼기</button></div>` : ''}</div>`; }
         } else if (d && d.items[S.k]) {
           const x = d.items[S.k], r = shopSellRes(x), half = r ? Math.floor(r.cp / 2) : 0;
-          dt = `<div class="bg-big">${x.img ? `<img src="${escapeHtml(x.img)}" onerror="this.remove()">` : `<span>${escapeHtml([...(x.name || '?')][0])}</span>`}</div><div class="bg-info"><b>${escapeHtml(x.name || '')}</b><p>보유 ${Number(x.qty) || 1}${x.equipped ? ' · 장착 중' : ''}</p><p>${escapeHtml(x.note || '')}</p></div>
+          dt = `<div class="bg-big">${iImg(x) ? `<img src="${escapeHtml(iImg(x))}" onerror="this.remove()">` : `<span>${escapeHtml([...(x.name || '?')][0])}</span>`}</div><div class="bg-info"><b>${escapeHtml(x.name || '')}</b><p>보유 ${Number(x.qty) || 1}${x.equipped ? ' · 장착 중' : ''}</p><p>${escapeHtml(x.note || '')}</p></div>
             <div class="bg-act">${r && half > 0 && !x.equipped ? `<div class="bg-price">판매가 ${shopPriceHtml(half)}</div>${(x.sellPend || (by.shared && (state.boardTex.sellReq || []).some(q => q.sid && q.sid === x._sid))) ? `<div class="bg-dim">GM 확인 대기 중이에요</div><button class="bg-btn" onclick="shopSellCancel(${S.k})">판매 요청 취소</button>` : (sh.off ? '<div class="bg-dim">이 상인은 지금 사지 않아요</div>' : `<div><input type="number" min="1" max="${Number(x.qty) || 1}" value="1" id="sell-q"> <button class="bg-btn" onclick="shopSell(${S.k})">${gmv0 ? '판매' : '판매 요청'}</button></div>`)}` : '<div class="bg-dim">판매할 수 없는 물건이에요</div>'}</div>`;
         }
       }
@@ -8441,7 +8455,7 @@ const gmv = gm && !plView(), tgt = shopCicTgt(), cnt = {}; (sh.items || []).forE
           let sI = (it.hid && mine.find(x => !used.has(x) && x.shUid === it.hid)) || mine.find(x => !used.has(x) && x.label === String(it.name).trim());
           if (!it.hid) it.hid = (sI && sI.shUid) || ('h' + Date.now().toString(36) + Math.floor(Math.random() * 1e5).toString(36));
           if (!sI) { const i = st.items.length; sI = { id: 's_' + Date.now().toString(36) + Math.floor(Math.random() * 1e5).toString(36), src: '', shPc: p.id, img: '', x: 30 + (i % 8) * 190, y: 30 + Math.floor(i / 8) * 240, w: 150, h: 190, z: ++mbTopZ, rot: ((i % 5) - 2) * 1.2, qid: '' }; st.items.push(sI); }
-          used.add(sI); sI.shUid = it.hid; sI.label = String(it.name).trim(); sI.detail = it.note || ''; sI.pc = p.id; sI.cat = it.cat || ''; sI.rar = it.rar || ''; if (it.img) sI.img = it.img;
+          used.add(sI); sI.shUid = it.hid; sI.label = String(it.name).trim(); sI.detail = it.note || ''; sI.pc = p.id; sI.cat = it.cat || ''; sI.rar = it.rar || ''; if (iImg(it)) sI.img = iImg(it);
         });
         mine.forEach(x => { if (!used.has(x)) st.items = st.items.filter(y => y !== x); });
       });
