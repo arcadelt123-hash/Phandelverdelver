@@ -63,16 +63,6 @@
   "license": "Public domain"
  },
  {
-  "key": "coin",
-  "file": "coin.webp",
-  "title": "Massysm Quentin — The Moneylender and his Wife — 1514",
-  "artist": "Quinten Massijs",
-  "year": "1514",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Massysm_Quentin_%E2%80%94_The_Moneylender_and_his_Wife_%E2%80%94_1514.jpg",
-  "license": "Public domain",
-  "note": "detail: coin pile, cut out by hand"
- },
- {
   "key": "egg",
   "file": "egg.webp",
   "title": "Eggs of British birds (Pl. 4) (8450335053)",
@@ -274,6 +264,15 @@
   "key": "glowshroom",
   "file": "glowshroom.webp",
   "title": "Glowing mushrooms (user-supplied image)",
+  "artist": "unknown",
+  "year": "",
+  "source_url": "user upload 2026-12-01",
+  "license": "unknown (user-supplied; 개인 게임용)"
+ },
+ {
+  "key": "coin",
+  "file": "coin.webp",
+  "title": "Coins on a table (detail of an old oil painting, user-supplied)",
   "artist": "unknown",
   "year": "",
   "source_url": "user upload 2026-12-01",
