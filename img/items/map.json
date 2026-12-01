@@ -2,6 +2,12 @@
  "base": "https://arcadelt123-hash.github.io/Phandelverdelver/img/items/",
  "rules": [
   {
+   "img": "pearl_necklace.webp",
+   "k": [
+    "진주 목걸이"
+   ]
+  },
+  {
    "img": "gem.webp",
    "k": [
     "산호"
@@ -222,6 +228,52 @@
    ]
   },
   {
+   "img": "tiara.webp",
+   "k": [
+    "티아라",
+    "왕관"
+   ]
+  },
+  {
+   "img": "circlet.webp",
+   "k": [
+    "서클릿",
+    "디아뎀",
+    "머리띠"
+   ]
+  },
+  {
+   "img": "amulet.webp",
+   "k": [
+    "부적",
+    "아뮬렛",
+    "호부"
+   ]
+  },
+  {
+   "img": "signet.webp",
+   "k": [
+    "인장 반지",
+    "문장 반지",
+    "인장"
+   ]
+  },
+  {
+   "img": "hairpin.webp",
+   "k": [
+    "머리핀",
+    "머리빗",
+    "비녀",
+    "머리 장식"
+   ]
+  },
+  {
+   "img": "anklet.webp",
+   "k": [
+    "발찌"
+   ]
+  },
+  {
    "img": "cameo.webp",
    "k": [
     "카메오",
@@ -255,7 +307,6 @@
    "img": "bracelet.webp",
    "k": [
     "팔찌",
-    "발찌",
     "팔목 장식"
    ]
   },
@@ -791,7 +842,14 @@
   "bracelet.webp": "1rTpm-6OVWdTDZZYjfEOn0QKeBKowoflp",
   "cameo.webp": "1Z5_pUsstc-fqri3i0V0FiaTKRuiKeADP",
   "brooch.webp": "1GZ-psnVCWA-2cD-x4xt9ogn7KDwvvqWn",
-  "jewelry.webp": "1tbAz5NxLwDmjDr8WZpqRrLXrjrtv7WT_"
+  "jewelry.webp": "1tbAz5NxLwDmjDr8WZpqRrLXrjrtv7WT_",
+  "tiara.webp": "1ANkir-7ms1JssC_aAYnkD6w1U-3v1JXJ",
+  "circlet.webp": "1KTdpRoUpidn-roS1OmKIh6mGyj0vZLLd",
+  "amulet.webp": "1tAzLTtBqCH0Cer2V3uQ5nFeefMXtYUK9",
+  "signet.webp": "1ufdk4akAomJ5TuFoJYPBSbKiHx3tDpFx",
+  "pearl_necklace.webp": "1T4tONGVzpsIPAT0FQQl0e7IUKECKmzlZ",
+  "hairpin.webp": "1Cx-0zzsuskW9yil4-th7MJfPQ8Pp2uGL",
+  "anklet.webp": "12MgXnRuJ-vBnhM6IZPFqnI66XN0TvfrQ"
  },
  "driveBase": "https://lh3.googleusercontent.com/d/"
 }
