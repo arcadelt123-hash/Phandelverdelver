@@ -72,6 +72,15 @@
   "license": "unknown (user-supplied; 개인 게임용)"
  },
  {
+  "key": "crystal",
+  "file": "crystal.webp",
+  "title": "British Mineralogy Vol.5 (1817) p088 T421 SILEX smaragdus",
+  "artist": "Unknown",
+  "year": "1817",
+  "source_url": "https://commons.wikimedia.org/wiki/File:British_Mineralogy_Vol.5_(1817)_p088_T421_SILEX_smaragdus.jpg",
+  "license": "Public domain"
+ },
+ {
   "key": "egg",
   "file": "egg.webp",
   "title": "William Henry Hunt - Bird's Nest with Sprays of Apple Blossoms - B1975.3.965 - Yale Center for British Art",
@@ -477,6 +486,15 @@
   "license": "Public domain"
  },
  {
+  "key": "obsidian",
+  "file": "obsidian.webp",
+  "title": "British Mineralogy Vol.2 (1806) p032 T102 SILEX Quartzum, crystallizatum",
+  "artist": "Unknown",
+  "year": "1806",
+  "source_url": "https://commons.wikimedia.org/wiki/File:British_Mineralogy_Vol.2_(1806)_p032_T102_SILEX_Quartzum,_crystallizatum.jpg",
+  "license": "Public domain"
+ },
+ {
   "key": "pearl",
   "file": "pearl.webp",
   "title": "FMIB 41268 Valve of Pearl Oyster (Meleagrina margaritifera) with a Pearl",
@@ -504,6 +522,15 @@
   "license": "CC0"
  },
  {
+  "key": "ring",
+  "file": "ring.webp",
+  "title": "Drawing, Design for a ring, 1810–40 (CH 18561639)",
+  "artist": "Unknown artistUnknown artist",
+  "year": "1810",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Drawing,_Design_for_a_ring,_1810%E2%80%9340_(CH_18561639).jpg",
+  "license": "Public domain"
+ },
+ {
   "key": "salt",
   "file": "salt.webp",
   "title": "Drawing, Design for a Salt or Pepper Cellar, ca. 1800 (CH 18548569)",
@@ -529,6 +556,15 @@
   "year": "1644",
   "source_url": "https://commons.wikimedia.org/wiki/File:Schelp,_nautilus_pompilius_Schelpen_(serietitel),_RP-P-OB-11.659.jpg",
   "license": "CC0"
+ },
+ {
+  "key": "stone",
+  "file": "stone.webp",
+  "title": "British Mineralogy Vol.1 (1804) p354 T83 SILEX Quartzum",
+  "artist": "Unknown",
+  "year": "1804",
+  "source_url": "https://commons.wikimedia.org/wiki/File:British_Mineralogy_Vol.1_(1804)_p354_T83_SILEX_Quartzum.jpg",
+  "license": "Public domain"
  },
  {
   "key": "tusk",
