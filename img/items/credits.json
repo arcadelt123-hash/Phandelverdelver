@@ -164,15 +164,69 @@
  {
   "key": "herb_bitter",
   "file": "herb_bitter.webp",
-  "title": "Gentiana lutea - Köhler–s Medizinal-Pflanzen-066",
-  "artist": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+  "title": "Salvia officinalis - Köhler–s Medizinal-Pflanzen-126",
+  "artist": "Walther Otto Müller",
   "year": "1897",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Gentiana_lutea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-066.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Salvia_officinalis_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-126.jpg",
   "license": "Public domain"
  },
  {
   "key": "herb_heal",
   "file": "herb_heal.webp",
+  "title": "Calendula officinalis - Köhler–s Medizinal-Pflanzen-024",
+  "artist": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+  "year": "1897",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Calendula_officinalis_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-024.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "herb_heal_aloe",
+  "file": "herb_heal_aloe.webp",
+  "title": "Aloe succotrina - Köhler–s Medizinal-Pflanzen-007",
+  "artist": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+  "year": "1897",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Aloe_succotrina_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-007.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "herb_heal_calendula",
+  "file": "herb_heal_calendula.webp",
+  "title": "Calendula officinalis - Köhler–s Medizinal-Pflanzen-024",
+  "artist": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+  "year": "1897",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Calendula_officinalis_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-024.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "herb_heal_chamomile",
+  "file": "herb_heal_chamomile.webp",
+  "title": "Matricaria recutita - Köhler–s Medizinal-Pflanzen-091",
+  "artist": "Franz Eugen Köhler, in Köhler's Medizinal-Pflanzen",
+  "year": "1887",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Matricaria_recutita_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-091.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "herb_heal_comfrey",
+  "file": "herb_heal_comfrey.webp",
+  "title": "Symphytum officinale - Köhler–s Medizinal-Pflanzen-268",
+  "artist": "Walther Otto Müller",
+  "year": "1897",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Symphytum_officinale_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-268.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "herb_heal_stjohn",
+  "file": "herb_heal_stjohn.webp",
+  "title": "Hypericum perforatum (Sturm 06, plate 060) clean, no-description",
+  "artist": "Johann Georg Sturm (Painter: Jacob Sturm)",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Hypericum_perforatum_(Sturm_06,_plate_060)_clean,_no-description.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "herb_heal_yarrow",
+  "file": "herb_heal_yarrow.webp",
   "title": "Achillea millefolium (Köhler’s Medizinal-Pflanzen Bd.1 1887, BHL-303704, Tafel 70) clean, no-description",
   "artist": "Müller, Walther;",
   "year": "1887",
@@ -182,11 +236,11 @@
  {
   "key": "leech",
   "file": "leech.webp",
-  "title": "Mark Catesby, The Land Frog (Rana), published 1731-1743, NGA 73644",
-  "artist": "Mark Catesby",
-  "year": "1731",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Mark_Catesby,_The_Land_Frog_(Rana),_published_1731-1743,_NGA_73644.jpg",
-  "license": "CC0"
+  "title": "AmCyc Leech",
+  "artist": "Unknown authorUnknown author",
+  "year": "1879",
+  "source_url": "https://commons.wikimedia.org/wiki/File:AmCyc_Leech.jpg",
+  "license": "Public domain"
  },
  {
   "key": "letter",
@@ -227,10 +281,10 @@
  {
   "key": "nuts",
   "file": "nuts.webp",
-  "title": "NAS-013 Quercus suber acorn",
-  "artist": "François André Michaux, Augustus Lucas Hillhouse (translator), Pancrace Bessa (illustrator), Gabriel (engraver)",
-  "year": "1819",
-  "source_url": "https://commons.wikimedia.org/wiki/File:NAS-013_Quercus_suber_acorn.png",
+  "title": "Juglans regia - Köhler–s Medizinal-Pflanzen-081",
+  "artist": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+  "year": "1897",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Juglans_regia_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-081.jpg",
   "license": "Public domain"
  },
  {
@@ -254,20 +308,20 @@
  {
   "key": "resin",
   "file": "resin.webp",
-  "title": "HerculaniumEagleLamp",
-  "artist": "Unknown authorUnknown author",
-  "year": "1757",
-  "source_url": "https://commons.wikimedia.org/wiki/File:HerculaniumEagleLamp.jpg",
-  "license": "Public domain"
+  "title": "Terracotta oil lamp MET DP860",
+  "artist": "Unknown",
+  "year": "1st century ADdate Q",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Terracotta_oil_lamp_MET_DP860.jpg",
+  "license": "CC0"
  },
  {
   "key": "salt",
   "file": "salt.webp",
-  "title": "Salinium, RP-P-1898-A-20183",
-  "artist": "Rijksmuseum",
-  "year": "1558",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Salinium,_RP-P-1898-A-20183.jpg",
-  "license": "CC0"
+  "title": "Drawing, Design for a Salt or Pepper Cellar, ca. 1800 (CH 18548569)",
+  "artist": "Unknown artistUnknown artist",
+  "year": "1800",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Drawing,_Design_for_a_Salt_or_Pepper_Cellar,_ca._1800_(CH_18548569).jpg",
+  "license": "Public domain"
  },
  {
   "key": "seahorse",
