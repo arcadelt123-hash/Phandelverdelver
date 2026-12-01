@@ -524,11 +524,11 @@
  {
   "key": "meat",
   "file": "meat.webp",
-  "title": "Still Life with Ham MET DT2130",
-  "artist": "Philippe Rousseau",
-  "year": "1870",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Still_Life_with_Ham_MET_DT2130.jpg",
-  "license": "CC0"
+  "title": "Ham on a dish (owner-supplied image, background removed)",
+  "artist": "supplied by the project owner",
+  "year": "",
+  "source_url": "",
+  "license": "owner-supplied (internal use)"
  },
  {
   "key": "mushroom",
