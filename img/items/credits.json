@@ -90,6 +90,132 @@
   "license": "Public domain"
  },
  {
+  "key": "fish_carp",
+  "file": "fish_carp.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 16) (7064399759)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_16)_(7064399759).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_catfish",
+  "file": "fish_catfish.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 34) (6918331150)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_34)_(6918331150).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_cave",
+  "file": "fish_cave.webp",
+  "title": "Amblyopsis spelaea",
+  "artist": "Unknown",
+  "year": "",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Amblyopsis_spelaea.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_cod",
+  "file": "fish_cod.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 63) (6918347560)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_63)_(6918347560).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_eel",
+  "file": "fish_eel.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 73) (7064431283)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_73)_(7064431283).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_flounder",
+  "file": "fish_flounder.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 42) (6918335150)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_42)_(6918335150).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_herring",
+  "file": "fish_herring.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 29) (7064406615)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_29)_(7064406615).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_mackerel",
+  "file": "fish_mackerel.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 54) (7064420167)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_54)_(7064420167).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_perch",
+  "file": "fish_perch.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 52) (6918341168)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_52)_(6918341168).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_pike",
+  "file": "fish_pike.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 32) (6918330182)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_32)_(6918330182).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_salmon",
+  "file": "fish_salmon.webp",
+  "title": "Bloch fish engraving Salmo salar",
+  "artist": "Marcus Elieser Bloch",
+  "year": "1782",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Bloch_fish_engraving_Salmo_salar.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_small",
+  "file": "fish_small.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 8) (7064394907)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_8)_(7064394907).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_sturgeon",
+  "file": "fish_sturgeon.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 88) (7064440191)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_88)_(7064440191).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "fish_trout",
+  "file": "fish_trout.webp",
+  "title": "Ichthyologie; ou, Histoire naturelle des poissons (Plate 21) (7064401853)",
+  "artist": "Bloch, Marcus Elieser",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_21)_(7064401853).jpg",
+  "license": "Public domain"
+ },
+ {
   "key": "flower",
   "file": "flower.webp",
   "title": "Lilium candidum in Les liliacees",
@@ -150,6 +276,69 @@
   "artist": "Walther Otto Müller",
   "year": "1887",
   "source_url": "https://commons.wikimedia.org/wiki/File:Taraxacum_officinale_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-135.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "greens_fern",
+  "file": "greens_fern.webp",
+  "title": "Prof. Dr. Thomé's Flora von Deutschland, Österreich und der Schweiz, in Wort und Bild, für Schule und Haus; mit ... Tafeln ... von Walter Müller (Pl. 6) (7845236762)",
+  "artist": "Migula, Walter; Thomé, Otto W.",
+  "year": "1903",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Prof._Dr._Thom%C3%A9%27s_Flora_von_Deutschland,_%C3%96sterreich_und_der_Schweiz,_in_Wort_und_Bild,_f%C3%BCr_Schule_und_Haus;_mit_..._Tafeln_..._von_Walter_M%C3%BCller_(Pl._6)_(7845236762).jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "greens_forest",
+  "file": "greens_forest.webp",
+  "title": "Allium ursinum Sturm36 - clean - no border",
+  "artist": "Jacob Sturm",
+  "year": "1796",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Allium_ursinum_Sturm36_-_clean_-_no_border.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "greens_hill",
+  "file": "greens_hill.webp",
+  "title": "Illustration Urtica dioica0 clean",
+  "artist": "User:Kilom691",
+  "year": "",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Illustration_Urtica_dioica0_clean.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "greens_meadow",
+  "file": "greens_meadow.webp",
+  "title": "Taraxacum officinale - Köhler–s Medizinal-Pflanzen-135",
+  "artist": "Walther Otto Müller",
+  "year": "1887",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Taraxacum_officinale_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-135.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "greens_mountain",
+  "file": "greens_mountain.webp",
+  "title": "Illustration Allium schoenoprasum and Allium cepa0 clean",
+  "artist": "Prof. Dr. Otto Wilhelm Thomé",
+  "year": "",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Illustration_Allium_schoenoprasum_and_Allium_cepa0_clean.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "greens_swamp",
+  "file": "greens_swamp.webp",
+  "title": "Illustration Typha latifolia clean",
+  "artist": "File:Illustration Typha latifolia0.jpg: PLEASE COMPLETE AUTHOR INFORMATION derivative work: Kenraiz",
+  "year": "2024-04-13 22:55",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Illustration_Typha_latifolia_clean.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "greens_valley",
+  "file": "greens_valley.webp",
+  "title": "Illustration Nasturtium officinale0",
+  "artist": "Unknown",
+  "year": "",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Illustration_Nasturtium_officinale0.jpg",
   "license": "Public domain"
  },
  {
