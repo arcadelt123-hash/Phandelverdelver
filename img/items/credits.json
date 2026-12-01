@@ -81,6 +81,15 @@
   "license": "Public domain"
  },
  {
+  "key": "dragonfly",
+  "file": "dragonfly.webp",
+  "title": "The natural history of British insects (6069992013)",
+  "artist": "Donovan, E.",
+  "year": "1792",
+  "source_url": "https://commons.wikimedia.org/wiki/File:The_natural_history_of_British_insects_(6069992013).jpg",
+  "license": "Public domain"
+ },
+ {
   "key": "egg",
   "file": "egg.webp",
   "title": "William Henry Hunt - Bird's Nest with Sprays of Apple Blossoms - B1975.3.965 - Yale Center for British Art",
@@ -600,6 +609,15 @@
   "artist": "Unknown authorUnknown author",
   "year": "Unknown date",
   "source_url": "https://commons.wikimedia.org/wiki/File:Houweel,_Objectnr_5393.jpg",
+  "license": "CC0"
+ },
+ {
+  "key": "toy",
+  "file": "toy.webp",
+  "title": "Ivory die MET DP121100",
+  "artist": "Unknown",
+  "year": "ca. 1st–3rd century ",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ivory_die_MET_DP121100.jpg",
   "license": "CC0"
  },
  {
