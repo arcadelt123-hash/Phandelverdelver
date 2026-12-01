@@ -1,599 +1,671 @@
 {
-"base": "https://arcadelt123-hash.github.io/Phandelverdelver/img/items/",
-"rules": [
-{
-"img": "gem.webp",
-"k": [
-"산호"
-]
-},
-{
-"img": "lantern.webp",
-"k": [
-"랜턴"
-]
-},
-{
-"img": "guano.webp",
-"k": [
-"구아노"
-]
-},
-{
-"img": "glowshroom.webp",
-"k": [
-"등불버섯",
-"블루캡",
-"리플바크",
-"트릴리맥",
-"빛나는 버섯",
-"포자"
-]
-},
-{
-"img": "mushroom.webp",
-"k": [
-"버섯"
-]
-},
-{
-"img": "fish_cave.webp",
-"k": [
-"동굴 물고기",
-"동굴 장어",
-"눈 없는"
-]
-},
-{
-"img": "fish_sturgeon.webp",
-"k": [
-"엄청 큰 물고기",
-"철갑상어"
-]
-},
-{
-"img": "fish_trout.webp",
-"k": [
-"송어",
-"곤들매기"
-]
-},
-{
-"img": "fish_salmon.webp",
-"k": [
-"연어"
-]
-},
-{
-"img": "fish_eel.webp",
-"k": [
-"장어",
-"미꾸라지"
-]
-},
-{
-"img": "fish_carp.webp",
-"k": [
-"잉어",
-"붕어",
-"가물치"
-]
-},
-{
-"img": "fish_perch.webp",
-"k": [
-"농어",
-"전갱이"
-]
-},
-{
-"img": "fish_pike.webp",
-"k": [
-"강꼬치"
-]
-},
-{
-"img": "fish_catfish.webp",
-"k": [
-"메기"
-]
-},
-{
-"img": "fish_herring.webp",
-"k": [
-"청어"
-]
-},
-{
-"img": "fish_mackerel.webp",
-"k": [
-"고등어"
-]
-},
-{
-"img": "fish_cod.webp",
-"k": [
-"대구"
-]
-},
-{
-"img": "fish_flounder.webp",
-"k": [
-"넙치",
-"가자미"
-]
-},
-{
-"img": "fish_small.webp",
-"k": [
-"피라미",
-"모래무지",
-"빙어",
-"모샘치",
-"작은 물고기"
-]
-},
-{
-"img": "fish.webp",
-"k": [
-"물고기",
-"생선",
-"고깃배"
-]
-},
-{
-"img": "shellfish.webp",
-"k": [
-"게 ",
-"게)",
-"가재",
-"새우",
-"굴 ",
-"홍합",
-"다슬기",
-"민물 조개",
-"조개 한"
-]
-},
-{
-"img": "pearl.webp",
-"k": [
-"진주"
-]
-},
-{
-"img": "seashell.webp",
-"k": [
-"소라",
-"진주층",
-"조개",
-"껍데기",
-"불가사리"
-]
-},
-{
-"img": "seahorse.webp",
-"k": [
-"해마"
-]
-},
-{
-"img": "ambergris.webp",
-"k": [
-"용연향",
-"고래"
-]
-},
-{
-"img": "flower.webp",
-"k": [
-"꽃",
-"클로버"
-]
-},
-{
-"img": "leech.webp",
-"k": [
-"거머리",
-"두꺼비",
-"개구리",
-"도롱뇽"
-]
-},
-{
-"img": "dragonfly.webp",
-"k": [
-"잠자리",
-"반딧불",
-"메뚜기",
-"곤충",
-"날개"
-]
-},
-{
-"img": "ring.webp",
-"k": [
-"반지",
-"브로치",
-"성표",
-"장신구",
-"단추",
-"묵주",
-"갈기"
-]
-},
-{
-"img": "branch.webp",
-"k": [
-"가지",
-"삭정이",
-"장작",
-"지팡이",
-"유목",
-"밀려온 노",
-"부러진 노",
-"노 손잡이",
-"곧은 나무"
-]
-},
-{
-"img": "egg.webp",
-"k": [
-"알 ",
-"알)",
-"새알",
-"둥지"
-]
-},
-{
-"img": "feather.webp",
-"k": [
-"깃털",
-"솜털",
-"깃"
-]
-},
-{
-"img": "antler.webp",
-"k": [
-"사슴뿔",
-"뿔"
-]
-},
-{
-"img": "tusk.webp",
-"k": [
-"엄니",
-"상아",
-"이빨",
-"손톱"
-]
-},
-{
-"img": "bone.webp",
-"k": [
-"뼈",
-"해골"
-]
-},
-{
-"img": "herb_bitter.webp",
-"k": [
-"쓴뿌리",
-"편모",
-"투구꽃",
-"독 재료",
-"검은 연꽃"
-]
-},
-{
-"img": "herb_heal.webp",
-"k": [
-"은잎풀",
-"약초",
-"캐모마일",
-"국화",
-"로즈힙",
-"금잔화",
-"버드나무 껍질",
-"겨우살이"
-]
-},
-{
-"img": "greens_fern.webp",
-"k": [
-"고사리"
-]
-},
-{
-"img": "greens_forest.webp",
-"k": [
-"산마늘"
-]
-},
-{
-"img": "greens_hill.webp",
-"k": [
-"쐐기풀"
-]
-},
-{
-"img": "greens_mountain.webp",
-"k": [
-"야생 양파",
-"부추",
-"차이브"
-]
-},
-{
-"img": "greens_swamp.webp",
-"k": [
-"부들"
-]
-},
-{
-"img": "greens_valley.webp",
-"k": [
-"물냉이"
-]
-},
-{
-"img": "greens_meadow.webp",
-"k": [
-"민들레"
-]
-},
-{
-"img": "greens.webp",
-"k": [
-"미역",
-"해초",
-"나물",
-"잎 (식량"
-]
-},
-{
-"img": "nuts.webp",
-"k": [
-"도토리",
-"개암",
-"잣",
-"호두",
-"밤 ",
-"물밤"
-]
-},
-{
-"img": "berries.webp",
-"k": [
-"딸기",
-"베리",
-"크랜베리",
-"열매"
-]
-},
-{
-"img": "apple.webp",
-"k": [
-"사과",
-"자두"
-]
-},
-{
-"img": "grain.webp",
-"k": [
-"곡물",
-"이삭",
-"귀리",
-"짚",
-"곡식"
-]
-},
-{
-"img": "yew.webp",
-"k": [
-"주목"
-]
-},
-{
-"img": "guano.webp",
-"k": [
-"구아노",
-"똥",
-"유황",
-"가루"
-]
-},
-{
-"img": "gem.webp",
-"k": [
-"자수정",
-"호박",
-"원석",
-"구슬",
-"유리",
-"산호"
-]
-},
-{
-"img": "beeswax.webp",
-"k": [
-"밀랍",
-"벌집",
-"꿀"
-]
-},
-{
-"img": "resin.webp",
-"k": [
-"송진",
-"수지",
-"기름",
-"양초",
-"촛불"
-]
-},
-{
-"img": "rope.webp",
-"k": [
-"밧줄",
-"그물"
-]
-},
-{
-"img": "thread.webp",
-"k": [
-"실",
-"섬유",
-"비단",
-"양털"
-]
-},
-{
-"img": "meat.webp",
-"k": [
-"고기",
-"토끼",
-"육포",
-"햄"
-]
-},
-{
-"img": "salt.webp",
-"k": [
-"소금"
-]
-},
-{
-"img": "crystal.webp",
-"k": [
-"수정",
-"에테르"
-]
-},
-{
-"img": "obsidian.webp",
-"k": [
-"흑요석",
-"부싯돌"
-]
-},
-{
-"img": "gold_nugget.webp",
-"k": [
-"사금",
-"금덩",
-"미스릴",
-"별철"
-]
-},
-{
-"img": "lantern.webp",
-"k": [
-"랜턴",
-"등잔",
-"횃불"
-]
-},
-{
-"img": "horseshoe.webp",
-"k": [
-"편자"
-]
-},
-{
-"img": "scrap.webp",
-"k": [
-"고철",
-"쇳조각",
-"쇳돌",
-"쇠못",
-"난파선 못",
-"버클",
-"사슬",
-"고리",
-"쇠테"
-]
-},
-{
-"img": "coin.webp",
-"k": [
-"동전",
-"금화",
-"은화",
-"돈주머니"
-]
-},
-{
-"img": "letter.webp",
-"k": [
-"편지",
-"쪽지",
-"지도 조각",
-"레시피",
-"기록"
-]
-},
-{
-"img": "bottle.webp",
-"k": [
-"병",
-"술병",
-"수통"
-]
-},
-{
-"img": "boot.webp",
-"k": [
-"장화",
-"장갑",
-"모자",
-"앞치마"
-]
-},
-{
-"img": "pot.webp",
-"k": [
-"냄비",
-"그릇",
-"국자",
-"숟가락",
-"토기",
-"단지",
-"항아리"
-]
-},
-{
-"img": "tool_broken.webp",
-"k": [
-"곡괭이",
-"도끼",
-"망치",
-"덫",
-"투구"
-]
-},
-{
-"img": "toy.webp",
-"k": [
-"인형",
-"팽이",
-"주사위",
-"연 조각"
-]
-},
-{
-"img": "stone.webp",
-"k": [
-"돌멩이",
-"돌 하나",
-"회색 돌",
-"강돌",
-"조약돌",
-"이상한 돌",
-"빛나는 돌",
-"돌탑"
-]
-}
-]
+ "base": "https://arcadelt123-hash.github.io/Phandelverdelver/img/items/",
+ "rules": [
+  {
+   "img": "gem.webp",
+   "k": [
+    "산호"
+   ]
+  },
+  {
+   "img": "lantern.webp",
+   "k": [
+    "랜턴"
+   ]
+  },
+  {
+   "img": "guano.webp",
+   "k": [
+    "구아노"
+   ]
+  },
+  {
+   "img": "glowshroom.webp",
+   "k": [
+    "등불버섯",
+    "블루캡",
+    "리플바크",
+    "트릴리맥",
+    "빛나는 버섯",
+    "포자"
+   ]
+  },
+  {
+   "img": "mushroom.webp",
+   "k": [
+    "버섯"
+   ]
+  },
+  {
+   "img": "fish_cave.webp",
+   "k": [
+    "동굴 물고기",
+    "동굴 장어",
+    "눈 없는"
+   ]
+  },
+  {
+   "img": "fish_sturgeon.webp",
+   "k": [
+    "엄청 큰 물고기",
+    "철갑상어"
+   ]
+  },
+  {
+   "img": "fish_trout.webp",
+   "k": [
+    "송어",
+    "곤들매기"
+   ]
+  },
+  {
+   "img": "fish_salmon.webp",
+   "k": [
+    "연어"
+   ]
+  },
+  {
+   "img": "fish_eel.webp",
+   "k": [
+    "장어",
+    "미꾸라지"
+   ]
+  },
+  {
+   "img": "fish_carp.webp",
+   "k": [
+    "잉어",
+    "붕어",
+    "가물치"
+   ]
+  },
+  {
+   "img": "fish_perch.webp",
+   "k": [
+    "농어",
+    "전갱이"
+   ]
+  },
+  {
+   "img": "fish_pike.webp",
+   "k": [
+    "강꼬치"
+   ]
+  },
+  {
+   "img": "fish_catfish.webp",
+   "k": [
+    "메기"
+   ]
+  },
+  {
+   "img": "fish_herring.webp",
+   "k": [
+    "청어"
+   ]
+  },
+  {
+   "img": "fish_mackerel.webp",
+   "k": [
+    "고등어"
+   ]
+  },
+  {
+   "img": "fish_cod.webp",
+   "k": [
+    "대구"
+   ]
+  },
+  {
+   "img": "fish_flounder.webp",
+   "k": [
+    "넙치",
+    "가자미"
+   ]
+  },
+  {
+   "img": "fish_small.webp",
+   "k": [
+    "피라미",
+    "모래무지",
+    "빙어",
+    "모샘치",
+    "작은 물고기"
+   ]
+  },
+  {
+   "img": "fish.webp",
+   "k": [
+    "물고기",
+    "생선",
+    "고깃배"
+   ]
+  },
+  {
+   "img": "shellfish.webp",
+   "k": [
+    "게 ",
+    "게)",
+    "가재",
+    "새우",
+    "굴 ",
+    "홍합",
+    "다슬기",
+    "민물 조개",
+    "조개 한"
+   ]
+  },
+  {
+   "img": "pearl.webp",
+   "k": [
+    "진주"
+   ]
+  },
+  {
+   "img": "seashell.webp",
+   "k": [
+    "소라",
+    "진주층",
+    "조개",
+    "껍데기",
+    "불가사리"
+   ]
+  },
+  {
+   "img": "seahorse.webp",
+   "k": [
+    "해마"
+   ]
+  },
+  {
+   "img": "ambergris.webp",
+   "k": [
+    "용연향",
+    "고래"
+   ]
+  },
+  {
+   "img": "flower.webp",
+   "k": [
+    "꽃",
+    "클로버"
+   ]
+  },
+  {
+   "img": "leech.webp",
+   "k": [
+    "거머리",
+    "두꺼비",
+    "개구리",
+    "도롱뇽"
+   ]
+  },
+  {
+   "img": "dragonfly.webp",
+   "k": [
+    "잠자리",
+    "반딧불",
+    "메뚜기",
+    "곤충",
+    "날개"
+   ]
+  },
+  {
+   "img": "ring.webp",
+   "k": [
+    "반지",
+    "브로치",
+    "성표",
+    "장신구",
+    "단추",
+    "묵주",
+    "갈기"
+   ]
+  },
+  {
+   "img": "branch.webp",
+   "k": [
+    "가지",
+    "삭정이",
+    "장작",
+    "지팡이",
+    "유목",
+    "밀려온 노",
+    "부러진 노",
+    "노 손잡이",
+    "곧은 나무"
+   ]
+  },
+  {
+   "img": "egg.webp",
+   "k": [
+    "알 ",
+    "알)",
+    "새알",
+    "둥지"
+   ]
+  },
+  {
+   "img": "feather.webp",
+   "k": [
+    "깃털",
+    "솜털",
+    "깃"
+   ]
+  },
+  {
+   "img": "antler.webp",
+   "k": [
+    "사슴뿔",
+    "뿔"
+   ]
+  },
+  {
+   "img": "tusk.webp",
+   "k": [
+    "엄니",
+    "상아",
+    "이빨",
+    "손톱"
+   ]
+  },
+  {
+   "img": "bone.webp",
+   "k": [
+    "뼈",
+    "해골"
+   ]
+  },
+  {
+   "img": "herb_bitter.webp",
+   "k": [
+    "쓴뿌리",
+    "편모",
+    "투구꽃",
+    "독 재료",
+    "검은 연꽃"
+   ]
+  },
+  {
+   "img": "herb_heal.webp",
+   "k": [
+    "은잎풀",
+    "약초",
+    "캐모마일",
+    "국화",
+    "로즈힙",
+    "금잔화",
+    "버드나무 껍질",
+    "겨우살이"
+   ]
+  },
+  {
+   "img": "greens_fern.webp",
+   "k": [
+    "고사리"
+   ]
+  },
+  {
+   "img": "greens_forest.webp",
+   "k": [
+    "산마늘"
+   ]
+  },
+  {
+   "img": "greens_hill.webp",
+   "k": [
+    "쐐기풀"
+   ]
+  },
+  {
+   "img": "greens_mountain.webp",
+   "k": [
+    "야생 양파",
+    "부추",
+    "차이브"
+   ]
+  },
+  {
+   "img": "greens_swamp.webp",
+   "k": [
+    "부들"
+   ]
+  },
+  {
+   "img": "greens_valley.webp",
+   "k": [
+    "물냉이"
+   ]
+  },
+  {
+   "img": "greens_meadow.webp",
+   "k": [
+    "민들레"
+   ]
+  },
+  {
+   "img": "greens.webp",
+   "k": [
+    "미역",
+    "해초",
+    "나물",
+    "잎 (식량"
+   ]
+  },
+  {
+   "img": "nuts.webp",
+   "k": [
+    "도토리",
+    "개암",
+    "잣",
+    "호두",
+    "밤 ",
+    "물밤"
+   ]
+  },
+  {
+   "img": "berries.webp",
+   "k": [
+    "딸기",
+    "베리",
+    "크랜베리",
+    "열매"
+   ]
+  },
+  {
+   "img": "apple.webp",
+   "k": [
+    "사과",
+    "자두"
+   ]
+  },
+  {
+   "img": "grain.webp",
+   "k": [
+    "곡물",
+    "이삭",
+    "귀리",
+    "짚",
+    "곡식"
+   ]
+  },
+  {
+   "img": "yew.webp",
+   "k": [
+    "주목"
+   ]
+  },
+  {
+   "img": "guano.webp",
+   "k": [
+    "구아노",
+    "똥",
+    "유황",
+    "가루"
+   ]
+  },
+  {
+   "img": "gem.webp",
+   "k": [
+    "자수정",
+    "호박",
+    "원석",
+    "구슬",
+    "유리",
+    "산호"
+   ]
+  },
+  {
+   "img": "beeswax.webp",
+   "k": [
+    "밀랍",
+    "벌집",
+    "꿀"
+   ]
+  },
+  {
+   "img": "resin.webp",
+   "k": [
+    "송진",
+    "수지",
+    "기름",
+    "양초",
+    "촛불"
+   ]
+  },
+  {
+   "img": "rope.webp",
+   "k": [
+    "밧줄",
+    "그물"
+   ]
+  },
+  {
+   "img": "thread.webp",
+   "k": [
+    "실",
+    "섬유",
+    "비단",
+    "양털"
+   ]
+  },
+  {
+   "img": "meat.webp",
+   "k": [
+    "고기",
+    "토끼",
+    "육포",
+    "햄"
+   ]
+  },
+  {
+   "img": "salt.webp",
+   "k": [
+    "소금"
+   ]
+  },
+  {
+   "img": "crystal.webp",
+   "k": [
+    "수정",
+    "에테르"
+   ]
+  },
+  {
+   "img": "obsidian.webp",
+   "k": [
+    "흑요석",
+    "부싯돌"
+   ]
+  },
+  {
+   "img": "gold_nugget.webp",
+   "k": [
+    "사금",
+    "금덩",
+    "미스릴",
+    "별철"
+   ]
+  },
+  {
+   "img": "lantern.webp",
+   "k": [
+    "랜턴",
+    "등잔",
+    "횃불"
+   ]
+  },
+  {
+   "img": "horseshoe.webp",
+   "k": [
+    "편자"
+   ]
+  },
+  {
+   "img": "scrap.webp",
+   "k": [
+    "고철",
+    "쇳조각",
+    "쇳돌",
+    "쇠못",
+    "난파선 못",
+    "버클",
+    "사슬",
+    "고리",
+    "쇠테"
+   ]
+  },
+  {
+   "img": "coin.webp",
+   "k": [
+    "동전",
+    "금화",
+    "은화",
+    "돈주머니"
+   ]
+  },
+  {
+   "img": "letter.webp",
+   "k": [
+    "편지",
+    "쪽지",
+    "지도 조각",
+    "레시피",
+    "기록"
+   ]
+  },
+  {
+   "img": "bottle.webp",
+   "k": [
+    "병",
+    "술병",
+    "수통"
+   ]
+  },
+  {
+   "img": "boot.webp",
+   "k": [
+    "장화",
+    "장갑",
+    "모자",
+    "앞치마"
+   ]
+  },
+  {
+   "img": "pot.webp",
+   "k": [
+    "냄비",
+    "그릇",
+    "국자",
+    "숟가락",
+    "토기",
+    "단지",
+    "항아리"
+   ]
+  },
+  {
+   "img": "tool_broken.webp",
+   "k": [
+    "곡괭이",
+    "도끼",
+    "망치",
+    "덫",
+    "투구"
+   ]
+  },
+  {
+   "img": "toy.webp",
+   "k": [
+    "인형",
+    "팽이",
+    "주사위",
+    "연 조각"
+   ]
+  },
+  {
+   "img": "stone.webp",
+   "k": [
+    "돌멩이",
+    "돌 하나",
+    "회색 돌",
+    "강돌",
+    "조약돌",
+    "이상한 돌",
+    "빛나는 돌",
+    "돌탑"
+   ]
+  }
+ ],
+ "drive": {
+  "ambergris.webp": "1yg4L0qS_ay3m5dcQCo2o0yBdHpTlsBo3",
+  "antler.webp": "1wkxoa_jxHpKBoe0Jvt4LN1oF-Rx27m4Z",
+  "apple.webp": "1GWFcZVjm4gc5i4OYWua8cLcvlV3JMqGJ",
+  "beeswax.webp": "1mIThyhZYnAyJj5FBKe9BDE0aO57Lt6yV",
+  "berries.webp": "1ykKviXHX0TJ7JT0gFZ6oCVS9GVPSm3EQ",
+  "bone.webp": "1XYxuN5eDwQNAE9hXCylNkUvy6D3iRIYq",
+  "boot.webp": "1Ape73t9UCBfapX4gQG7_kpa03F6hypIp",
+  "bottle.webp": "1EQPxsk5eqp8FEX8kq6IKBuo1VlQ8JnhP",
+  "branch.webp": "16CL1_wGLACTpWo0u_Fmc7x5s_uWkRX5A",
+  "coin.webp": "1E9qiHpRDI3rFu0WS3I4IIkl19uBolnjE",
+  "crystal.webp": "1pnxl9F9y2foMSRjMkdR2BuIsCty0LcsM",
+  "dragonfly.webp": "1Sx6CWPL4Ch26ti4fk2I7-g4N4g2s5Yvj",
+  "egg.webp": "1DNGw4nUHMgrC49a3TPOOst59o0COgshq",
+  "feather.webp": "1i4y6HfzJAKN7jtWwMm8PpIaDRNo76MfV",
+  "fish.webp": "1B5YZoa-4DydghctJwqqzX-_IpIoY2D8J",
+  "fish_carp.webp": "17aIZUDUgbG0o1ArqVJ68QH9WD_hQ7EyV",
+  "fish_catfish.webp": "1IN0aT-39-VyCKCBaaZ9UTV-eyOkw1cRK",
+  "fish_cave.webp": "1O8CLYBdsrlvvAM4Xh6TzA8cYihRhqNrp",
+  "fish_cod.webp": "1lGcV_rXgv9_xFUgKqkFfc5Q6Oq2eZ0pq",
+  "fish_eel.webp": "1PzS6qu7ztFaELlKtruMndKWDt8f9zw9v",
+  "fish_flounder.webp": "14yPYXUfO_bjVHnlJrsEeus81MFsy-b7W",
+  "fish_herring.webp": "1rGHIP5Wu3KLEi2NuMrtE9zSYhp-4r7TR",
+  "fish_mackerel.webp": "1z3P5GY7Re1KeZOb0SPimd3EiTzC3vcfu",
+  "fish_perch.webp": "1vgeQtGS-jHoo2fyHvA0qkfzCYIablEkD",
+  "fish_pike.webp": "1ltO2zy7wMS8kE3PQiHNDWWzUoKR-060d",
+  "fish_salmon.webp": "11W-CrzQB00mbWbCaW_yUesYKCQuAxzzg",
+  "fish_small.webp": "1JGa9K4sLpJGR0EN-ByzuTMhakSE-uLec",
+  "fish_sturgeon.webp": "16iCnDSnfS6KryEUGmGCEd6SIc4TV0qp2",
+  "fish_trout.webp": "11rMieRZnwKvieV1RIAMJU7PLCCaTxm8V",
+  "flower.webp": "165-goIUrMvT6RYDIa65JNLIGN2ypyQ49",
+  "gem.webp": "1tLJVrwmBEBVDlq_bwrpJAeUJSjCvjB7a",
+  "glowshroom.webp": "1vP-hxczbeyoo5tXGSTpouhsPPoa5abUb",
+  "gold_nugget.webp": "1BrCtZQyDNNUfXQjaX3FaVZAbQU_5wsMg",
+  "grain.webp": "1WW7zPumY5-sFYzHr3ux2ucuE5wXjVWu-",
+  "greens.webp": "1C2nmpTs0N3pWiTXfSYG8-jwK_KnMbAms",
+  "greens_fern.webp": "1owvva_3XlsN03VACHh6ExSWOSHe9OBKo",
+  "greens_forest.webp": "1q6tHxpAGL_1ox9_zOeWUirUMdddOKIY7",
+  "greens_hill.webp": "18BxMqzvRik6WZLTHFDL1qpvJLj6PYj0A",
+  "greens_meadow.webp": "1qaG1i2-4sO0BDyMz9WjgNScSKRZ4DWTP",
+  "greens_mountain.webp": "1tibJCwXgDZG-YcJ5J5fXk7AN9Yak7YfZ",
+  "greens_swamp.webp": "1mo3W09_1t8_3LARUz3VM4mjXM2pnVGHV",
+  "greens_valley.webp": "1B0d2XUojLYrY6UyistEZGnbcEA7vuE5b",
+  "guano.webp": "1msfHA_VdTFcF2Avsp1h3XmA0n8dOo-oL",
+  "herb_bitter.webp": "1pofL2MmhePwPzasF4yZYXGzIgdHUOAXk",
+  "herb_heal.webp": "1_BYl_ULIOQr0u9cLTNNxRucgIhg9I_o2",
+  "horseshoe.webp": "1UMQik68NA1HPyuePU72KcZhKBSbtzVkX",
+  "lantern.webp": "1mo1v-uf6B5NyQtM1WDPW_8ly6go8kCqx",
+  "leech.webp": "1RvX72-fMpcHU8WwulvipCkrs6vieZ9g1",
+  "letter.webp": "1zXtRcq2tSkzfltglrbSqf6k6wH8Xxzlg",
+  "meat.webp": "1iqpwVN6zph5CulWez0Q_D7kCiEcvp3xz",
+  "mushroom.webp": "1wO_5sPtUrKP6DjcFQCtAQTC6kzY81nbC",
+  "nuts.webp": "1KPRoIJnB6Mo-ipcekhcOB_HNaYUrOc3-",
+  "obsidian.webp": "1Hx3ZcWmeLGjlIygJr77A22tVmr4S7Xhk",
+  "pearl.webp": "1frnYJWwSBGDYQ41WKeLlE3TW2jsDkXoc",
+  "pot.webp": "1VYuWrQtvYRhRtyhPI5gqrRwXpb2jBKMy",
+  "resin.webp": "1MzTJL_tMf_WeYUFUnhLPXAr3u7wcZgIY",
+  "ring.webp": "1_4myfkNGQMgISV53GYGCMDfWlhyXBsLw",
+  "rope.webp": "1yMM5bwwV4NfuVQOwfzipvIYXGYWZESh2",
+  "salt.webp": "1gFAUush95vB18xg9DqjiqqpIm5Djxi96",
+  "scrap.webp": "16Axd-h1J0ouLEVFy4YYSbAsKvupFVrv4",
+  "seahorse.webp": "1SBe1zbV5LDgDOBtAbXiK6wDlNjKfBbL5",
+  "seashell.webp": "12TEKyqfR6N9wd2iQrFMuTc6d9ZXGfXXv",
+  "shellfish.webp": "1-vQWylhHN_v851w8euDzju_G-RQHu_v0",
+  "stone.webp": "156eAjfxj-X-tiWse9DumySM86IzirPTL",
+  "thread.webp": "19vgVmtFKMY5WeWclVerW89nkni-j6Thu",
+  "tool_broken.webp": "1wjNfVkhkyhuHHDUmrBMCIe8Nw0--T40z",
+  "toy.webp": "17UNX5Mga-sJDSA46OzZMjJSCC_bybCOB",
+  "tusk.webp": "1YlRmhQsq_X0aTNReHRFht0dyJFwK7l90",
+  "yew.webp": "1EXwLonoeUUO1isHruw6LPOVKFLgKnWJv"
+ },
+ "driveBase": "https://lh3.googleusercontent.com/d/"
 }
