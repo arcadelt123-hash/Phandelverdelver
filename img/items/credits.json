@@ -56,10 +56,10 @@
  {
   "key": "branch",
   "file": "branch.webp",
-  "title": "Kale tak en een tak in bloei, RP-T-1996-85-11(R)",
+  "title": "Plank waarop drie stapels gekloofd beukenhout, BK-NM-1010-361-A",
   "artist": "Rijksmuseum",
-  "year": "1856",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Kale_tak_en_een_tak_in_bloei,_RP-T-1996-85-11(R).jpg",
+  "year": "1690",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Plank_waarop_drie_stapels_gekloofd_beukenhout,_BK-NM-1010-361-A.jpg",
   "license": "CC0"
  },
  {
@@ -432,6 +432,15 @@
   "license": "Public domain"
  },
  {
+  "key": "lantern",
+  "file": "lantern.webp",
+  "title": "Lantaarn van messing bekleed met robbenvel, BK-NM-43",
+  "artist": "Rijksmuseum",
+  "year": "1300",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Lantaarn_van_messing_bekleed_met_robbenvel,_BK-NM-43.jpg",
+  "license": "CC0"
+ },
+ {
   "key": "leech",
   "file": "leech.webp",
   "title": "AmCyc Leech",
@@ -531,6 +540,15 @@
   "license": "Public domain"
  },
  {
+  "key": "rope",
+  "file": "rope.webp",
+  "title": "Opgerold touw uit het wrak van de Oost-Indiëvaarder Hollandia, NG-1980-27-H-2375",
+  "artist": "Rijksmuseum",
+  "year": "1700",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Opgerold_touw_uit_het_wrak_van_de_Oost-Indi%C3%ABvaarder_Hollandia,_NG-1980-27-H-2375.jpg",
+  "license": "CC0"
+ },
+ {
   "key": "salt",
   "file": "salt.webp",
   "title": "Drawing, Design for a Salt or Pepper Cellar, ca. 1800 (CH 18548569)",
@@ -538,6 +556,15 @@
   "year": "1800",
   "source_url": "https://commons.wikimedia.org/wiki/File:Drawing,_Design_for_a_Salt_or_Pepper_Cellar,_ca._1800_(CH_18548569).jpg",
   "license": "Public domain"
+ },
+ {
+  "key": "scrap",
+  "file": "scrap.webp",
+  "title": "Spijkers uit het wrak van de Oost-Indiëvaarder Hollandia, NG-1981-14-H-39",
+  "artist": "Rijksmuseum",
+  "year": "1700",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Spijkers_uit_het_wrak_van_de_Oost-Indi%C3%ABvaarder_Hollandia,_NG-1981-14-H-39.jpg",
+  "license": "CC0"
  },
  {
   "key": "seahorse",
@@ -565,6 +592,15 @@
   "year": "1804",
   "source_url": "https://commons.wikimedia.org/wiki/File:British_Mineralogy_Vol.1_(1804)_p354_T83_SILEX_Quartzum.jpg",
   "license": "Public domain"
+ },
+ {
+  "key": "tool_broken",
+  "file": "tool_broken.webp",
+  "title": "Houweel, Objectnr 5393",
+  "artist": "Unknown authorUnknown author",
+  "year": "Unknown date",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Houweel,_Objectnr_5393.jpg",
+  "license": "CC0"
  },
  {
   "key": "tusk",
