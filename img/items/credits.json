@@ -92,10 +92,37 @@
  {
   "key": "flower",
   "file": "flower.webp",
-  "title": "Nelumbo nucifera Blanco1.158-cropped",
-  "artist": "Francisco Manuel Blanco (O.S.A.)",
-  "year": "1880",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Nelumbo_nucifera_Blanco1.158-cropped.jpg",
+  "title": "Lilium candidum in Les liliacees",
+  "artist": "Pierre-Joseph Redouté",
+  "year": "2012-09-14 19:14:45",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Lilium_candidum_in_Les_liliacees.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "flower_a",
+  "file": "flower_a.webp",
+  "title": "Lilium candidum in Les liliacees",
+  "artist": "Pierre-Joseph Redouté",
+  "year": "2012-09-14 19:14:45",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Lilium_candidum_in_Les_liliacees.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "flower_b",
+  "file": "flower_b.webp",
+  "title": "Redoute - Rosa gallica flore giganteo",
+  "artist": "Pierre-Joseph Redouté",
+  "year": "1824",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Redoute_-_Rosa_gallica_flore_giganteo.jpg",
+  "license": "Public domain"
+ },
+ {
+  "key": "flower_c",
+  "file": "flower_c.webp",
+  "title": "Papaver rhoeas - Köhler–s Medizinal-Pflanzen-101",
+  "artist": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+  "year": "1897",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Papaver_rhoeas_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-101.jpg",
   "license": "Public domain"
  },
  {
@@ -227,10 +254,10 @@
  {
   "key": "resin",
   "file": "resin.webp",
-  "title": "Köhler's Medizinal-Pflanzen in naturgetreuen Abbildungen mit kurz erläuterndem Texte (Plate 7) BHL303574",
-  "artist": "Brandt, Wilhelm; Gürke, M.; Köhler, F. E.; Pabst, G.; Schellenberg, G.; Vogtherr, Max.",
-  "year": "1887",
-  "source_url": "https://commons.wikimedia.org/wiki/File:K%C3%B6hler%27s_Medizinal-Pflanzen_in_naturgetreuen_Abbildungen_mit_kurz_erl%C3%A4uterndem_Texte_(Plate_7)_BHL303574.jpg",
+  "title": "HerculaniumEagleLamp",
+  "artist": "Unknown authorUnknown author",
+  "year": "1757",
+  "source_url": "https://commons.wikimedia.org/wiki/File:HerculaniumEagleLamp.jpg",
   "license": "Public domain"
  },
  {
