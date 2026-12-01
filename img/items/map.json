@@ -344,10 +344,19 @@
    ]
   },
   {
-   "img": "greens.webp",
+   "img": "greens_coast.webp",
    "k": [
     "미역",
     "해초",
+    "다시마",
+    "김 (",
+    "파래",
+    "함초"
+   ]
+  },
+  {
+   "img": "greens.webp",
+   "k": [
     "나물",
     "잎 (식량"
    ]
@@ -665,7 +674,8 @@
   "tool_broken.webp": "1wjNfVkhkyhuHHDUmrBMCIe8Nw0--T40z",
   "toy.webp": "1SqhZA3kqQCtHl9--1n3Vh0CtPeIi0xiB",
   "tusk.webp": "1GTHFbZtjvFQIiRXXtXXNMY1h_8JuQgW1",
-  "yew.webp": "1BkJy24qaXD6EgENFBMZojXje3GfZl3iF"
+  "yew.webp": "1BkJy24qaXD6EgENFBMZojXje3GfZl3iF",
+  "greens_coast.webp": "1A_aaE1wNMm5ZAgyNemHLwDxtCRVGyAfX"
  },
  "driveBase": "https://lh3.googleusercontent.com/d/"
 }
