@@ -230,7 +230,10 @@
     "장신구",
     "단추",
     "묵주",
-    "갈기"
+    "갈기",
+    "주얼리",
+    "목걸이",
+    "팔찌"
    ]
   },
   {
@@ -667,7 +670,7 @@
   "ambergris.webp": "1yg4L0qS_ay3m5dcQCo2o0yBdHpTlsBo3",
   "antler.webp": "1NY66w3WlU6noaaeDc1TMdwJdpP7rA5zG",
   "apple.webp": "1GWFcZVjm4gc5i4OYWua8cLcvlV3JMqGJ",
-  "beeswax.webp": "1CM7BuW4jbsrhTTFWYpe4u1My_HuQHwfD",
+  "beeswax.webp": "1HNNPk77Ty09oPMyJMyQwI8Jl2qch3C9U",
   "berries.webp": "1ykKviXHX0TJ7JT0gFZ6oCVS9GVPSm3EQ",
   "bone.webp": "1jKPAEw2rEjVvWA0btnoRSY3E57gUSxcm",
   "boot.webp": "1Ape73t9UCBfapX4gQG7_kpa03F6hypIp",
@@ -720,7 +723,7 @@
   "pearl.webp": "1frnYJWwSBGDYQ41WKeLlE3TW2jsDkXoc",
   "pot.webp": "174a5dv48tPPfExWoAQfe2W-ipKwVCNYQ",
   "resin.webp": "1MzTJL_tMf_WeYUFUnhLPXAr3u7wcZgIY",
-  "ring.webp": "1_4myfkNGQMgISV53GYGCMDfWlhyXBsLw",
+  "ring.webp": "1tPcqIGPoVn8FaOS43VAliOvq0J86yxOl",
   "rope.webp": "19K4yp1IFl8vPi69gTQ_v5VDNULmF2ONj",
   "salt.webp": "1qLYxaFhYYvyz0z9dQyK9HNkSK7CqBkTS",
   "scrap.webp": "1uXiexgRW_OJ4X3gkYYbxaONXVkWck76U",
