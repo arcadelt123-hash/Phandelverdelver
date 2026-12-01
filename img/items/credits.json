@@ -27,6 +27,15 @@
   "license": "Public domain"
  },
  {
+  "key": "beeswax",
+  "file": "beeswax.webp",
+  "title": "Honeycomb, honingraat",
+  "artist": "Rasbak",
+  "year": "2011-12-24",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Honeycomb,_honingraat.jpg",
+  "license": "CC BY-SA 3.0"
+ },
+ {
   "key": "berries",
   "file": "berries.webp",
   "title": "Vaccinium myrtillus (Billeder af nordens flora 1917ff., v1 141, BHL-39907) clean",
@@ -477,6 +486,15 @@
   "license": "Public domain"
  },
  {
+  "key": "horseshoe",
+  "file": "horseshoe.webp",
+  "title": "Hoefijzer met 2 nagels - H92OFL - 60010056 - RCE",
+  "artist": "Rijksdienst voor het Cultureel Erfgoed (RCE)",
+  "year": "",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Hoefijzer_met_2_nagels_-_H92OFL_-_60010056_-_RCE.jpg",
+  "license": "CC BY-SA 4.0"
+ },
+ {
   "key": "lantern",
   "file": "lantern.webp",
   "title": "Lantaarn van messing bekleed met robbenvel, BK-NM-43",
@@ -533,11 +551,11 @@
  {
   "key": "nuts",
   "file": "nuts.webp",
-  "title": "Juglans regia - Köhler–s Medizinal-Pflanzen-081",
-  "artist": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
-  "year": "1897",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Juglans_regia_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-081.jpg",
-  "license": "Public domain"
+  "title": "Another intact shelled walnut 01",
+  "artist": "Jay Dobkin",
+  "year": "2022-04-15 15:43:25",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Another_intact_shelled_walnut_01.jpg",
+  "license": "CC BY-SA 4.0"
  },
  {
   "key": "obsidian",
@@ -596,11 +614,11 @@
  {
   "key": "salt",
   "file": "salt.webp",
-  "title": "Drawing, Design for a Salt or Pepper Cellar, ca. 1800 (CH 18548569)",
-  "artist": "Unknown artistUnknown artist",
-  "year": "1800",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Drawing,_Design_for_a_Salt_or_Pepper_Cellar,_ca._1800_(CH_18548569).jpg",
-  "license": "Public domain"
+  "title": "Komvormige houten zoutvat in vorm van kuip, objectnr 32606",
+  "artist": "Museum Rotterdam",
+  "year": "1700",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Komvormige_houten_zoutvat_in_vorm_van_kuip,_objectnr_32606.JPG",
+  "license": "CC BY-SA 3.0"
  },
  {
   "key": "scrap",
@@ -646,6 +664,15 @@
   "year": "1804",
   "source_url": "https://commons.wikimedia.org/wiki/File:British_Mineralogy_Vol.1_(1804)_p354_T83_SILEX_Quartzum.jpg",
   "license": "Public domain"
+ },
+ {
+  "key": "thread",
+  "file": "thread.webp",
+  "title": "Collectie NMvWereldculturen, TM-4318-379, Knot met gekleurde garen op een klos. Josephine Powell Collection, voor 1977",
+  "artist": "Unknown",
+  "year": "",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Collectie_NMvWereldculturen,_TM-4318-379,_Knot_met_gekleurde_garen_op_een_klos._Josephine_Powell_Collection,_voor_1977.jpg",
+  "license": "CC BY 4.0"
  },
  {
   "key": "tool_broken",
