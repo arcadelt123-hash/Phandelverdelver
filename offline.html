@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+  <script src="img/drive-map.js"></script><script src="img/drive-boot.js"></script>
 <script>/* 오프라인 저널: 폰 배터리·속도를 위해 반복 타이머를 다듬어요 */(function(){var si=window.setInterval;window.setInterval=function(f,ms){if(typeof f!=='function')return si.apply(window,arguments);var a=[].slice.call(arguments,2);ms=Math.max(Number(ms)||0,1000);return si(function(){if(document.hidden)return;try{f.apply(window,a);}catch(e){console.error(e);}},ms);};var MO=window.MutationObserver;if(MO){window.MutationObserver=function(cb){var q=null,last=null,self=this;var w=function(recs,obs){last=obs;if(q)return;q=requestAnimationFrame(function(){q=null;try{cb([],last);}catch(e){console.error(e);}});};return new MO(w);};window.MutationObserver.prototype=MO.prototype;}})();</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
