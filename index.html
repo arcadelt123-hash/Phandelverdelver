@@ -6870,13 +6870,20 @@
       const go = k => { if (k >= urls.length) return; fetch(urls[k], { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject()).then(m => { if (m && Array.isArray(m.rules)) ITEM_ART = m; }).catch(() => go(k + 1)); };
       try { go(0); } catch (e) {}
     })();
-    function itemArt(name) {
+    // 규칙에 imgs:[...]가 있으면 이름으로 고정 선택(같은 이름 → 같은 그림), rare:[...]는 희귀 이상 아이템용
+    function itemArt(name, rar) {
       const m = ITEM_ART; const n = String(name || '');
       if (!m || !n) return '';
-      for (const r of m.rules) if ((r.k || []).some(k => k && n.includes(k))) return (m.drive && m.drive[r.img]) ? (m.driveBase || 'https://lh3.googleusercontent.com/d/') + m.drive[r.img] : (m.base || '') + r.img;
+      const url = f => (m.drive && m.drive[f]) ? (m.driveBase || 'https://lh3.googleusercontent.com/d/') + m.drive[f] : (m.base || '') + f;
+      const hi = /rare|legend|artifact|희귀|전설|유물/i.test(String(rar || ''));
+      for (const r of m.rules) if ((r.k || []).some(k => k && n.includes(k))) {
+        const pool = (hi && r.rare && r.rare.length) ? r.rare : (r.imgs && r.imgs.length ? r.imgs : [r.img]);
+        let h = 0; for (const ch of n) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+        return url(pool[h % pool.length]);
+      }
       return '';
     }
-    function iImg(x) { return (x && x.img) || (x ? itemArt(x.name || x.label) : ''); }
+    function iImg(x) { return (x && x.img) || (x ? itemArt(x.name || x.label, x.rar || x.r) : ''); }
     function shopRes(it) {
       const b = it.ref ? (SHOP_CMAP[it.ref] || null) : null;
       const cp = it.cpo != null ? it.cpo : (b ? b.cp : ((Number(it.gp) || 0) * 100 + (Number(it.sp) || 0) * 10 + (Number(it.cp) || 0)));
