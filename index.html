@@ -7156,7 +7156,7 @@ const gmv = gm && !plView(), tgt = shopCicTgt(), cnt = {}; (sh.items || []).forE
                 ${gm ? `${shopGmTools(sh)}` : ''}</div>`;
       const ok = o => (cat === 'all' || o.c === cat) && (!q || o.name.toLowerCase().includes(q));
       shopMsSync(); const shopRows = (sh.items || []).filter(it => gm || !it.hide).map(it => ({ it, o: Object.assign(shopRes(it), { hide: !!it.hide }) })).filter(r => ok(r.o));
-      const bagRows = d ? d.items.map((x, i) => ({ x, i, o: { name: x.name || '?', img: iImg(x), r: x.rar || '', cp: 0, c: (shopSellRes(x) || {}).c || x.cat || 'gear' } })).filter(r => ok(r.o)) : [];
+      const bagRows = d ? d.items.map((x, i) => ({ x, i, o: { name: x.name || '?', img: iImg(x), r: x.rar || '', cp: 0, c: (shopSellRes(x) || {}).c || x.cat || 'gear' } })).filter(r => String(r.x.name || '').trim() || r.o.img).filter(r => ok(r.o)) : [];   // 12/3 점검: 이름·그림 없는 빈 줄은 상점 가방에 '?'로 보이지 않게
       const eq = d && !d.shared ? d.items.map((x, i) => ({ x, i })).filter(r => r.x.equipped) : [];
       const ownArt = by.shared ? `<img src="${IC_BAG}" alt="" style="object-fit:contain">` : pcIconImg(by.pc), ownNm = by.shared ? '공용 가방' : (by.pc.name || 'PC');
       const own = `<div class="bg-own"><div class="bg-art" ${by.shared ? '' : pcIconSty(by.pc)} title="${escapeHtml(ownNm)}">${ownArt}</div><div class="bg-eq">${eq.length ? eq.map(r => `<button class="bg-mini" title="${escapeHtml(r.x.name || '')}" onclick="shopPick('m','${r.i}')">${iImg(r.x) ? `<img src="${escapeHtml(iImg(r.x))}" alt="" draggable="false" onerror="this.remove()">` : `<span>${escapeHtml([...(r.x.name || '?')][0])}</span>`}</button>`).join('') : `<span class="bg-dim">${by.shared ? ownNm : '장비 중인 물건이 없어요'}</span>`}</div></div>`;
