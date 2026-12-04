@@ -89,11 +89,21 @@
       ov.onclick = function (e) { if (e.target === ov) craftClose(); };
       ov.innerHTML = '<div style="width:min(860px,96vw);max-height:92vh;display:flex;flex-direction:column;background:#f4ecd8;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.4);overflow:hidden">' +
         '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#2e1f0e;color:#f6ecd6"><b>제작 재료·레시피</b><span style="font-size:.75rem;opacity:.7">GM에게만 보여요 · Roll20 !제작에 들어가요</span><span style="flex:1"></span><button class="btn btn-secondary" style="padding:2px 10px" onclick="craftClose()">닫기</button></div>' +
-        '<div style="display:flex;gap:6px;align-items:center;padding:8px 12px;flex-wrap:wrap"><span id="cr-tabs" style="display:flex;gap:4px;flex-wrap:wrap"></span><span style="flex:1"></span><input id="cr-q" type="search" placeholder="찾기" oninput="craftQ(this)" style="padding:4px 8px;border:1px solid #c9b88f;border-radius:6px;width:140px"><button class="btn" style="padding:3px 12px" onclick="craftAdd(CR_TAB())">＋ 새로</button></div>' +
+        '<div style="display:flex;gap:6px;align-items:center;padding:8px 12px;flex-wrap:wrap"><span id="cr-tabs" style="display:flex;gap:4px;flex-wrap:wrap"></span><span style="flex:1"></span><input id="cr-q" type="search" placeholder="찾기" oninput="craftQ(this)" style="padding:4px 8px;border:1px solid #c9b88f;border-radius:6px;width:140px"><button class="btn btn-secondary" style="padding:3px 10px" onclick="craftPacks()" title="미리 만든 재료·레시피 묶음을 더해요">묶음</button><button class="btn" style="padding:3px 12px" onclick="craftAdd(CR_TAB())">＋ 새로</button></div>' +
         '<div id="cr-help" style="padding:0 12px 4px;font-size:.78rem;color:#6b5a3a"></div><div id="cr-dl"></div>' +
         '<div id="cr-list" style="flex:1;overflow:auto;padding:0 12px 8px"></div><div id="cr-st" style="padding:6px 12px;font-size:.72rem;color:#7a6a48;border-top:1px solid #d8c9a3"></div></div>';
       document.body.appendChild(ov); }
     ov.style.display = 'flex'; draw(); };
+  // 미리 만든 묶음: craft-packs/*.json 을 id 기준으로 더해요 (이미 있는 id는 건너뛰어요, 지운 줄은 다시 안 생겨요)
+  var PACKS = [['potions-1204', '물약·괴물 재료 묶음', '지역별 치유 물약·해독제, 몬스터 부산물 물약(등반·독·미끄러움 기름·수중 호흡·상급 치유), 기본 독·산 · 재료 9 · 레시피 10 · 책 3']];
+  window.craftPacks = function () { var c = D(); c.packs = c.packs || [];
+    var h = PACKS.map(function (p) { var done = c.packs.indexOf(p[0]) >= 0; return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #e3d6b4"><div style="flex:1"><b>' + E(p[1]) + '</b><div style="font-size:.75rem;color:#6b5a3a">' + E(p[2]) + '</div></div>' +
+      (done ? '<span style="font-size:.78rem;color:#6b8a4a">더했어요</span>' : '<button class="btn" style="padding:2px 10px" onclick="craftPackAdd(\'' + p[0] + '\')">더하기</button>') + '</div>'; }).join('');
+    $('cr-list').innerHTML = '<div style="padding:6px 0"><div style="font-size:.8rem;color:#6b5a3a;margin-bottom:4px">묶음을 더하면 재료·레시피·책이 목록에 들어가요. 더한 뒤 마음대로 고치거나 지워도 돼요.</div>' + h + '<div style="margin-top:8px"><button class="btn btn-secondary" style="padding:2px 10px" onclick="craftTab(CR_TAB())">목록으로</button></div></div>'; };
+  window.craftPackAdd = async function (id) { var c = D(); c.packs = c.packs || []; if (c.packs.indexOf(id) >= 0) return craftPacks();
+    try { var r = await fetch('craft-packs/' + id + '.json?v=' + Date.now()); if (!r.ok) throw 0; var P = await r.json(), n = 0;
+      TABS.forEach(function (t) { (P[t[0]] || []).forEach(function (x) { if (x && x.id && !c[t[0]].some(function (y) { return y.id === x.id; })) { c[t[0]].push(x); n++; } }); });
+      c.packs.push(id); save(); try { showToast(n + '줄을 더했어요.'); } catch (e) {} craftPacks(); } catch (e) { try { showToast('묶음을 못 불러왔어요.'); } catch (e2) {} } };
   window.CR_TAB = function () { return CR.tab; };
   window.craftClose = function () { var ov = $('cr-ov'); if (ov) ov.style.display = 'none'; clearTimeout(CR.st); if (CR.st) save(); CR.st = 0; };
   // 머리 줄 버튼 (GM 보드 옆, GM에게만)
