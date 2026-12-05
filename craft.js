@@ -95,7 +95,8 @@
       document.body.appendChild(ov); }
     ov.style.display = 'flex'; draw(); };
   // 미리 만든 묶음: craft-packs/*.json 을 id 기준으로 더해요 (이미 있는 id는 건너뛰어요, 지운 줄은 다시 안 생겨요)
-  var PACKS = [['potions-1204', '물약·괴물 재료 묶음', '지역별 치유 물약·해독제, 몬스터 부산물 물약(등반·독·미끄러움 기름·수중 호흡·상급 치유), 기본 독·산 · 재료 9 · 레시피 10 · 책 3']];
+  var PACKS = [['potions-1204', '물약·괴물 재료 묶음', '지역별 치유 물약·해독제, 몬스터 부산물 물약(등반·독·미끄러움 기름·수중 호흡·상급 치유), 기본 독·산 · 재료 9 · 레시피 10 · 책 3'],
+    ['drinks-1205', '술·음료 묶음', '양조 술 7가지(싼 술은 벌칙만, 좋은 술은 한 능력 유리·다른 능력 불리, 1시간), 꿀 사과즙·보리차(HP 회복) · 재료 곡물·과일 · 책 1']];
   window.craftPacks = function () { var c = D(); c.packs = c.packs || [];
     var h = PACKS.map(function (p) { var done = c.packs.indexOf(p[0]) >= 0; return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #e3d6b4"><div style="flex:1"><b>' + E(p[1]) + '</b><div style="font-size:.75rem;color:#6b5a3a">' + E(p[2]) + '</div></div>' +
       (done ? '<span style="font-size:.78rem;color:#6b8a4a">더했어요</span>' : '<button class="btn" style="padding:2px 10px" onclick="craftPackAdd(\'' + p[0] + '\')">더하기</button>') + '</div>'; }).join('');
