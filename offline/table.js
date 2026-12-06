@@ -385,7 +385,7 @@
     if (p && !p.ddb) { toast('D&D Beyond 캐릭터를 먼저 연결해 주세요'); return; }
     var L = p ? O.curOf(p).cond : (x.cond = x.cond || []);
     var name = p ? (p.name || 'PC') : entName(x);
-    ovOpen('cnd-ov', hdr(E(name), '상태이상 걸기') + '<div class="cpk">' + O.CONDS.map(function (c) { var on = L.indexOf(c[0]) >= 0; return '<button class="tb-b' + (on ? ' on' : '') + '" data-ct="' + E(c[0]) + '"><img src="img/cond/' + c[1] + '.png" alt="" style="width:24px;height:24px">' + E(c[0]) + '</button>'; }).join('') + '</div>'
+    ovOpen('cnd-ov', hdr(E(name), '상태이상 걸기') + '<div class="cpk">' + O.CONDS.map(function (c) { var on = L.indexOf(c[0]) >= 0; return '<button class="tb-b' + (on ? ' on' : '') + '" data-ct="' + E(c[0]) + '"><img src="' + O.condInfo(c[0]).img + '" alt="" style="width:24px;height:24px">' + E(c[0]) + '</button>'; }).join('') + '</div>'
       + (L.length ? '<div style="margin-top:10px">' + L.map(function (n) { var c = O.condInfo(n); return '<div class="tb-row" style="flex-wrap:nowrap;align-items:flex-start"><img src="' + c.img + '" alt="" style="width:22px;height:22px;flex:none"><div style="font-size:14px"><b>' + E(n) + '</b> ' + E(c.d) + '</div></div>'; }).join('') + '</div>' : '<p class="tb-mut">누르면 걸리고, 다시 누르면 풀려요. 전투 순서표와 PL 화면에 아이콘으로 떠요.</p>'), function (ov) {
       ov.querySelectorAll('[data-ct]').forEach(function (b) { b.onclick = function () { var n = b.dataset.ct, i = L.indexOf(n); if (i >= 0) L.splice(i, 1); else L.push(n); if (p) O.touch(p); else { giSave(GI.on); if (isOpen('cb-ov')) cbOpen(); try { O.chDraw(); } catch (e) {} } condPick(kind, id); }; });
     });
@@ -598,7 +598,7 @@
   }
   function deskCol(p) {
     var c = (p.ddb || {}).c, id = E(p.id);
-    if (!c) return '<div class="card dkc"><b>' + E(p.name || 'PC') + '</b><div class="muted">D&D Beyond 연결 전</div><button class="b sm" data-pc="' + id + '">연결하기</button></div>';
+    if (!c) return '<div class="card dkc"><b>' + E(p.name || 'PC') + '</b><div class="muted">D&D Beyond 연결 전</div>' + (gm() ? '<button class="b sm" data-pc="' + id + '">연결하기</button>' : '') + '</div>';
     var u = O.curOf(p), pct = Math.max(0, Math.min(100, Math.round(100 * u.hp / (c.hp || 1))));
     var h = '<div class="card dkc"><div class="dkh">' + (c.img || p.img ? '<img src="' + E(c.img || p.img) + '" alt="">' : '') + '<div style="min-width:0;flex:1"><b>' + E(p.name || c.name) + '</b><div class="muted">' + E(c.classes.map(function (x) { return x.ko + ' ' + x.lv; }).join(' / ')) + '</div></div><button class="b sm" data-pc="' + id + '">전체 시트</button></div>'
       + '<div class="dks"><span><b>' + c.ac + '</b>AC</span><span><b>' + sg(c.init) + '</b>우선권</span><span><b>' + c.speed + '</b>이동</span><span><b>' + c.pp + '</b>수동 감지</span></div>'
@@ -674,7 +674,7 @@
     if (!L.length) h += '<div>아직 PC가 없어요.</div>';
     h += L.map(function (p) {
       var c = (p.ddb || {}).c;
-      if (!c) return '<div class="pc" data-act="pick" data-v="' + E(p.id) + '"><div class="nm">' + E(p.name || 'PC') + '</div><div class="s">D&D Beyond 연결 전 · 눌러서 연결</div></div>';
+      if (!c) return '<div class="pc" data-act="pick" data-v="' + E(p.id) + '"><div class="nm">' + E(p.name || 'PC') + '</div><div class="s">D&D Beyond 연결 전' + (gm() ? ' · 눌러서 연결' : '') + '</div></div>';
       var u = O.curOf(p), pct = Math.max(0, Math.min(100, Math.round(100 * u.hp / (c.hp || 1)))), edge = u.hp <= 0 ? '#555' : u.hp <= c.hp / 2 ? T.red : T.gold;
       var slots = []; (c.slots || []).forEach(function (t, i) { if (t) slots.push({ l: i + 1, t: t, left: t - ((u.slots || {})[i + 1] || 0) }); });
       if (c.pact && c.pact.n) slots.push({ l: c.pact.lv, t: c.pact.n, left: c.pact.n - ((u.slots || {}).p || 0), pact: 1 });

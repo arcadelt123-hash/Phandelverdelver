@@ -47,7 +47,10 @@
     ['집중', 'concentration', '주문에 집중하는 중이에요. 피해를 받으면 건강 내성 굴림(DC 10과 받은 피해의 절반 중 큰 값, 최대 30)을 하고, 실패하면 집중이 깨져요. 행동불능이 되거나 죽어도 깨져요.']
   ];
   var COND = CONDS.map(function (x) { return x[0]; });
-  var condInfo = function (n) { var x = CONDS.find(function (c) { return c[0] === n || c[1] === n; }); return x ? { n: x[0], k: x[1], d: x[2], img: 'img/cond/' + x[1] + '.png' } : { n: n, k: '', d: '', img: '' }; };
+  // 상태이상 그림: Roll20에서 쓰는 Painted Markers 세트(마켓 349493)와 같은 그림. 짝이 없는 것(행동불능·집중)은 원래 그림.
+  var PAINTED = { blinded: '7933795/n3lXXL5G8iGuDpqGTd63hA', charmed: '7933796/HL2A1_BIYBGa93pxls3AfA', deafened: '7933797/nsnEcA_gqjJnBB5ed1h2Qw', exhaustion: '7933799/YsauUqhUYMZAT9L4Q9dczA', frightened: '7933804/ey3jn0u0iREAjYFx7UDNEA', grappled: '7933805/CUnTRZgJrk8Zts95LThS-w', invisible: '7933806/gebQsSbG6xud4aCNyiKg8g', paralyzed: '7933807/g2bXodY7ccGQip6BtqATOA', petrified: '7933808/jfwI6sHFNY1oqjncfdYUhQ', poisoned: '7933809/j52aJG7xuAZdjgIYUMt-Pg', prone: '7933811/ilUZz78_Z3rSiL3RtJQvjQ', restrained: '7933813/j-VAcuCiMKFBw4mk1XuucA', stunned: '7933817/TQjrMAMEHhloEMitF9O5qw', unconscious: '7933815/Q8bilxd4IyMLsMiefVgg-Q' };
+  var condImg = function (k) { return PAINTED[k] ? 'https://files.d20.io/images/' + PAINTED[k] + '/icon.png' : 'img/cond/' + k + '.png'; };
+  var condInfo = function (n) { var x = CONDS.find(function (c) { return c[0] === n || c[1] === n; }); return x ? { n: x[0], k: x[1], d: x[2], img: condImg(x[1]) } : { n: n, k: '', d: '', img: '' }; };
   var condIc = function (n, px) { var c = condInfo(n); return c.img ? '<img class="cond-ic" src="' + c.img + '" alt="" style="width:' + (px || 18) + 'px;height:' + (px || 18) + 'px">' : ''; };
   var DDB_COND = { 1: '실명', 2: '매혹', 3: '귀먹음', 5: '공포', 6: '붙잡힘', 7: '행동불능', 8: '투명', 9: '마비', 10: '석화', 11: '중독', 12: '넘어짐', 13: '포박', 14: '기절', 15: '무의식' };
 
