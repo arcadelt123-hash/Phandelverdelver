@@ -2238,6 +2238,56 @@
     .shop-watch-bar .watch-ok{margin-left:6px;padding:2px 10px;border:1px solid #8a6a2a;border-radius:4px;background:#7a1f1f;color:#fff3dc;cursor:pointer;font-size:12px}
     .shop-watch .bg-act,.shop-watch .bg-who{pointer-events:none;opacity:.55}
 </style>
+<style id="chr-css">
+/* ===== 연대기 (PL 타임라인) ===== */
+.chr{--cp:#ede2c2;--ci:#1c1813;--cg:#c9a227;--cg2:#8a6d12;--cv:#c0341f;font-family:'Gowun Batang','Nanum Myeongjo',serif;color:var(--ci);background:var(--cp);border:1px solid var(--cg2);box-shadow:0 0 0 4px var(--cp),0 0 0 5px var(--cg);border-radius:2px;padding:18px 22px 30px;margin:6px 4px 30px}
+.chr-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chr-top h2{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:1.5rem;margin:0}
+.chr-seg{display:inline-flex;border:1px solid var(--cg2);border-radius:4px;overflow:hidden}
+.chr-seg button{font:inherit;font-size:.85rem;background:transparent;border:0;border-right:1px solid #8a6d1266;padding:4px 12px;cursor:pointer;color:var(--ci)}
+.chr-seg button:last-child{border-right:0}.chr-seg button.on{background:var(--ci);color:var(--cp)}
+.chr-src{margin-left:auto;font-size:.75rem;color:#7a6a4a}.chr-src a{color:inherit}
+.chr-row2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.chr-pill{font:inherit;font-size:.8rem;border:1px solid #8a6d1288;border-radius:14px;padding:2px 10px;background:transparent;cursor:pointer;color:var(--ci)}
+.chr-pill i{font-style:normal;color:var(--tc);margin-right:3px}.chr-pill.on{background:var(--ci);color:var(--cp)}.chr-pill.on i{color:var(--cp)}
+.chr-pc{font:inherit;font-size:.8rem;border:1px solid #6b5428;border-radius:14px;padding:2px 10px;background:transparent;cursor:pointer;color:#4a3a1c}.chr-pc.on{background:#6b5428;color:#fff}
+.chr-lab{font-size:.75rem;color:#7a6a4a;margin-right:2px}
+.chr-body{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:24px;margin-top:6px}
+.chr-grp{margin:16px 0 8px;font-size:.95rem;scroll-margin-top:70px}.chr-grp b{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:1.2rem}.chr-grp span{color:#7a6a4a}
+.chr-sc{font:inherit;font-style:normal;color:var(--cv);border:1px solid #c0341f66;border-radius:3px;padding:0 5px;font-size:.75rem;background:transparent;cursor:pointer;margin:0 1px}
+.chr-sc.nl{cursor:default;opacity:.7}
+.chr-now,.chr-grp .chr-now{color:#fff;background:var(--cv);font-size:.7rem;border-radius:2px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.chr-ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start}
+.chr-ax{position:relative;align-self:stretch;display:flex;justify-content:center}
+.chr-ax::before{content:"";position:absolute;top:0;bottom:-10px;width:2px;background:#b09348aa}
+.chr-ev:last-child .chr-ax::before{bottom:auto;height:26px}
+.chr-ax span{position:relative;margin-top:8px;width:28px;height:28px;border-radius:50%;border:2px solid var(--tc);background:var(--cp);color:var(--tc);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700}
+.chr-card{margin:0 0 10px 6px;background:#f8f0da;border:1px solid #cdb67a;border-radius:7px;padding:9px 14px 10px;box-shadow:0 2px 5px #5a421812}
+.chr-ty{font-size:.7rem;letter-spacing:.12em;color:var(--tc);font-weight:700}
+.chr-t{font-size:.98rem;line-height:1.6;margin-top:2px;word-break:keep-all}
+.chr-t mark{background:none;color:#6b2a12;font-weight:700}
+.chr-move{margin:4px 0 4px 44px;font-size:.82rem;color:#7a6a4a;padding:4px 10px;border-left:2px dashed #b0934899}
+.chr-side{align-self:start;position:sticky;top:70px;background:#e6d9b4;border:1px solid #b0934855;border-radius:6px;padding:14px}
+.chr-side h4{font-size:.7rem;letter-spacing:.25em;color:#6b5428;margin:0 0 8px}
+.chr-heat{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:18px}
+.chr-heat div{aspect-ratio:1;border-radius:3px;font-size:.6rem;color:#fffc;padding:1px 3px;display:flex;align-items:flex-end;cursor:pointer}
+.chr-heat div.cur{outline:2px solid var(--cv);outline-offset:1px}
+.chr-cnt{margin-bottom:8px}.chr-cnt .r{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:3px}
+.chr-cnt .b{height:4px;border-radius:2px;background:#cbbb92}.chr-cnt .b i{display:block;height:100%;border-radius:2px;background:var(--tc)}
+.chr-cal{margin-top:8px}
+.chr-tend{display:grid;grid-template-columns:64px repeat(10,minmax(0,1fr));gap:3px;margin-bottom:3px}
+.chr-tend .lab{font-size:.75rem;color:#6b5c40;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Nanum Myeongjo',serif}
+.chr-day{min-height:92px;background:#f6eed6;border:1px solid #d6c493;border-radius:3px;padding:3px 4px;font-size:.7rem;position:relative;cursor:pointer;overflow:hidden}
+.chr-day.empty{background:transparent;border-style:dashed;cursor:default;opacity:.5}
+.chr-day .n{color:#8a7a58}
+.chr-day .ss{position:absolute;top:2px;right:3px;font-size:.6rem;color:#fff;background:var(--cv);border-radius:2px;padding:0 3px}
+.chr-day.cur{border:2px solid var(--cg);background:#fff7e0}
+.chr-day.mv{background:#efe6cb}
+.chr-dev{display:block;margin-top:2px;line-height:1.25;color:var(--tc);border-left:3px solid var(--tc);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chr-more{color:#8a7a58;font-size:.65rem;margin-top:2px}
+.chr-empty{color:#7a6a4a;padding:20px 0}
+@media (max-width:820px){.chr-body{grid-template-columns:1fr}.chr-side{position:static}.chr-tend{grid-template-columns:repeat(5,minmax(0,1fr))}.chr-tend .lab{grid-column:1/-1;justify-content:flex-start}}
+</style>
 <link rel="preconnect" href="https://cdn.tailwindcss.com">
 <script>/* 캐릭터 시트가 쓸 라이브러리를 한가할 때 미리 받아 둠 */(function(){function pf(){['https://cdn.tailwindcss.com'].forEach(function(u){var l=document.createElement('link');l.rel='prefetch';l.as='script';l.href=u;document.head.appendChild(l);});}if('requestIdleCallback' in window)window.addEventListener('load',function(){requestIdleCallback(pf,{timeout:4000});});else window.addEventListener('load',function(){setTimeout(pf,2500);});})();</script>
   <style>/* 1차 수정: 상단 메뉴 칩 글자가 세로로 꺾이지 않게 */
@@ -5405,16 +5455,16 @@
       const mainTitle = document.getElementById('main-title-text');
       const topAddBtn = document.getElementById('top-add-btn');
 
-      document.querySelector('.container').classList.toggle('wide', state.viewMode === 'timeline' || state.viewMode === 'board' || state.viewMode === 'journal');
+      document.querySelector('.container').classList.toggle('wide', state.viewMode === 'timeline' || state.viewMode === 'chron' || state.viewMode === 'board' || state.viewMode === 'journal');
       applyTabOrder();
-      document.getElementById('tab-board').classList.toggle('active', state.viewMode === 'board' || state.viewMode === 'timeline');
+      document.getElementById('tab-board').classList.toggle('active', state.viewMode === 'board' || state.viewMode === 'timeline' || state.viewMode === 'chron');
       document.querySelector('.container').classList.toggle('wide-full', state.viewMode === 'board');
       document.body.classList.toggle('fl-mode', ['board', 'journal', 'timeline'].includes(state.viewMode) && !state.boardPopup);
       document.querySelectorAll('.tab-ico, .top-ico, .gear-img').forEach(im => { if (!im.dataset.ico) return; const u = ({ scrolls: IC_SCROLLS, open: SCROLL_OPEN, closed: SCROLL_CLOSED, human: IC_HUMAN, bonfire: IC_BONFIRE, timeline: IC_TIMELINE, gear: IC_GEAR, feather: IC_FEATHER, needle: IC_NEEDLE, journal: IC_JOURNAL, map: IC_MAP, search: (() => { try { return (SRCH_SVG.match(/src="([^"]+)"/) || [])[1]; } catch (e) { return ''; } })() })[im.dataset.ico]; if (u) im.src = u; });
       document.getElementById('tab-timeline').classList.toggle('active', state.viewMode === 'timeline');
       document.getElementById('tab-journal').classList.toggle('active', state.viewMode === 'journal');
       btSync(); tbarApply();
-      topAddBtn.style.display = (state.viewMode === 'journal' || state.viewMode === 'map') ? 'none' : '';
+      topAddBtn.style.display = (state.viewMode === 'journal' || state.viewMode === 'map' || state.viewMode === 'chron') ? 'none' : '';
       document.getElementById('tab-map').classList.toggle('active', state.viewMode === 'map');
       try { mapSync(state.viewMode === 'map'); } catch (e) { console.error(e); }
       if (state.viewMode === 'map') {
@@ -5426,6 +5476,13 @@
         filterBar.style.display = 'none'; sortBar.style.display = 'none'; npcSearchBar.style.display = 'none';
         mainTitle.textContent = '기록실';
         renderJournal();
+        return;
+      }
+
+      if (state.viewMode === 'chron') {
+        filterBar.style.display = 'none'; sortBar.style.display = 'none'; npcSearchBar.style.display = 'none';
+        mainTitle.textContent = '연대기';
+        renderChron();
         return;
       }
 
@@ -9227,6 +9284,7 @@ const gmv = gm && !plView(), tgt = shopCicTgt(), cnt = {}; (sh.items || []).forE
       const items = bt.sets.map(x => ({ k: 'set:' + x.id, h: `<button class="btn btn-tab bs-ic ${x.id === bt.active ? 'active' : ''}"${dg('set:' + x.id)} data-bid="${E(x.id)}" title="${E(x.name || '보드')}${x.id === bt.active ? ' — 눌러서 진행 중 · 완료 · 전체 선택' : ''}" aria-label="${E(x.name || '보드')}" onclick="boardIconClick(this)"><img src="${E(bsIconOf(x))}" alt="" draggable="false"></button>` }));
       items.push({ k: 'flt', h: `<button class="btn btn-tab bs-ic${state.boardFilterOpen ? ' active' : ''}"${dg('flt')} onclick="state.boardFilterOpen=!state.boardFilterOpen;renderBoard()" title="폴더 · 태그별로 분류해서 보기" aria-label="폴더 태그 필터"><img src="${IC_BOOKMARK}" alt="" draggable="false"></button>` });
       items.push({ k: 'new', h: `<button class="btn btn-tab bs-ic"${dg('new')} onclick="openBsModal('new')" title="새 보드판 만들기" aria-label="새 보드판 만들기"><img src="${IC_FEATHER}" alt="" draggable="false"></button>` });
+      items.push({ k: 'chr', h: `<button class="btn btn-tab bs-ic"${dg('chr')} onclick="btGo('chron')" title="연대기 (PL 타임라인 · 일차별 사건)" aria-label="연대기"><img src="${IC_JOURNAL}" alt="" draggable="false"></button>` });
       items.push({ k: 'tl', h: `<button class="btn btn-tab bs-ic"${dg('tl')} onclick="btGo('timeline')" title="타임라인 (회차별 정리)" aria-label="타임라인"><img src="${IC_TIMELINE}" alt="" draggable="false"></button>` });
       let ord = []; try { ord = prefGet('bsOrder') || []; } catch (e) {}
       items.sort((a, b) => { const ia = ord.indexOf(a.k), ib = ord.indexOf(b.k); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib); });
@@ -12373,6 +12431,102 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
       sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
       sc.onload = go; sc.onerror = () => showToast('PNG 라이브러리를 불러오지 못했어요.');
       document.head.appendChild(sc);
+    }
+
+    // ===== 연대기 (PL 타임라인): data/chronicle.json (PL 사이트 '타임라인'을 일차별로 정리) =====
+    const CHR_TY = {
+      meet: { n: '인물', c: '#a86a12', ic: '☺' }, fight: { n: '전투', c: '#7a1f12', ic: '⚔' },
+      quest: { n: '의뢰', c: '#1b3a8c', ic: '✚' }, done: { n: '해결', c: '#2f6b3a', ic: '✓' },
+      clue: { n: '발견', c: '#7b4a9e', ic: '✎' }, event: { n: '사건', c: '#5a4a2a', ic: '◆' },
+      rest: { n: '야영', c: '#6b7a3a', ic: '☾' }, move: { n: '이동', c: '#8a7a58', ic: '➝' },
+    };
+    let CHR = null, CHR_LOAD = null;
+    const chrUi = () => { state.chr = state.chr || {}; const u = state.chr; if (!u.v) u.v = 'list'; if (!u.g) u.g = 'day'; if (!u.o) u.o = 'new'; return u; };
+    function chrLoad() {
+      if (CHR) return Promise.resolve(CHR);
+      if (!CHR_LOAD) CHR_LOAD = fetch('data/chronicle.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => (CHR = d)).catch(e => { CHR_LOAD = null; throw e; });
+      return CHR_LOAD;
+    }
+    function chrSet(k, v) { const u = chrUi(); u[k] = (u[k] === v && (k === 'ty' || k === 'pc')) ? '' : v; renderChron(); }
+    const chrIsMove = d => d.ev.every(e => e.ty === 'move');
+    function chrLogId(s) { try { const x = (LG.idx || []).find(a => String(a.label || '').replace(/화|회차/g, '') === String(s)); return x ? x.id : null; } catch (e) { return null; } }
+    function chrOpenLog(s) { const id = chrLogId(s); if (id == null) return; try { lgOpen(); lgShow(id); } catch (e) { console.error(e); } }
+    function chrSc(s) { const id = chrLogId(s), E = escapeHtml; return id == null ? `<i class="chr-sc nl" title="세션 로그 없음">${E(s)}회차</i>` : `<button class="chr-sc" onclick="chrOpenLog('${E(s)}')" title="${E(s)}회차 세션 로그 열기">${E(s)}회차</button>`; }
+    function chrMark(t, pcs) { let h = escapeHtml(t); pcs.forEach(p => { h = h.split(escapeHtml(p)).join('<mark>' + escapeHtml(p) + '</mark>'); }); return h; }
+    function chrGo(d) { const u = chrUi(); if (u.v !== 'list') { u.v = 'list'; u.g = 'day'; renderChron(); } setTimeout(() => { const el = document.getElementById('chr-d' + d); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }
+    function renderChron() {
+      const area = document.getElementById('main-content-area'); if (!area) return;
+      if (!CHR) { area.innerHTML = '<div class="chr"><div class="chr-empty">연대기를 불러오는 중…</div></div>'; chrLoad().then(() => { if (state.viewMode === 'chron') renderChron(); }).catch(() => { if (state.viewMode === 'chron') area.innerHTML = '<div class="chr"><div class="chr-empty">연대기 파일(data/chronicle.json)을 불러오지 못했어요.</div></div>'; }); return; }
+      const u = chrUi(), E = escapeHtml, pcs = CHR.pcs || [], days = CHR.days || [];
+      const last = days.length ? days[days.length - 1].d : 0;
+      const okEv = e => (!u.ty || e.ty === u.ty) && (!u.pc || e.t.includes(u.pc));
+      const fd = days.map(d => Object.assign({}, d, { ev: d.ev.filter(okEv) })).filter(d => d.ev.length);
+      let h = `<div class="chr"><div class="chr-top"><h2>모험의 연대기</h2>
+        <div class="chr-seg">${[['list', '목록'], ['cal', '달력']].map(([k, n]) => `<button class="${u.v === k ? 'on' : ''}" onclick="chrSet('v','${k}')">${n}</button>`).join('')}</div>
+        ${u.v === 'list' ? `<div class="chr-seg">${[['day', '날짜별'], ['sess', '회차별']].map(([k, n]) => `<button class="${u.g === k ? 'on' : ''}" onclick="chrSet('g','${k}')">${n}</button>`).join('')}</div>
+        <div class="chr-seg">${[['new', '최신순'], ['old', '처음부터']].map(([k, n]) => `<button class="${u.o === k ? 'on' : ''}" onclick="chrSet('o','${k}')">${n}</button>`).join('')}</div>` : ''}
+        <span class="chr-src">PL 정리 <a href="${E(CHR.src || '#')}" target="_blank" rel="noopener">타임라인</a> 기준 · ${last}일차까지</span></div>
+        <div class="chr-row2"><span class="chr-lab">유형</span><button class="chr-pill ${!u.ty ? 'on' : ''}" onclick="chrSet('ty','')">전체</button>${Object.entries(CHR_TY).map(([k, t]) => `<button class="chr-pill ${u.ty === k ? 'on' : ''}" style="--tc:${t.c}" onclick="chrSet('ty','${k}')"><i>${t.ic}</i>${t.n}</button>`).join('')}</div>
+        <div class="chr-row2"><span class="chr-lab">인물</span>${pcs.map(p => `<button class="chr-pc ${u.pc === p ? 'on' : ''}" onclick="chrSet('pc','${E(p)}')">${E(p)}</button>`).join('')}</div>
+        <div class="chr-body"><div>`;
+      h += u.v === 'cal' ? chrCal(fd, last) : chrList(fd, last);
+      // 옆 칸: 일차별 활동 + 유형별 개수
+      const per = {}; days.forEach(d => { per[d.d] = d.ev.filter(e => e.ty !== 'move').length; });
+      const mx = Math.max(1, ...Object.values(per));
+      const shade = v => v === 0 ? '#d9cba5' : `color-mix(in srgb,#7a1f12 ${Math.round(25 + 75 * v / mx)}%,#e9dcb8)`;
+      const all = fd.flatMap(d => d.ev), cnt = {}; Object.keys(CHR_TY).forEach(k => cnt[k] = all.filter(e => e.ty === k).length); const cm = Math.max(1, ...Object.values(cnt));
+      h += `</div><div class="chr-side"><h4>일차별 활동</h4><div class="chr-heat">${days.map(d => `<div class="${d.d === last ? 'cur' : ''}" style="background:${shade(per[d.d])}" title="${d.d}일차 · ${per[d.d] ? '사건 ' + per[d.d] + '개' : '이동'}" onclick="chrGo(${d.d})">${d.d}</div>`).join('')}</div>
+        <h4>유형별</h4>${Object.entries(CHR_TY).map(([k, t]) => `<div class="chr-cnt" style="--tc:${t.c}"><div class="r"><span>${t.ic} ${t.n}</span><b>${cnt[k]}</b></div><div class="b"><i style="width:${cnt[k] / cm * 100}%"></i></div></div>`).join('')}</div></div></div>`;
+      area.innerHTML = h;
+    }
+    function chrEvHtml(e, pcs) { const t = CHR_TY[e.ty] || CHR_TY.event; return `<div class="chr-ev" style="--tc:${t.c}"><div class="chr-ax"><span>${t.ic}</span></div><div class="chr-card"><div class="chr-ty">${t.n}</div><div class="chr-t">${chrMark(e.t, pcs)}</div></div></div>`; }
+    function chrList(fd, last) {
+      const u = chrUi(), pcs = CHR.pcs || [];
+      if (!fd.length) return '<div class="chr-empty">조건에 맞는 기록이 없어요.</div>';
+      let h = '';
+      if (u.g === 'sess') {
+        const ss = []; fd.forEach(d => d.s.forEach(s => { if (!ss.includes(s)) ss.push(s); }));
+        if (u.o === 'new') ss.reverse();
+        ss.forEach(s => {
+          const ds = fd.filter(d => d.s.includes(s)); if (!ds.length) return;
+          const a = ds[0].d, b = ds[ds.length - 1].d, n = ds.reduce((x, d) => x + d.ev.filter(e => e.ty !== 'move').length, 0);
+          h += `<div class="chr-grp"><b>${escapeHtml(s)}회차</b> <span>· ${a === b ? a + '일차' : a + '~' + b + '일차'} · 사건 ${n}개</span> ${chrSc(s)}${ds.some(d => d.d === last) ? '<span class="chr-now">지금</span>' : ''}</div><div>`;
+          (u.o === 'new' ? ds.slice().reverse() : ds).forEach(d => {
+            if (chrIsMove(d)) { h += `<div class="chr-move">${d.d}일차 · ${d.ev.map(e => escapeHtml(e.t)).join(', ')}</div>`; return; }
+            h += `<div class="chr-move" style="border:0;padding-left:0;margin-left:48px;color:#6b5428;font-weight:700" id="chr-d${d.d}">${d.d}일차</div>` + d.ev.map(e => chrEvHtml(e, pcs)).join('');
+          });
+          h += '</div>';
+        });
+        return h;
+      }
+      // 날짜별: 이동뿐인 날은 이어서 한 줄로 접음
+      const blocks = []; fd.forEach(d => { const pb = blocks[blocks.length - 1]; if (chrIsMove(d) && d.ev.every(e => e.t.length <= 6) && pb && pb.mv && pb.to === d.d - 1) { pb.to = d.d; pb.ds.push(d); } else blocks.push({ mv: chrIsMove(d) && d.ev.every(e => e.t.length <= 6), from: d.d, to: d.d, ds: [d] }); });
+      if (u.o === 'new') blocks.reverse();
+      blocks.forEach(bk => {
+        if (bk.mv) { const ss = [...new Set(bk.ds.flatMap(d => d.s))]; h += `<div class="chr-move" id="chr-d${bk.from}">${bk.from === bk.to ? bk.from + '일차' : bk.from + '~' + bk.to + '일차'} · 이동 ${ss.map(chrSc).join(' ')}</div>`; bk.ds.forEach(d => { if (d.d !== bk.from) h += `<span id="chr-d${d.d}"></span>`; }); return; }
+        const d = bk.ds[0], n = d.ev.filter(e => e.ty !== 'move').length;
+        h += `<div class="chr-grp" id="chr-d${d.d}"><b>${d.d}일차</b> <span>· ${d.s.map(chrSc).join(' ')} · 사건 ${n}개</span>${d.d === last ? '<span class="chr-now">지금</span>' : ''}</div><div>${d.ev.map(e => chrEvHtml(e, pcs)).join('')}</div>`;
+      });
+      return h;
+    }
+    function chrCal(fd, last) {
+      const E = escapeHtml, by = {}; fd.forEach(d => by[d.d] = d);
+      const sOf = {}; (CHR.days || []).forEach(d => sOf[d.d] = d.s);
+      const rows = Math.max(1, Math.ceil(last / 10)); let h = '<div class="chr-cal">';
+      for (let r = 0; r < rows; r++) {
+        h += `<div class="chr-tend"><div class="lab">${r * 10 + 1}~${r * 10 + 10}<br>일차</div>`;
+        for (let k = 1; k <= 10; k++) {
+          const n = r * 10 + k, d = by[n];
+          if (n > last) { h += '<div class="chr-day empty"></div>'; continue; }
+          const prev = sOf[n - 1] ? sOf[n - 1].join() : '', cur = sOf[n] ? sOf[n].join() : '';
+          const ss = cur && cur !== prev ? `<span class="ss">${E(sOf[n].join('·'))}회차</span>` : '';
+          if (!d) { h += `<div class="chr-day" style="opacity:.45"><span class="n">${n}</span>${ss}</div>`; continue; }
+          const ev = d.ev.filter(e => e.ty !== 'move' || d.ev.length === 1 || /도착|출발/.test(e.t)), show = ev.slice(0, 4);
+          h += `<div class="chr-day ${n === last ? 'cur' : ''} ${chrIsMove(d) ? 'mv' : ''}" onclick="chrGo(${n})" title="${n}일차 — 눌러서 목록에서 보기"><span class="n">${n}</span>${ss}${show.map(e => { const t = CHR_TY[e.ty] || CHR_TY.event; return `<span class="chr-dev" style="--tc:${t.c}">${t.ic} ${E(e.t)}</span>`; }).join('')}${ev.length > 4 ? `<div class="chr-more">+${ev.length - 4}개 더</div>` : ''}</div>`;
+        }
+        h += '</div>';
+      }
+      return h + '</div>';
     }
 
     function renderTimeline() {
