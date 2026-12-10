@@ -12493,7 +12493,12 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
       area.innerHTML = h;
     }
     // ---- 편집 (GM·PL 모두): 고친 내용은 boardTex.chr 에 저장 (모든 저널에 공유) ----
-    function chrSave() { const c = JSON.parse(JSON.stringify(CHR)); c.days.sort((a, b) => a.d - b.d); c.edited = new Date().toISOString(); try { c.by = myName(); } catch (e) {} state.boardTex.chr = c; CHR = c; persistState(); }
+    function chrSave() { const c = JSON.parse(JSON.stringify(CHR)); c.days.sort((a, b) => a.d - b.d); c.edited = new Date().toISOString(); c.by = chrWho(); state.boardTex.chr = c; CHR = c; persistState(); }
+    function chrWho() {
+      try { if (isGM()) return (window.CUSTOM && window.CUSTOM.GM_NAME) || 'GM'; } catch (e) {}
+      try { const id = typeof landMe === 'function' ? landMe() : '', l = typeof landPls === 'function' ? landPls() : []; const p = (l || []).find(x => x.id === id); if (p && p.name) return p.name; } catch (e) {}
+      return 'PL';
+    }
     function chrDay(d) { return CHR.days.find(x => x.d === d); }
     function chrEdS(d, v) { const x = chrDay(d); if (!x) return; x.s = v.split(/[,\s·]+/).map(t => t.replace(/회차|화/g, '').trim()).filter(Boolean); chrSave(); }
     function chrEdEv(d, i, k, v) { const x = chrDay(d); if (!x || !x.ev[i]) return; x.ev[i][k] = v; chrSave(); if (k === 'ty') renderChron(); }
