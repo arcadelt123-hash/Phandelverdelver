@@ -2286,6 +2286,15 @@
 .chr-dev{display:block;margin-top:2px;line-height:1.25;color:var(--tc);border-left:3px solid var(--tc);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chr-more{color:#8a7a58;font-size:.65rem;margin-top:2px}
 .chr-empty{color:#7a6a4a;padding:20px 0}
+.chr-ed{margin-top:8px;max-width:900px}
+.chr-edday{background:#f6eed6;border:1px solid #d6c493;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+.chr-edhd{display:flex;align-items:center;gap:12px;margin-bottom:6px}.chr-edhd b{font-family:'Nanum Myeongjo',serif;font-size:1.05rem}
+.chr-edhd label{font-size:.8rem;color:#6b5c40}.chr-edhd input{flex:none;font:inherit;font-size:.85rem;width:120px;border:1px solid #b09348;border-radius:3px;padding:2px 6px;background:#fffaf0}
+.chr-edev{display:flex;gap:6px;align-items:flex-start;margin-bottom:4px}
+.chr-edev select{width:auto !important;flex:none;max-width:110px;font:inherit;font-size:.8rem;border:1px solid #b09348;border-radius:3px;background:#fffaf0;padding:3px}
+.chr-edev textarea{flex:1 1 auto;width:auto !important;min-width:0;font:inherit;font-size:.9rem;line-height:1.5;border:1px solid #b09348;border-radius:3px;background:#fffaf0;padding:3px 7px;resize:vertical;min-height:30px}
+.chr-edx{font:inherit;font-size:.8rem;border:1px solid #b0934899;border-radius:3px;background:transparent;cursor:pointer;padding:2px 7px;color:#6b5428}
+.chr-edhd .chr-edx{margin-left:auto}
 @media (max-width:820px){.chr-body{grid-template-columns:1fr}.chr-side{position:static}.chr-tend{grid-template-columns:repeat(5,minmax(0,1fr))}.chr-tend .lab{grid-column:1/-1;justify-content:flex-start}}
 </style>
 <link rel="preconnect" href="https://cdn.tailwindcss.com">
@@ -12442,7 +12451,9 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
     };
     let CHR = null, CHR_LOAD = null;
     const chrUi = () => { state.chr = state.chr || {}; const u = state.chr; if (!u.v) u.v = 'list'; if (!u.g) u.g = 'day'; if (!u.o) u.o = 'new'; return u; };
+    const chrSaved = () => { try { const c = state.boardTex && state.boardTex.chr; return c && Array.isArray(c.days) ? c : null; } catch (e) { return null; } };
     function chrLoad() {
+      const sv = chrSaved(); if (sv) { CHR = sv; return Promise.resolve(CHR); }
       if (CHR) return Promise.resolve(CHR);
       if (!CHR_LOAD) CHR_LOAD = fetch('data/chronicle.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => (CHR = d)).catch(e => { CHR_LOAD = null; throw e; });
       return CHR_LOAD;
@@ -12456,6 +12467,8 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
     function chrGo(d) { const u = chrUi(); if (u.v !== 'list') { u.v = 'list'; u.g = 'day'; renderChron(); } setTimeout(() => { const el = document.getElementById('chr-d' + d); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }
     function renderChron() {
       const area = document.getElementById('main-content-area'); if (!area) return;
+      { const sv = chrSaved(); if (sv) CHR = sv; }
+      if (CHR && chrUi().edit) { area.innerHTML = chrEditHtml(); area.querySelectorAll('.chr-edev textarea').forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }); return; }
       if (!CHR) { area.innerHTML = '<div class="chr"><div class="chr-empty">연대기를 불러오는 중…</div></div>'; chrLoad().then(() => { if (state.viewMode === 'chron') renderChron(); }).catch(() => { if (state.viewMode === 'chron') area.innerHTML = '<div class="chr"><div class="chr-empty">연대기 파일(data/chronicle.json)을 불러오지 못했어요.</div></div>'; }); return; }
       const u = chrUi(), E = escapeHtml, pcs = CHR.pcs || [], days = CHR.days || [];
       const last = days.length ? days[days.length - 1].d : 0;
@@ -12465,7 +12478,7 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
         <div class="chr-seg">${[['list', '목록'], ['cal', '달력']].map(([k, n]) => `<button class="${u.v === k ? 'on' : ''}" onclick="chrSet('v','${k}')">${n}</button>`).join('')}</div>
         ${u.v === 'list' ? `<div class="chr-seg">${[['day', '날짜별'], ['sess', '회차별']].map(([k, n]) => `<button class="${u.g === k ? 'on' : ''}" onclick="chrSet('g','${k}')">${n}</button>`).join('')}</div>
         <div class="chr-seg">${[['new', '최신순'], ['old', '처음부터']].map(([k, n]) => `<button class="${u.o === k ? 'on' : ''}" onclick="chrSet('o','${k}')">${n}</button>`).join('')}</div>` : ''}
-        <span class="chr-src">PL 정리 <a href="${E(CHR.src || '#')}" target="_blank" rel="noopener">타임라인</a> 기준 · ${last}일차까지</span></div>
+        <span class="chr-src">PL 정리 <a href="${E(CHR.src || '#')}" target="_blank" rel="noopener">타임라인</a> 기준 · ${last}일차까지</span><button class="chr-pill" onclick="chrUi().edit=1;renderChron()" title="GM·PL 누구나 고칠 수 있어요">✎ 편집</button></div>
         <div class="chr-row2"><span class="chr-lab">유형</span><button class="chr-pill ${!u.ty ? 'on' : ''}" onclick="chrSet('ty','')">전체</button>${Object.entries(CHR_TY).map(([k, t]) => `<button class="chr-pill ${u.ty === k ? 'on' : ''}" style="--tc:${t.c}" onclick="chrSet('ty','${k}')"><i>${t.ic}</i>${t.n}</button>`).join('')}</div>
         <div class="chr-row2"><span class="chr-lab">인물</span>${pcs.map(p => `<button class="chr-pc ${u.pc === p ? 'on' : ''}" onclick="chrSet('pc','${E(p)}')">${E(p)}</button>`).join('')}</div>
         <div class="chr-body"><div>`;
@@ -12478,6 +12491,33 @@ function addTimelineNote(at) { tlNoteOpen(null, at); }
       h += `</div><div class="chr-side"><h4>일차별 활동</h4><div class="chr-heat">${days.map(d => `<div class="${d.d === last ? 'cur' : ''}" style="background:${shade(per[d.d])}" title="${d.d}일차 · ${per[d.d] ? '사건 ' + per[d.d] + '개' : '이동'}" onclick="chrGo(${d.d})">${d.d}</div>`).join('')}</div>
         <h4>유형별</h4>${Object.entries(CHR_TY).map(([k, t]) => `<div class="chr-cnt" style="--tc:${t.c}"><div class="r"><span>${t.ic} ${t.n}</span><b>${cnt[k]}</b></div><div class="b"><i style="width:${cnt[k] / cm * 100}%"></i></div></div>`).join('')}</div></div></div>`;
       area.innerHTML = h;
+    }
+    // ---- 편집 (GM·PL 모두): 고친 내용은 boardTex.chr 에 저장 (모든 저널에 공유) ----
+    function chrSave() { const c = JSON.parse(JSON.stringify(CHR)); c.days.sort((a, b) => a.d - b.d); c.edited = new Date().toISOString(); try { c.by = myName(); } catch (e) {} state.boardTex.chr = c; CHR = c; persistState(); }
+    function chrDay(d) { return CHR.days.find(x => x.d === d); }
+    function chrEdS(d, v) { const x = chrDay(d); if (!x) return; x.s = v.split(/[,\s·]+/).map(t => t.replace(/회차|화/g, '').trim()).filter(Boolean); chrSave(); }
+    function chrEdEv(d, i, k, v) { const x = chrDay(d); if (!x || !x.ev[i]) return; x.ev[i][k] = v; chrSave(); if (k === 'ty') renderChron(); }
+    function chrEdDelEv(d, i) { const x = chrDay(d); if (!x) return; x.ev.splice(i, 1); chrSave(); renderChron(); }
+    function chrEdMove(d, i, dir) { const x = chrDay(d); if (!x) return; const j = i + dir; if (j < 0 || j >= x.ev.length) return; [x.ev[i], x.ev[j]] = [x.ev[j], x.ev[i]]; chrSave(); renderChron(); }
+    function chrEdAddEv(d) { const x = chrDay(d); if (!x) return; x.ev.push({ ty: 'event', t: '' }); chrSave(); renderChron(); setTimeout(() => { const el = document.getElementById('chr-in-' + d + '-' + (x.ev.length - 1)); if (el) el.focus(); }, 30); }
+    async function chrEdDelDay(d) { const x = chrDay(d); if (!x) return; if (x.ev.some(e => e.t) && !confirm(d + '일차를 통째로 지울까요?')) return; CHR.days = CHR.days.filter(y => y.d !== d); chrSave(); renderChron(); }
+    function chrEdAddDay() { const last = CHR.days.length ? CHR.days[CHR.days.length - 1] : null; CHR.days.push({ d: last ? last.d + 1 : 1, s: last ? last.s.slice(-1) : [], ev: [{ ty: 'move', t: '' }] }); chrSave(); chrUi().edOld = 0; renderChron(); }
+    function chrEdReset() { if (!confirm('웹앱에서 고친 내용을 모두 버리고 처음 파일(data/chronicle.json)로 되돌릴까요?')) return; delete state.boardTex.chr; persistState(); CHR = null; CHR_LOAD = null; chrUi().edit = 0; renderChron(); }
+    function chrEditHtml() {
+      const E = escapeHtml, u = chrUi(), days = CHR.days.slice().sort((a, b) => a.d - b.d), q = s => JSON.stringify(s).replace(/"/g, '&quot;');
+      const show = u.edOld ? days : days.slice(-8);
+      const opts = k => Object.entries(CHR_TY).map(([t, v]) => `<option value="${t}" ${t === k ? 'selected' : ''}>${v.ic} ${v.n}</option>`).join('');
+      let h = `<div class="chr"><div class="chr-top"><h2>연대기 편집</h2><span class="chr-lab">GM·PL 누구나 고칠 수 있어요. 고치면 바로 저장되고 모두의 저널에 반영돼요.${CHR.by ? ` (마지막 수정: ${E(CHR.by)})` : ''}</span>
+        <span style="margin-left:auto;display:flex;gap:6px"><button class="chr-pill" onclick="chrEdReset()">처음 파일로 되돌리기</button><button class="chr-pill on" onclick="chrUi().edit=0;renderChron()">다 됐어요</button></span></div>
+        <div class="chr-row2"><button class="chr-pill" onclick="chrUi().edOld=${u.edOld ? 0 : 1};renderChron()">${u.edOld ? '최근 8일만 보기' : `앞의 ${Math.max(0, days.length - 8)}일도 보기`}</button><button class="chr-pill" onclick="chrEdAddDay()">＋ 다음 일차 추가</button></div><div class="chr-ed">`;
+      show.forEach(d => {
+        h += `<div class="chr-edday"><div class="chr-edhd"><b>${d.d}일차</b><label>회차 <input value="${E(d.s.join(', '))}" placeholder="예: 20 또는 16-17" onchange="chrEdS(${d.d},this.value)"></label><button class="chr-edx" title="이 일차 지우기" onclick="chrEdDelDay(${d.d})">일차 삭제</button></div>`;
+        d.ev.forEach((e, i) => {
+          h += `<div class="chr-edev"><select onchange="chrEdEv(${d.d},${i},'ty',this.value)">${opts(e.ty)}</select><textarea id="chr-in-${d.d}-${i}" rows="1" onchange="chrEdEv(${d.d},${i},'t',this.value)" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${E(e.t)}</textarea><button class="chr-edx" title="위로" onclick="chrEdMove(${d.d},${i},-1)">↑</button><button class="chr-edx" title="아래로" onclick="chrEdMove(${d.d},${i},1)">↓</button><button class="chr-edx" title="지우기" onclick="chrEdDelEv(${d.d},${i})">×</button></div>`;
+        });
+        h += `<button class="chr-pill" style="margin:4px 0 0 2px" onclick="chrEdAddEv(${d.d})">＋ 사건 추가</button></div>`;
+      });
+      return h + '</div></div>';
     }
     function chrEvHtml(e, pcs) { const t = CHR_TY[e.ty] || CHR_TY.event; return `<div class="chr-ev" style="--tc:${t.c}"><div class="chr-ax"><span>${t.ic}</span></div><div class="chr-card"><div class="chr-ty">${t.n}</div><div class="chr-t">${chrMark(e.t, pcs)}</div></div></div>`; }
     function chrList(fd, last) {
